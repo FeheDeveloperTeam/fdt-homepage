@@ -11,6 +11,7 @@ import {
   sendChannelMessage,
 } from './_lib/discordApi.js'
 import { rateLimit } from './_lib/rateLimit.js'
+import { handleRhythm } from './_lib/rhythmApi.js'
 import { isDiscordId } from './_lib/validate.js'
 import * as guildConfig from './_lib/sftpGuildConfig.js'
 import { getUserWarnings, addWarning, removeWarning, resetWarnings } from './_lib/sftpWarnings.js'
@@ -545,6 +546,8 @@ export default async function handler(req, res) {
     if (resource === 'profile') return await handleProfile(req, res, guildId)
     if (resource === 'ban') return await handleModeration(req, res, guildId, 'ban')
     if (resource === 'kick') return await handleModeration(req, res, guildId, 'kick')
+    // 서버가 아니라 로그인한 본인 기준 — 마이마이 DX·츄니즘 기록 올리기(/DiscordBot/Chiyumi/rhythm)
+    if (resource === 'rhythm') return await handleRhythm(req, res)
 
     badRequest(res, 'resource 파라미터가 올바르지 않아요.')
   } catch (err) {

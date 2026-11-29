@@ -22,7 +22,7 @@ function loadTurnstile() {
   return scriptPromise
 }
 
-function TurnstileModal({ onClose }) {
+function TurnstileModal({ onClose, next }) {
   const containerRef = useRef(null)
   const [error, setError] = useState(null)
 
@@ -36,7 +36,9 @@ function TurnstileModal({ onClose }) {
         widgetId = turnstile.render(containerRef.current, {
           sitekey: SITE_KEY,
           callback: (token) => {
-            window.location.href = `/api/auth/discord/login?token=${encodeURIComponent(token)}`
+            window.location.href = `/api/auth/discord/login?token=${encodeURIComponent(token)}${
+              next ? `&next=${encodeURIComponent(next)}` : ''
+            }`
           },
           'error-callback': () => setError('인증에 실패했어요. 다시 시도해주세요.'),
         })
@@ -47,7 +49,7 @@ function TurnstileModal({ onClose }) {
       cancelled = true
       if (widgetId && window.turnstile) window.turnstile.remove(widgetId)
     }
-  }, [])
+  }, [next])
 
   return (
     <div className="turnstile-backdrop" onClick={onClose}>
@@ -63,7 +65,8 @@ function TurnstileModal({ onClose }) {
   )
 }
 
-export default function DiscordLoginButton({ className, style, children = 'Discord로 로그인' }) {
+// next: 로그인 뒤 돌아올 치유미 경로(예: /DiscordBot/Chiyumi/rhythm/upload). 서버가 치유미 경로만 받는다.
+export default function DiscordLoginButton({ className, style, children = 'Discord로 로그인', next }) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -71,7 +74,7 @@ export default function DiscordLoginButton({ className, style, children = 'Disco
       <button type="button" className={className} style={style} onClick={() => setOpen(true)}>
         {children}
       </button>
-      {open && <TurnstileModal onClose={() => setOpen(false)} />}
+      {open && <TurnstileModal onClose={() => setOpen(false)} next={next} />}
     </>
   )
 }

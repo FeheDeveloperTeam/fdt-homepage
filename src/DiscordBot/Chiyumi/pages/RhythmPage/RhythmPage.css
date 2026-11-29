@@ -1,0 +1,158 @@
+@scope (.chiyumi-app) {
+.rh-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+.rh-page--narrow {
+  max-width: 520px;
+  padding-top: 1.8rem;
+}
+
+.rh-section {
+  margin-top: 2rem;
+}
+.rh-h2 {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 0.6rem;
+}
+.rh-text {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--text-soft);
+  margin-bottom: 0.8rem;
+}
+.rh-note {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.rh-list {
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: var(--text-soft);
+}
+.rh-list a,
+.rh-page .admin-page-desc a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.rh-page code,
+.rh-page kbd {
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-size: 0.85em;
+}
+
+/* 끌어다 놓는 북마클릿 버튼 */
+.rh-bookmarklet {
+  display: inline-block;
+  padding: 0.65rem 1.2rem;
+  border-radius: 999px;
+  background: var(--discord);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: grab;
+  user-select: none;
+}
+.rh-bookmarklet:active {
+  cursor: grabbing;
+}
+
+.rh-details {
+  margin-top: 1rem;
+  font-size: 0.86rem;
+  color: var(--text-soft);
+}
+.rh-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.rh-inline-btn {
+  padding: 0.25rem 0.7rem;
+  font-size: 0.78rem;
+}
+.rh-code {
+  width: 100%;
+  margin-top: 0.6rem;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.74rem;
+  word-break: break-all;
+  resize: vertical;
+}
+
+.rh-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.rh-card {
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.rh-card-title {
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 0.6rem;
+}
+.rh-card-empty {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+.rh-card-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 1rem;
+  margin: 0 0 0.9rem;
+}
+.rh-card-stats dt {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.rh-card-stats dd {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  word-break: break-all;
+}
+.rh-summary {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  margin: 1rem 0;
+}
+
+.rh-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  color: var(--text-soft);
+  margin-bottom: 0.8rem;
+  cursor: pointer;
+}
+.rh-check input {
+  margin-top: 0.25rem;
+}
+
+.rh-done {
+  margin-top: 1rem;
+}
+}
