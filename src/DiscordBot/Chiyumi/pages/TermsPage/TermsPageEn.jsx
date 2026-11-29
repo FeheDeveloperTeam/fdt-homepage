@@ -36,7 +36,7 @@ const SECTIONS = [
   },
   {
     heading: '7. Match History Lookup',
-    body: 'The /전적검색 (stats) command sends the Riot ID entered by the user to Riot Games\' official API for League of Legends, and to HenrikDev API, an unofficial stats service, for VALORANT, to look up match history. VALORANT agent, map and rank names and icons are loaded from valorant-api.com. League of Legends champion names and icons are loaded from Riot Games\' Data Dragon. Search results are visible only to the user who searched, and only a match for which the user presses "채널에 공유" (Share to channel) is posted publicly in that channel. Because VALORANT stats go through an unofficial service, they may be temporarily unavailable or differ from the actual data depending on that service. This feature is not an official Riot Games product and does not reflect the views or opinions of Riot Games. League of Legends, VALORANT and Riot Games are trademarks or registered trademarks of Riot Games, Inc.',
+    body: 'The /전적검색 (stats) command sends the Riot ID entered by the user to Riot Games\' official API for League of Legends, and to HenrikDev API, an unofficial stats service, for VALORANT, to look up match history. For maimai DX and CHUNITHM, records are looked up with the Kamaitachi username entered by the user from the public API of Kamaitachi (kamai.tachi.ac), a free community score-tracking site; only records that user has uploaded to Kamaitachi are shown, and the rating is calculated by Kamaitachi, so it may differ from the in-game value. VALORANT agent, map and rank names and icons are loaded from valorant-api.com. League of Legends champion names and icons are loaded from Riot Games\' Data Dragon. Search results are visible only to the user who searched, and only a match for which the user presses "채널에 공유" (Share to channel) is posted publicly in that channel. Because VALORANT stats go through an unofficial service, they may be temporarily unavailable or differ from the actual data depending on that service. This feature is not an official Riot Games product and does not reflect the views or opinions of Riot Games. League of Legends, VALORANT and Riot Games are trademarks or registered trademarks of Riot Games, Inc. The maimai DX and CHUNITHM lookup is not an official product of SEGA or Kamaitachi, and maimai and CHUNITHM are trademarks or registered trademarks of SEGA.',
   },
   {
     heading: '8. Profanity, Spam and Raid Filtering',
@@ -120,7 +120,7 @@ export default function TermsPageEn() {
       <DocLangSwitch current="en" koPath="/DiscordBot/Chiyumi/terms" enPath="/DiscordBot/Chiyumi/terms/en" />
       <p className="eyebrow">Legal</p>
       <h1 className="doc-title">Chiyumi Terms of Service</h1>
-      <p className="doc-date">Last updated: 2026-11-24</p>
+      <p className="doc-date">Last updated: 2026-11-30</p>
       <p className="doc-intro">
         This is an English translation of the Korean Terms of Service. Command names are shown in Korean as they
         appear in Discord. If the two versions differ, the Korean version prevails.
