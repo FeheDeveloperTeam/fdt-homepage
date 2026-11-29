@@ -1,4 +1,4 @@
-import { buildAuthorizeUrl, createStateCookie, createNextCookie, randomState, safeNextPath } from '../../_lib/discordAuth.js'
+import { buildAuthorizeUrl, createStateCookie, randomState } from '../../_lib/discordAuth.js'
 import { rateLimit } from '../../_lib/rateLimit.js'
 import { verifyTurnstileToken } from '../../_lib/turnstile.js'
 
@@ -21,8 +21,7 @@ export default async function handler(req, res) {
   }
 
   const state = randomState()
-  const next = safeNextPath(req.query?.next)
-  res.setHeader('Set-Cookie', next ? [createStateCookie(state), createNextCookie(next)] : createStateCookie(state))
+  res.setHeader('Set-Cookie', createStateCookie(state))
   res.writeHead(302, { Location: buildAuthorizeUrl(req, state) })
   res.end()
 }

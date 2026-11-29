@@ -131,32 +131,6 @@ export function clearStateCookie() {
   return serialize(STATE_COOKIE, '', { httpOnly: true, path: '/', maxAge: 0 })
 }
 
-// 로그인 뒤 돌아갈 화면(예: 리듬게임 업로드 창). 다른 사이트로 튕기지 않게 치유미 경로만 받는다.
-const NEXT_COOKIE = 'fdt_login_next'
-
-export function safeNextPath(value) {
-  const path = typeof value === 'string' ? value : ''
-  return /^\/DiscordBot\/Chiyumi(\/[A-Za-z0-9_\-/]*)?$/.test(path) ? path : null
-}
-
-export function createNextCookie(path) {
-  return serialize(NEXT_COOKIE, path, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 300,
-  })
-}
-
-export function readNextCookie(req) {
-  return safeNextPath(parse(req.headers.cookie || '')[NEXT_COOKIE] || '')
-}
-
-export function clearNextCookie() {
-  return serialize(NEXT_COOKIE, '', { httpOnly: true, path: '/', maxAge: 0 })
-}
-
 export function getRootAdminIds() {
   return (process.env.ADMIN_DISCORD_IDS || '')
     .split(',')

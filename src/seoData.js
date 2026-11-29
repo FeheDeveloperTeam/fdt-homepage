@@ -91,10 +91,6 @@ export const SEO_DATA = {
     title: 'VALORANT 전적검색 시연',
     description: '치유미 봇의 발로란트 전적검색이 Riot 계정 연결(RSO)과 함께 어떻게 동작하는지 화면으로 보여 줍니다(Riot API 심사용).',
   },
-  '/DiscordBot/Chiyumi/rhythm': {
-    title: '마이마이·츄니즘 기록 올리기',
-    description: 'maimai DX NET·CHUNITHM-NET(인터내셔널) 기록을 북마크 한 번으로 치유미에 올려 디스코드 /전적검색으로 레이팅 대상곡과 최근 기록을 확인하세요.',
-  },
   '/utility/network-test': {
     title: '네트워크 테스트',
     description: 'IP 주소, 지연 시간, 다운로드 속도를 측정해 내 인터넷 연결 상태를 진단합니다.',

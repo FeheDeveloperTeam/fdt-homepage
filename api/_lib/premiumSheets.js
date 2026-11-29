@@ -40,7 +40,7 @@ function getAuthClient() {
   return authClient
 }
 
-export async function sheetsRequest(path, options = {}) {
+async function sheetsRequest(path, options = {}) {
   const { token } = await getAuthClient().getAccessToken()
   const res = await fetch(`${SHEETS_API_BASE}/${requireEnv('GOOGLE_SHEET_ID')}${path}`, {
     ...options,
@@ -53,7 +53,7 @@ export async function sheetsRequest(path, options = {}) {
   return res.json()
 }
 
-export const rangeOf = (title, a1) => encodeURIComponent(`'${title}'!${a1}`)
+const rangeOf = (title, a1) => encodeURIComponent(`'${title}'!${a1}`)
 
 // 탭이 없으면 만들고 첫 줄에 머리글을 적는다. 운영자가 처음 시트를 열었을 때 어디에 무엇을 적을지 보이게 한다.
 async function ensureTab(title, header) {
@@ -93,7 +93,7 @@ async function ensureTab(title, header) {
 // 탭 확인은 함수 인스턴스마다 한 번만 한다(시트 API 분당 요청 한도를 아끼려고).
 const ensuredTabs = new Set()
 
-export async function readTab(title, header) {
+async function readTab(title, header) {
   if (!ensuredTabs.has(title)) {
     await ensureTab(title, header)
     ensuredTabs.add(title)
@@ -177,7 +177,7 @@ export async function listSubscriptions() {
   return [...summarize(await readTab(SUBSCRIPTION_TAB, SUBSCRIPTION_HEADER)).values()]
 }
 
-export async function getTabSheetId(title) {
+async function getTabSheetId(title) {
   const meta = await sheetsRequest('?fields=sheets.properties(title,sheetId)')
   return meta.sheets.find((s) => s.properties.title === title)?.properties.sheetId
 }
@@ -228,7 +228,7 @@ export async function getProfileRecord(guildId) {
   return row ? rowToProfile(row) : null
 }
 
-export function nowKstText() {
+function nowKstText() {
   return new Date(Date.now() + 9 * 3600_000).toISOString().replace('T', ' ').slice(0, 19)
 }
 
