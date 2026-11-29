@@ -53,7 +53,8 @@ npm run dev
 | 초기 관리자 | `ADMIN_DISCORD_IDS` (쉼표로 구분, 선택 사항) |
 | Cloudflare Turnstile | `VITE_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` |
 | Chiyumi 데이터 SFTP | `SFTP_HOST`, `SFTP_PORT` (기본값 `22`), `SFTP_USER`, `SFTP_PASSWORD` |
-| Google Sheets 읽기·쓰기(관리자 화면은 읽기, 유료 봇 프로필은 「유료이용권」·「봇프로필」 탭 쓰기) | `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`, `GOOGLE_SHEET_ID` |
+| Google Sheets 읽기·쓰기(관리자 화면은 읽기, 유료 봇 프로필은 「유료이용권」·「봇프로필」, maishift 연결은 「maishift연결」 탭 쓰기) | `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`, `GOOGLE_SHEET_ID` |
+| 치유미 마이마이 DX maishift 연결(본인 확인) | `MAISHIFT_API_KEY`, `MAISHIFT_CLIENT_ID`, `MAISHIFT_REDIRECT_URI`, `MAISHIFT_LINK_SECRET` (봇과 같은 값) |
 | 로컬 서버 포트 | `PORT` (기본값 `3000`, 선택 사항) |
 
 필요한 값과 외부 서비스 설정은 저장소 관리자에게 받아 로컬 `.env`와 Vercel 프로젝트 환경 변수에 각각 등록해야 합니다.

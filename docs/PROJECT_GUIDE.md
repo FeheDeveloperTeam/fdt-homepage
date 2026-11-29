@@ -176,7 +176,7 @@ Fehe의 배경 화면은 `src/member/fehe/components/BgDeco/`가 그리는 밤�
 
 **함수 개수 제한**: Vercel Hobby 플랜은 배포 하나에 서버리스 함수를 12개까지만 허용하고, `api/` 아래에서 `_lib/`을 뺀 `.js` 파일 하나가 함수 하나입니다. 현재 정확히 12개(`render`, `network-test`, `guild`, `auth/*` 4개, `admin/*` 5개)라서 새 파일을 추가하면 배포가 실패합니다(2026-11-06에 `api/supabase-keepalive.js`를 추가했다가 실제로 실패). 새 API는 로직을 `api/_lib/`에 두고 기존 함수에서 분기하거나, `vercel.json` rewrite로 기존 함수에 연결합니다.
 
-`/api/guild`는 Vercel 함수 수를 늘리지 않도록 여러 기능을 한 핸들러에 모읍니다. `resource`는 `guilds`, `meta`, `overview`, `config`, `warnings`, `streamalert`, `profile`, `ban`, `kick` 중 하나이며, 일부 쓰기 동작은 JSON 본문의 `section`, `field` 또는 `action`으로 다시 나뉩니다.
+`/api/guild`는 Vercel 함수 수를 늘리지 않도록 여러 기능을 한 핸들러에 모읍니다. `resource`는 `guilds`, `meta`, `overview`, `config`, `warnings`, `streamalert`, `profile`, `ban`, `kick`, `maishift-login`, `maishift-callback` 중 하나이며(마지막 둘은 서버가 아니라 봇이 준 서명 링크 기준으로 동작하는 maishift 연결), 일부 쓰기 동작은 JSON 본문의 `section`, `field` 또는 `action`으로 다시 나뉩니다.
 
 새 서버리스 핸들러를 추가하면 Vercel의 `api/` 파일만 만들고 끝내지 말고, 로컬 개발과 `npm start`에서도 같은 동작을 하도록 `server/index.js`에 import와 Express 라우트를 추가해야 합니다.
 
@@ -212,7 +212,7 @@ Chiyumi 관리 데이터는 별도 봇 서버의 JSON 파일을 SFTP로 읽고 �
 - Google AdSense: 게시자 ID `ca-pub-3540218323238951`(공개 값). `index.html`의 `google-adsense-account` 메타와 `adsbygoogle.js` 스크립트가 모든 페이지에 들어가고, `public/ads.txt`가 같은 ID를 선언합니다. 2026-11-18 사이트 연결을 위해 넣었고 심사 승인 전에는 광고가 나오지 않습니다. 광고 단위(배너 자리)는 승인 후 추가합니다. AdSense 정책상 `/privacy`의 광고 쿠키 안내를 유지하고, 사이트가 처리하는 정보가 바뀌면 그 페이지와 최종 수정일을 함께 고칩니다. `vercel.json`에는 스크립트를 막는 CSP가 없습니다(CSP를 추가하면 `pagead2.googlesyndication.com` 등 Google 광고 도메인을 허용해야 함).
 - Riot Developer Portal: 심사 담당자가 볼 공개 시연 페이지는 `/DiscordBot/Chiyumi/valorant`. 발로란트 Production 키는 승인 후 30일 안에 RSO(Riot 계정 로그인 동의)를 붙여야 키가 유지되므로, 승인되면 fehe.dev 계정 연결 화면과 봇의 연결된 계정만 조회하는 흐름을 바로 만든다.
 - Riot Developer Portal 사이트 확인: Production 키를 신청하면 Riot이 Product URL 아래 `riot.txt`(확인 코드 한 줄, 줄바꿈 없음)를 요구한다. 롤 앱(911851, Product URL `/DiscordBot/Chiyumi`)은 `public/DiscordBot/Chiyumi/riot.txt`, 발로란트 앱(911927, Product URL `/DiscordBot/Chiyumi/valorant`)은 `public/DiscordBot/Chiyumi/valorant/riot.txt`이고 둘 다 그룹 FeheDeveloperTeam이다. 정적 파일이라 `/api/render` rewrite보다 먼저 전송된다. 심사가 끝날 때까지 지우지 않는다. 페이지 경로와 같은 이름의 폴더가 `dist`에 생기므로, `server/index.js`의 `express.static`은 `redirect: false`로 두어 `/DiscordBot/Chiyumi/valorant`가 끝에 `/`를 붙인 주소로 301 되지 않게 한다.
-- maishift(maimai.shiftpsh.com): 사이트는 직접 부르지 않는다. 봇 `/전적검색` → 아케이드 게임 → 마이마이 DX가 이 maimai DX 기록 사이트의 공식 API로 유저가 연결한 핸들의 공개 프로필·레이팅 대상곡을 읽고, 연결 정보만 같은 시트의 「maishift연결」 탭(`디스코드ID | 디스코드 이름 | maishift 핸들 | 연결 일시`, 봇이 쓰고 지움)에 둔다. 치유미는 SEGA 사이트에 접속하지 않는다. 치유미 소개·약관 7항·개인정보(수집 항목·제3자 전달·삭제)·오류 코드(STATS-009 핸들 없음, STATS-010 비공개 프로필, STATS-011 멤버 미연결)를 봇과 맞춘다(영어판 포함). maishift 개발자 약관상 비상업 이용·출처 표시가 조건이다
+- maishift(maimai.shiftpsh.com): 봇 `/전적검색` → 아케이드 게임 → 마이마이 DX가 이 maimai DX 기록 사이트의 공식 API로 연결한 계정의 공개 프로필·레이팅 대상곡을 읽는다. 연결(본인 확인)은 사이트가 맡는다(`api/_lib/maishiftLink.js`, 함수 수 제한 때문에 `/api/guild`에 붙임): 봇이 디스코드 유저 ID·이름을 `MAISHIFT_LINK_SECRET`(봇·사이트 같은 값)으로 서명한 15분짜리 링크 `?resource=maishift-login&t=…`를 주면, 사이트가 서명을 확인하고 PKCE·state를 10분 쿠키(`fdt_maishift_oauth`, 같은 비밀로 서명)에 담아 maishift 동의 화면(`/oauth/authorize`, `client_id`=`MAISHIFT_CLIENT_ID`, 범위 `profile`)으로 보낸다. 돌아온 `?resource=maishift-callback`(maishift 앱 설정에 등록한 리디렉션 URI와 글자까지 같아야 함, `MAISHIFT_REDIRECT_URI`)에서 코드를 `/api/oauth/token`(헤더 `X-API-Key`=`MAISHIFT_API_KEY`)으로 바꾸고 `/api/v1/me`로 핸들·플레이어 ID를 확인한 뒤 토큰은 `/api/oauth/revoke`로 바로 폐기한다(토큰 저장 안 함). 결과는 같은 시트의 「maishift연결」 탭(`디스코드ID | 디스코드 이름 | maishift 핸들 | 연결 일시 | maishift 플레이어ID`)에 적고 짧은 안내 HTML을 보여 준다. 봇은 이 탭을 1분마다(「연결했어요」 버튼이면 바로) 읽고, 「연결 해제」로 줄을 지운다. maishift OAuth는 앱을 만든 사람의 maishift 프로필이 공개여야 동작한다. 치유미는 SEGA 사이트에 접속하지 않는다. 치유미 소개·약관 7항·개인정보(수집 항목·제3자 전달·삭제)·오류 코드(STATS-009 연결한 계정 기록 없음, STATS-010 비공개 프로필, STATS-011 멤버 미연결)를 봇과 맞춘다(영어판 포함). maishift 개발자 약관상 비상업 이용·출처와 비공식 표시·연결 해제 시 데이터 삭제가 조건이다
 - Discord REST API: 사용자·길드·채널·역할 조회와 관리 동작
 - Google Sheets API: 서비스 계정으로 관리자용 Sheet 읽기(`googleSheets.js`, 읽기 전용). 유료 봇 프로필은 같은 시트를 DB로 쓰며 `premiumSheets.js`가 쓰기 권한으로 따로 접근한다.
   - 「유료이용권」 탭: `서버ID | 서버이름 | 상품 | 시작일 | 만료일 | 메모`. 개발자 관리자 화면 `/admin/premium`에서 주면 서버당 한 줄로 정리해 적고(같은 서버의 다른 줄은 지움, 메모에 지급·연장·해지한 관리자 이름과 날짜를 덧붙여 400자까지 보관), 시트에서 직접 적어도 된다. 만료일 칸에 `영구`라고 적으면 기간 없는 이용권이다. 상품이 비었거나 `봇프로필`이면 이 기능 이용권이고 만료일 당일(KST)까지 유효, 같은 서버 행이 여럿이면 영구 > 가장 늦은 만료일 순으로 쓴다. 날짜는 `2026-12-24`·`2026. 12. 24` 모두 읽는다. 탭을 처음 만들 때 A열(서버ID)을 텍스트 서식으로 두므로 18~19자리 ID가 지수 표기로 깨지지 않는다.
@@ -258,6 +258,10 @@ Fehe 오늘 방문자 수(`src/member/fehe/components/VisitorCount/`)는 Supabas
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | 관리자 Sheet | 서비스 계정 이메일 |
 | `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | 관리자 Sheet | 줄바꿈을 `\\n`으로 저장할 수 있는 개인 키 |
 | `GOOGLE_SHEET_ID` | 관리자 Sheet | 읽을 스프레드시트 ID |
+| `MAISHIFT_API_KEY` | 치유미 마이마이 DX 연결 | maishift 앱 「치유미」의 API 키(토큰 교환·`/me`·폐기에 `X-API-Key`) |
+| `MAISHIFT_CLIENT_ID` | 치유미 마이마이 DX 연결 | maishift 앱의 클라이언트 ID(동의 화면 주소) |
+| `MAISHIFT_REDIRECT_URI` | 치유미 마이마이 DX 연결 | maishift 앱에 등록한 리디렉션 URI와 같은 값(`https://www.fehe.dev/api/guild?resource=maishift-callback`) |
+| `MAISHIFT_LINK_SECRET` | 치유미 마이마이 DX 연결 | 봇이 주는 연결 링크·쿠키 서명 키. 봇 `.env`와 같은 값 |
 | `CRON_SECRET` | Supabase 일시정지 방지(선택) | 설정하면 `/api/supabase-keepalive`가 Vercel Cron의 Bearer 값일 때만 응답 |
 | `PORT` | Express | 포트; 없으면 3000 |
 

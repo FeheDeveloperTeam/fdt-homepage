@@ -11,6 +11,7 @@ import {
   sendChannelMessage,
 } from './_lib/discordApi.js'
 import { rateLimit } from './_lib/rateLimit.js'
+import { handleMaishiftLogin, handleMaishiftCallback } from './_lib/maishiftLink.js'
 import { isDiscordId } from './_lib/validate.js'
 import * as guildConfig from './_lib/sftpGuildConfig.js'
 import { getUserWarnings, addWarning, removeWarning, resetWarnings } from './_lib/sftpWarnings.js'
@@ -545,6 +546,9 @@ export default async function handler(req, res) {
     if (resource === 'profile') return await handleProfile(req, res, guildId)
     if (resource === 'ban') return await handleModeration(req, res, guildId, 'ban')
     if (resource === 'kick') return await handleModeration(req, res, guildId, 'kick')
+    // 서버가 아니라 디스코드 유저 기준 — 봇 /전적검색 마이마이 DX의 「maishift로 연결」(본인 확인, api/_lib/maishiftLink.js)
+    if (resource === 'maishift-login') return handleMaishiftLogin(req, res)
+    if (resource === 'maishift-callback') return await handleMaishiftCallback(req, res)
 
     badRequest(res, 'resource 파라미터가 올바르지 않아요.')
   } catch (err) {
