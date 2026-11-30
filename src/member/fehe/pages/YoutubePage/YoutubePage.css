@@ -65,7 +65,6 @@
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius-lg); padding: 2.5rem 2rem;
   text-align: center; backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 4px 20px var(--shadow);
 }
 .yt-community-box p {

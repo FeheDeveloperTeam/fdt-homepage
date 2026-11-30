@@ -10,7 +10,6 @@ header {
   padding: 0 1.5rem;
   background: rgba(255, 251, 243, 0.75);
   backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
 }
 

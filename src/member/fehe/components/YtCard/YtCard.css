@@ -2,7 +2,7 @@
 .yt-card {
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius-lg); overflow: hidden; text-decoration: none;
-  color: var(--text); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  color: var(--text); backdrop-filter: blur(10px);
   box-shadow: 0 4px 20px var(--shadow);
   transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
   display: flex; flex-direction: column;

@@ -8,7 +8,6 @@
      지나가면 글자가 묻힌다. 자체 표면을 깔아 대비를 배경과 무관하게 고정한다. */
   background: rgba(9, 12, 16, 0.62);
   backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 .tmi-label {
@@ -49,7 +48,7 @@
 .hero-bubble {
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius-lg); overflow: hidden;
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   box-shadow: 0 20px 60px var(--shadow);
   max-width: 520px; width: 100%;
   animation: fadeInUp 0.6s ease both;
@@ -186,7 +185,7 @@
   position: relative;
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius-lg); padding: 1.5rem 1.75rem;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   box-shadow: 0 4px 24px var(--shadow);
   transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
 }
@@ -369,7 +368,7 @@
 .skills-window {
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius-lg); overflow: hidden;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   box-shadow: 0 4px 24px var(--shadow);
 }
 .skills-body { padding: 1.5rem 1.75rem; }
