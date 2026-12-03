@@ -25,6 +25,7 @@ import {
   extractChannelId,
   resolveYouTubeChannelId,
   isDuplicate,
+  sanitizeCard,
 } from './_lib/sftpStreamAlerts.js'
 import { getSubscription, getProfileRecord, upsertProfileRecord } from './_lib/premiumSheets.js'
 import {
@@ -368,6 +369,7 @@ async function handleStreamAlert(req, res, guildId) {
         const safeUpdates = Object.fromEntries(
           Object.entries(updates || {}).filter(([k]) => allowed.includes(k)),
         )
+        if ('card' in (updates || {})) safeUpdates.card = sanitizeCard(updates.card)
         if (safeUpdates.notifChannelId && !isDiscordId(safeUpdates.notifChannelId)) {
           return badRequest(res, '올바른 알림 채널 ID가 아니에요.')
         }

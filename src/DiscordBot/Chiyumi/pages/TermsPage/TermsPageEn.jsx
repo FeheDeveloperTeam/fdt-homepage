@@ -80,7 +80,7 @@ const SECTIONS = [
   },
   {
     heading: '18. Stream Notifications',
-    body: 'When a server administrator registers a YouTube, CHZZK or SOOP streamer channel in /방송알림, the Bot checks each platform\'s public pages and public APIs about every 5 minutes for a stream going live or a new video upload, and sends a notification with the message and mentions set by the administrator to the channel chosen by the administrator. Registered channel information and notification settings are stored per server, together with recently checked video IDs so the same video is not announced twice. YouTube upload notifications are sent only for regular videos and Shorts. Live streams and their replays are excluded from upload notifications, and premiere videos are announced after they are published. A stream notification is sent only once when a stream goes from offline to live, and is not sent again when a stream briefly drops and comes back or when a platform lookup temporarily fails. YouTube channels are stored by their unique channel ID so notifications continue even if the handle (@name) changes. Test notifications from the management panel do not trigger mentions.',
+    body: 'When a server administrator registers a YouTube, CHZZK or SOOP streamer channel in /방송알림, the Bot checks each platform\'s public pages and public APIs about every 5 minutes for a stream going live or a new video upload, and sends a notification with the message and mentions set by the administrator to the channel chosen by the administrator. Registered channel information and notification settings are stored per server, together with recently checked video IDs so the same video is not announced twice. YouTube upload notifications are sent only for regular videos and Shorts. Live streams and their replays are excluded from upload notifications, and premiere videos are announced after they are published. A stream notification is sent only once when a stream goes from offline to live, and is not sent again when a stream briefly drops and comes back or when a platform lookup temporarily fails. YouTube channels are stored by their unique channel ID so notifications continue even if the handle (@name) changes. Unless the administrator turns it off, a stream notification includes a card with the stream title, category, tags and preview image and the channel name and profile picture, as published by each platform, together with a button that opens the stream; the administrator can change which items the card shows, its color and the button text. Test notifications from the management panel do not trigger mentions.',
   },
   {
     heading: '19. Chat Cleanup',
@@ -120,7 +120,7 @@ export default function TermsPageEn() {
       <DocLangSwitch current="en" koPath="/DiscordBot/Chiyumi/terms" enPath="/DiscordBot/Chiyumi/terms/en" />
       <p className="eyebrow">Legal</p>
       <h1 className="doc-title">Chiyumi Terms of Service</h1>
-      <p className="doc-date">Last updated: 2026-11-30</p>
+      <p className="doc-date">Last updated: 2026-12-03</p>
       <p className="doc-intro">
         This is an English translation of the Korean Terms of Service. Command names are shown in Korean as they
         appear in Discord. If the two versions differ, the Korean version prevails.

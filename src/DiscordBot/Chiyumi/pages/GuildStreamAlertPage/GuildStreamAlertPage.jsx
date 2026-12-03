@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { useDocumentTitle } from '../../../../hooks/useDocumentTitle'
-import { ChannelSelect } from '../../components/GuildSettings/GuildSettings'
+import { ChannelSelect, ToggleRow } from '../../components/GuildSettings/GuildSettings'
 import { callGuildApi } from '../guildApi'
 import '../AdminForm.css'
 
@@ -18,10 +18,72 @@ const MENTIONS = [
   { value: 'here', label: '@here' },
 ]
 
+// 라이브 알림 카드(봇 src/utils/streamAlertCard.js와 같은 기본값). 없는 값은 켜짐·기본색·「바로가기」로 본다.
+const CARD_DEFAULT_COLORS = { chzzk: '#00FFA3', soop: '#2F6BFF', youtube: '#FF0033' }
+const CARD_PARTS = [
+  { key: 'category', label: '카테고리' },
+  { key: 'tags', label: '태그' },
+  { key: 'image', label: '방송 화면' },
+]
+
+function CardSettings({ platform, card, onChange, busy }) {
+  const on = (key) => card[key] !== false
+  const set = (patch) => onChange({ ...card, ...patch })
+  const defaultColor = CARD_DEFAULT_COLORS[platform]
+  return (
+    <div style={{ gridColumn: '1 / -1', display: 'grid', gap: '0.6rem' }}>
+      <ToggleRow
+        label="카드로 보내기"
+        desc="알림 문구 아래에 방송 제목·카테고리·태그·방송 화면이 담긴 카드와 바로가기 버튼을 붙여요. 끄면 글과 링크만 보내요."
+        checked={on('enabled')}
+        disabled={busy}
+        onChange={(v) => set({ enabled: v })}
+      />
+      {on('enabled') && (
+        <>
+          {CARD_PARTS.map((p) => (
+            <ToggleRow key={p.key} label={`카드에 ${p.label} 넣기`} checked={on(p.key)} disabled={busy} onChange={(v) => set({ [p.key]: v })} />
+          ))}
+          <div className="admin-actions">
+            <label className="admin-field">
+              <span>카드 색</span>
+              <input
+                type="color"
+                className="admin-color"
+                value={card.color || defaultColor}
+                disabled={busy}
+                onChange={(e) => set({ color: e.target.value.toUpperCase() })}
+              />
+            </label>
+            {card.color && (
+              <button type="button" className="admin-btn admin-btn--neutral" disabled={busy} onClick={() => set({ color: undefined })}>
+                기본색으로
+              </button>
+            )}
+            <label className="admin-field">
+              <span>버튼 문구 (비우면 「바로가기」)</span>
+              <input
+                type="text"
+                maxLength={40}
+                value={card.button || ''}
+                placeholder="바로가기"
+                disabled={busy}
+                onChange={(e) => set({ button: e.target.value })}
+              />
+            </label>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
 function EditRow({ alert, channels, busy, onSave, onCancel }) {
   const [notifChannelId, setNotifChannelId] = useState(alert.notifChannelId)
   const [customText, setCustomText] = useState(alert.customText || '')
   const [mention, setMention] = useState(alert.mention || 'none')
+  const [card, setCard] = useState(alert.card || {})
+  const isLive = alert.platform !== 'youtube_upload'
 
   return (
     <div className="admin-form" style={{ marginTop: '0.6rem' }}>
@@ -38,12 +100,13 @@ function EditRow({ alert, channels, busy, onSave, onCancel }) {
           ))}
         </select>
       </label>
+      {isLive && <CardSettings platform={alert.platform} card={card} busy={busy} onChange={setCard} />}
       <div className="admin-actions">
         <button
           type="button"
           className="admin-btn admin-btn--accent"
           disabled={busy}
-          onClick={() => onSave({ notifChannelId, customText: customText || null, mention })}
+          onClick={() => onSave({ notifChannelId, customText: customText || null, mention, ...(isLive ? { card } : {}) })}
         >
           저장
         </button>
@@ -168,6 +231,7 @@ export default function GuildStreamAlertPage() {
                 </span>
                 <span className="admin-list-id">
                   알림채널 #{channels.find((c) => c.id === a.notifChannelId)?.name ?? a.notifChannelId}
+                  {a.platform !== 'youtube_upload' && (a.card?.enabled === false ? ' · 글 알림' : ' · 카드 알림')}
                   {a.isLive && ' · 방송 중'}
                 </span>
               </div>

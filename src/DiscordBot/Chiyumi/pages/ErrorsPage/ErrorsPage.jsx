@@ -188,6 +188,8 @@ const ERROR_GROUPS = [
       ['STREAM-001', '채널 링크를 인식할 수 없습니다. 올바른 형식의 링크를 입력해주세요.'],
       ['STREAM-002', '이미 등록된 방송인입니다.'],
       ['STREAM-003', '유튜브 채널 ID를 확인할 수 없습니다. 잠시 후 다시 시도해주세요.'],
+      ['STREAM-004', '알림 카드 색은 #00FFA3처럼 # 뒤에 16진수 여섯 자리로 적어주세요.'],
+      ['STREAM-005', '테스트 알림을 보내지 못했습니다. 치유미에게 알림 채널의 메시지 보내기·링크 첨부 권한이 있는지 확인해주세요.'],
     ],
   },
 ]
@@ -199,7 +201,7 @@ export default function ErrorsPage() {
     <div className="doc-page">
       <p className="eyebrow">Legal</p>
       <h1 className="doc-title">치유미 오류 코드 안내</h1>
-      <p className="doc-date">최종 수정일: 2026-11-30</p>
+      <p className="doc-date">최종 수정일: 2026-12-03</p>
       <p className="doc-intro">
         치유미 사용 중 메시지 끝에 <span className="doc-code">(오류 코드: XXX-000)</span> 형태로
         표시되는 코드의 의미를 정리한 페이지입니다. 문의 시 이 코드를 함께 알려주시면 더 빠르게

@@ -56,6 +56,20 @@ export async function resolveYouTubeChannelId(handle) {
   }
 }
 
+// 라이브 알림 카드 설정(봇 src/utils/streamAlertCard.js). 모르는 키·잘못된 값은 버리고, 기본값과 같은 값은 저장하지 않는다.
+export function sanitizeCard(card) {
+  const out = {}
+  if (!card || typeof card !== 'object') return out
+  for (const key of ['enabled', 'category', 'tags', 'image']) {
+    if (card[key] === false) out[key] = false
+  }
+  const color = /^#?([0-9a-f]{6})$/i.exec(String(card.color ?? '').trim())
+  if (color) out.color = `#${color[1].toUpperCase()}`
+  const button = String(card.button ?? '').trim().slice(0, 80)
+  if (button) out.button = button
+  return out
+}
+
 export async function getGuildAlerts(guildId) {
   return withSftp(async (client) => {
     const all = await readJson(client, REMOTE_PATH)
