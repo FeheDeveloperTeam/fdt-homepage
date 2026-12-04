@@ -75,128 +75,148 @@
   color: #fff;
 }
 
-/* 봇 카드(가로 1024 기준) 비율 그대로. 아래 판이 있으면 그만큼 길어짐 */
+/* 봇 카드(가로 1024 기준) 비율 그대로. 1cqw = 카드 폭의 1% */
 .welcome-card-preview {
   position: relative;
   width: 100%;
-  padding-bottom: 3.5%;
+  padding: 3% 4% 3.5%;
+  box-sizing: border-box;
   border-radius: 18px;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding-top: 4%;
-  text-align: center;
   container-type: inline-size;
+}
+
+.welcome-card-top {
+  display: flex;
+  align-items: center;
+  gap: 5cqw;
+  padding-left: 1cqw;
 }
 
 .welcome-card-avatar {
   position: relative;
-  width: 19cqw;
-  height: 19cqw;
+  flex: none;
+  width: 27cqw;
+  height: 27cqw;
   border-radius: 50%;
-  border: 0.8cqw solid;
-  background: rgba(255, 255, 255, 0.55);
+  border: 0.9cqw solid;
+  outline: 0.7cqw solid #fff;
+  box-shadow: 0 0.6cqw 2cqw rgba(0, 0, 0, 0.18);
+  background: rgba(255, 255, 255, 0.6);
   display: grid;
   place-items: center;
-  font-size: 8cqw;
+  font-size: 11cqw;
 }
 
 .welcome-card-avatar i {
   position: absolute;
-  right: -0.4cqw;
-  bottom: -0.4cqw;
-  width: 4.6cqw;
-  height: 4.6cqw;
+  right: 0.6cqw;
+  bottom: 0.6cqw;
+  width: 6.6cqw;
+  height: 6.6cqw;
   border-radius: 50%;
+  border: 0.7cqw solid #fff;
   display: grid;
   place-items: center;
   color: #fff;
   font-style: normal;
-  font-size: 3cqw;
+  font-size: 5cqw;
   font-weight: 800;
+  line-height: 1;
 }
 
 .welcome-card-avatar i.is-join {
-  background: #57c785;
+  background: #3cc47c;
 }
 
 .welcome-card-avatar i.is-leave {
-  background: #ed6a6a;
+  background: #ef5f5f;
 }
 
-.welcome-card-preview strong {
-  margin-top: 2.4cqw;
-  font-size: 5.6cqw;
+.welcome-card-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.welcome-card-col strong {
+  font-size: 7.6cqw;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.welcome-card-col b {
+  margin-top: 0.6cqw;
+  font-size: 5cqw;
   font-weight: 800;
   line-height: 1.15;
 }
 
-.welcome-card-preview b {
-  margin-top: 0.6cqw;
-  font-size: 3.8cqw;
+.welcome-card-col small {
+  font-size: 2.3cqw;
+}
+
+.welcome-card-badge {
+  margin-top: 2cqw;
+  padding: 0.8cqw 3cqw;
+  border-radius: 999px;
+  transform: rotate(-2.6deg);
+  box-shadow: 0 0.5cqw 1cqw rgba(0, 0, 0, 0.18);
+  font-size: 2.9cqw;
   font-weight: 800;
 }
 
-.welcome-card-preview b small {
-  margin-left: 1cqw;
-  font-size: 2.2cqw;
-  font-weight: 500;
+.welcome-card-badge em {
+  margin-right: 0.4cqw;
+  font-style: normal;
+  font-size: 4.8cqw;
 }
 
-.welcome-card-preview > span {
-  margin-top: 0.8cqw;
+.welcome-card-sub {
+  margin-top: 1.4cqw;
   font-size: 2.5cqw;
 }
 
-.welcome-card-panel {
-  box-sizing: border-box;
-  width: calc(100% - 11cqw);
-  margin-top: 3.2cqw;
-  padding: 2.3cqw;
-  border: 0.2cqw solid;
-  border-radius: 2.5cqw;
-}
-
-.welcome-card-panel p {
-  margin: 0;
-  font-size: 2.55cqw;
+.welcome-card-bubble {
+  position: relative;
+  margin: 3.2cqw 0 0;
+  padding: 2.2cqw 2.4cqw;
+  border-radius: 2.8cqw;
+  box-shadow: 0 0.4cqw 1.2cqw rgba(0, 0, 0, 0.1);
+  text-align: center;
+  font-size: 2.7cqw;
   font-weight: 800;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
-.welcome-card-panel ul {
+.welcome-card-chips {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 1.2cqw;
-  margin: 0;
+  margin: 1.8cqw 0 0;
   padding: 0;
   list-style: none;
 }
 
-.welcome-card-panel p + ul {
-  margin-top: 2cqw;
-}
-
-.welcome-card-panel li {
+.welcome-card-chips li {
   display: inline-flex;
   align-items: center;
-  gap: 1cqw;
+  gap: 0.9cqw;
   padding: 1cqw 2cqw;
-  border: 0.2cqw solid;
+  border: 0.25cqw solid;
   border-radius: 999px;
+  font-size: 2cqw;
 }
 
-.welcome-card-panel li em {
+.welcome-card-chips em {
   font-style: normal;
-  font-size: 1.95cqw;
 }
 
-.welcome-card-panel li b {
-  margin: 0;
+.welcome-card-chips b {
   font-size: 2.15cqw;
   font-weight: 800;
 }

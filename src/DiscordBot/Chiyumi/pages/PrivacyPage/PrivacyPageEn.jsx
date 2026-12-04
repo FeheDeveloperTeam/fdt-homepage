@@ -30,7 +30,7 @@ const USAGE_ITEMS = [
   'Managing Chiyumi Coin balances (viewing, giving, betting)',
   'Counting experience and voice time for levels and rankings, and creating card images',
   'Managing growth stages and status of the virtual cat',
-  'Sending join/leave notifications (when the image card is on, a card image is created on the spot from the joining or leaving member\'s profile picture, server nickname and username (and, if the administrator turned them on, account creation date, server join date and inviter name) and sent as the notification; the card image and profile picture are not stored), posting the ticket button and creating ticket threads',
+  'Sending join/leave notifications (when the image card is on, a card image is created on the spot from the joining or leaving member\'s profile picture, server nickname and username (and, if the administrator turned them on, account creation date, server join date and inviter name; the "days together" count on leave cards is calculated from the server join date) and sent as the notification; the card image and profile picture are not stored), posting the ticket button and creating ticket threads',
   'Gathering parties and running word-chain games (party members and game progress are kept in memory only and deleted when the game ends)',
   'Buying and selling stocks and managing portfolios',
   'Bank deposits, withdrawals, loans and interest',
