@@ -90,3 +90,10 @@
   }
 }
 }
+
+/* 상품 이름 배지(봇 프로필 꾸미기 · 입퇴장 카드 테마) */
+.chiyumi-app .ap-badge--product {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border, #e8d9c6);
+}

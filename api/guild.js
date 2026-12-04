@@ -27,7 +27,22 @@ import {
   isDuplicate,
   sanitizeCard,
 } from './_lib/sftpStreamAlerts.js'
-import { getSubscription, getProfileRecord, upsertProfileRecord } from './_lib/premiumSheets.js'
+import { getSubscription, getProfileRecord, upsertProfileRecord, WELCOME_CARD_PRODUCT } from './_lib/premiumSheets.js'
+
+const FREE_CARD_THEME = 'cream'
+
+// 서버 설정 화면에서 쓰는 유료 이용권 상태(지금은 입퇴장 카드 테마만). 봇 프로필은 resource=profile이 따로 내려준다.
+async function handlePremium(req, res, guildId) {
+  const access = await requireGuildManager(req, res, guildId)
+  if (!access) return
+  if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method Not Allowed' })
+  try {
+    sendJson(res, 200, { welcomeCard: await getSubscription(guildId, WELCOME_CARD_PRODUCT) })
+  } catch (err) {
+    console.error('[guild premium]', err)
+    sendJson(res, 500, { error: '유료 이용권 정보를 불러오지 못했어요. 잠시 후 다시 시도해주세요. (오류 코드: PREMIUM-001)' })
+  }
+}
 import {
   fetchBotProfile,
   patchBotMember,
@@ -184,6 +199,13 @@ async function handleConfigPost(req, res, guildId) {
         // 이미지 카드 테마·문구(봇 /입퇴장 「카드 꾸미기」와 같은 값)
         const { value } = req.body
         if (!value || typeof value !== 'object') return badRequest(res, 'value는 카드 설정 객체여야 해요.')
+        // 크림 말고 다른 테마는 「입퇴장카드」 유료 이용권이 있어야 고를 수 있다(봇 「카드 꾸미기」와 같은 규칙, WELCOME-003)
+        if (value.theme && value.theme !== FREE_CARD_THEME) {
+          const pass = await getSubscription(guildId, WELCOME_CARD_PRODUCT)
+          if (!pass.active) {
+            return sendJson(res, 403, { error: '벚꽃 핑크·밤하늘·민트 테마는 「입퇴장카드」 유료 이용권이 있는 서버에서만 쓸 수 있어요. (오류 코드: WELCOME-003)' })
+          }
+        }
         await guildConfig.setWelcomeCard(guildId, value)
         break
       }
@@ -553,6 +575,7 @@ export default async function handler(req, res) {
     if (resource === 'warnings') return await handleWarnings(req, res, guildId)
     if (resource === 'streamalert') return await handleStreamAlert(req, res, guildId)
     if (resource === 'profile') return await handleProfile(req, res, guildId)
+    if (resource === 'premium') return await handlePremium(req, res, guildId)
     if (resource === 'ban') return await handleModeration(req, res, guildId, 'ban')
     if (resource === 'kick') return await handleModeration(req, res, guildId, 'kick')
     // 서버가 아니라 디스코드 유저 기준 — 봇 /전적검색 마이마이 DX의 「maishift로 연결」(본인 확인, api/_lib/maishiftLink.js)

@@ -5,7 +5,7 @@ import { JWT } from 'google-auth-library'
 //
 //  「유료이용권」 탭 — 운영자가 시트에서 직접 적는다(결제 수단이 붙기 전까지).
 //      서버ID | 서버이름 | 상품 | 시작일 | 만료일 | 메모
-//      상품이 비어 있거나 「봇프로필」이면 이 기능의 이용권이다. 만료일 당일(KST)까지 쓸 수 있고,
+//      상품: 「봇프로필」(빈 칸도 봇프로필) · 「입퇴장카드」(입퇴장 카드 유료 테마). 만료일 당일(KST)까지 쓸 수 있고,
 //      만료일 칸에 「영구」라고 적으면 기간 없는 이용권이다. 같은 서버에 행이 여러 개면 영구 > 가장 늦은 만료일 순으로 쓴다.
 //      개발자 관리자 화면(/DiscordBot/Chiyumi/admin/premium)에서 주면 서버당 한 줄로 정리해 적는다.
 //  「봇프로필」 탭 — fehe.dev 설정 화면이 적용할 때마다 적고, 봇이 만료 해제 결과를 적는다.
@@ -18,6 +18,16 @@ export const PROFILE_TAB = '봇프로필'
 export const SUBSCRIPTION_HEADER = ['서버ID', '서버이름', '상품', '시작일', '만료일', '메모']
 export const PROFILE_HEADER = ['서버ID', '서버이름', '별명', '소개글', '프로필 사진', '배너', '상태', '마지막 변경자ID', '마지막 변경 일시']
 export const PRODUCT_NAME = '봇프로필'
+// 상품(「유료이용권」 탭 상품 칸). 빈 칸은 봇프로필. 같은 서버라도 상품마다 따로 센다.
+// 봇 src/utils/premium.js의 PRODUCTS와 같은 이름을 쓴다.
+export const WELCOME_CARD_PRODUCT = '입퇴장카드'
+export const PRODUCTS = [
+  { name: PRODUCT_NAME, label: '봇 프로필 꾸미기' },
+  { name: WELCOME_CARD_PRODUCT, label: '입퇴장 카드 테마' },
+]
+export const isProductName = (name) => PRODUCTS.some((p) => p.name === name)
+const productOf = (value) => String(value || '').trim() || PRODUCT_NAME
+const keyOf = (guildId, product) => `${guildId}|${product}`
 
 const SHEETS_API_BASE = 'https://sheets.googleapis.com/v4/spreadsheets'
 
@@ -123,20 +133,21 @@ export const isPermanentText = (value) => /^\s*(영구|무기한|permanent)\s*$/
 
 const NO_SUBSCRIPTION = { active: false, permanent: false, startDate: null, endDate: null, daysLeft: null }
 
-// 이용권 행을 서버별로 묶는다. 영구가 하나라도 있으면 영구, 아니면 가장 늦은 만료일을 쓴다.
-// rows는 머리글을 뺀 행 목록이고, rowNumbers는 시트의 실제 줄 번호(머리글이 1번)다.
+// 이용권 행을 서버·상품별로 묶는다. 영구가 하나라도 있으면 영구, 아니면 가장 늦은 만료일을 쓴다.
+// rows는 머리글을 뺀 행 목록이고, rowNumbers는 시트의 실제 줄 번호(머리글이 1번)다. 모르는 상품 줄은 건너뛴다.
 function summarize(rows) {
   const today = todayKst()
   const byGuild = new Map()
   rows.forEach((row, i) => {
     const guildId = String(row[0] || '').trim()
-    const product = String(row[2] || '').trim()
-    if (!guildId || (product && product !== PRODUCT_NAME)) return
-    const entry = byGuild.get(guildId) ?? { guildId, name: '', memo: '', rowNumbers: [], best: null }
+    const product = productOf(row[2])
+    if (!guildId || !isProductName(product)) return
+    const key = keyOf(guildId, product)
+    const entry = byGuild.get(key) ?? { guildId, product, name: '', memo: '', rowNumbers: [], best: null }
     entry.rowNumbers.push(i + 2)
     if (!entry.name && row[1]) entry.name = String(row[1])
     if (row[5]) entry.memo = String(row[5])
-    byGuild.set(guildId, entry)
+    byGuild.set(key, entry)
 
     const startDate = parseSheetDate(row[3])
     if (startDate && startDate > today) return
@@ -150,7 +161,7 @@ function summarize(rows) {
   })
 
   const result = new Map()
-  for (const [guildId, entry] of byGuild) {
+  for (const [key, entry] of byGuild) {
     const best = entry.best
     let subscription = NO_SUBSCRIPTION
     if (best?.permanent) {
@@ -159,14 +170,21 @@ function summarize(rows) {
       const daysLeft = daysBetween(today, best.endDate)
       subscription = { active: daysLeft >= 0, permanent: false, startDate: best.startDate, endDate: best.endDate, daysLeft }
     }
-    result.set(guildId, { ...subscription, guildId, name: entry.name, memo: entry.memo, rowNumbers: entry.rowNumbers })
+    result.set(key, {
+      ...subscription,
+      guildId: entry.guildId,
+      product: entry.product,
+      name: entry.name,
+      memo: entry.memo,
+      rowNumbers: entry.rowNumbers,
+    })
   }
   return result
 }
 
-export async function getSubscription(guildId) {
+export async function getSubscription(guildId, product = PRODUCT_NAME) {
   const all = summarize(await readTab(SUBSCRIPTION_TAB, SUBSCRIPTION_HEADER))
-  const found = all.get(guildId)
+  const found = all.get(keyOf(guildId, product))
   if (!found) return NO_SUBSCRIPTION
   const { active, permanent, startDate, endDate, daysLeft } = found
   return { active, permanent, startDate, endDate, daysLeft }
@@ -182,11 +200,11 @@ async function getTabSheetId(title) {
   return meta.sheets.find((s) => s.properties.title === title)?.properties.sheetId
 }
 
-// 한 서버의 이용권을 한 줄로 정리해 적는다. 같은 서버의 다른 줄(예전에 손으로 추가한 연장 줄 등)은 지운다.
-export async function writeSubscription(guildId, { name, startDate, endValue, memo }) {
+// 한 서버·상품의 이용권을 한 줄로 정리해 적는다. 같은 서버·상품의 다른 줄(예전에 손으로 추가한 연장 줄 등)은 지운다.
+export async function writeSubscription(guildId, { name, startDate, endValue, memo, product = PRODUCT_NAME }) {
   const all = summarize(await readTab(SUBSCRIPTION_TAB, SUBSCRIPTION_HEADER))
-  const rowNumbers = all.get(guildId)?.rowNumbers ?? []
-  const values = [[guildId, name || '', PRODUCT_NAME, startDate || '', endValue, memo || '']]
+  const rowNumbers = all.get(keyOf(guildId, product))?.rowNumbers ?? []
+  const values = [[guildId, name || '', product, startDate || '', endValue, memo || '']]
 
   if (rowNumbers.length > 0) {
     const [first, ...extra] = rowNumbers

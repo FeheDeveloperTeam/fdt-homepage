@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { useDocumentTitle } from '../../../../hooks/useDocumentTitle'
 import { ToggleRow, ChannelSelect } from '../../components/GuildSettings/GuildSettings'
@@ -14,12 +14,12 @@ const INFO_TOGGLES = [
   { key: 'showInviter', label: '초대자 표시 (입장 메시지용)' },
 ]
 
-// 이미지 카드 테마(봇 src/utils/welcomeCard.js의 THEMES와 같은 색)
+// 이미지 카드 테마(봇 src/utils/welcomeCard.js의 THEMES와 같은 색). 크림만 무료, premium은 「입퇴장카드」 유료 이용권이 있어야 고를 수 있다.
 const CARD_THEMES = [
   { value: 'cream', label: '크림(기본)', bg: ['#fff6ea', '#f3d9b1'], text: '#6b4a3a', stroke: '#ffffff', name: '#4a3226', sub: '#8a6a55', ring: '#e1aa74', accent: '#ff9f43', accentText: '#ffffff', bubble: '#ffffff', bubbleText: '#4a3226' },
-  { value: 'pink', label: '벚꽃 핑크', bg: ['#ffe3e8', '#f8b9c6'], text: '#8a3c50', stroke: '#ffffff', name: '#5e2333', sub: '#a35a6c', ring: '#ff8fab', accent: '#ff5d8f', accentText: '#ffffff', bubble: '#ffffff', bubbleText: '#5e2333' },
-  { value: 'night', label: '밤하늘', bg: ['#1f1b2e', '#3a2f5b'], text: '#ffffff', stroke: '#2a2342', name: '#f1ecff', sub: '#c9bdf5', ring: '#b9a6ff', accent: '#ffd166', accentText: '#2a2342', bubble: '#4a3d78', bubbleText: '#ffffff' },
-  { value: 'mint', label: '민트', bg: ['#e6fff6', '#a8e6cf'], text: '#2f5d50', stroke: '#ffffff', name: '#1f4238', sub: '#4f7f71', ring: '#4fc3a1', accent: '#16a596', accentText: '#ffffff', bubble: '#ffffff', bubbleText: '#1f4238' },
+  { value: 'pink', label: '벚꽃 핑크', premium: true, bg: ['#ffe3e8', '#f8b9c6'], text: '#8a3c50', stroke: '#ffffff', name: '#5e2333', sub: '#a35a6c', ring: '#ff8fab', accent: '#ff5d8f', accentText: '#ffffff', bubble: '#ffffff', bubbleText: '#5e2333' },
+  { value: 'night', label: '밤하늘', premium: true, bg: ['#1f1b2e', '#3a2f5b'], text: '#ffffff', stroke: '#2a2342', name: '#f1ecff', sub: '#c9bdf5', ring: '#b9a6ff', accent: '#ffd166', accentText: '#2a2342', bubble: '#4a3d78', bubbleText: '#ffffff' },
+  { value: 'mint', label: '민트', premium: true, bg: ['#e6fff6', '#a8e6cf'], text: '#2f5d50', stroke: '#ffffff', name: '#1f4238', sub: '#4f7f71', ring: '#4fc3a1', accent: '#16a596', accentText: '#ffffff', bubble: '#ffffff', bubbleText: '#1f4238' },
 ]
 
 const CARD_TEXTS = [
@@ -120,6 +120,44 @@ export default function GuildWelcomePage() {
   const [previewType, setPreviewType] = useState('join')
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState(null)
+  // 「입퇴장카드」 유료 이용권: null(불러오는 중) · { active, permanent, endDate } · { error }
+  const [pass, setPass] = useState(null)
+  const [themeNote, setThemeNote] = useState(null)
+
+  useEffect(() => {
+    let alive = true
+    callGuildApi(`/api/guild?resource=premium&guildId=${guildId}`)
+      .then((data) => alive && setPass(data.welcomeCard))
+      .catch((err) => alive && setPass({ error: err.message }))
+    return () => {
+      alive = false
+    }
+  }, [guildId])
+
+  const storedTheme = CARD_THEMES.find((t) => t.value === config.welcomeCard.theme) ?? CARD_THEMES[0]
+  // 이용권이 없거나 끝났으면 봇은 크림으로 그린다 — 미리보기도 실제로 나가는 모양으로
+  const themeLocked = Boolean(storedTheme.premium && pass && !pass.error && !pass.active)
+  const effectiveTheme = themeLocked ? 'cream' : storedTheme.value
+
+  function passLine() {
+    if (!pass) return '이용권 확인 중…'
+    if (pass.error) return `이용권을 확인하지 못했어요: ${pass.error}`
+    if (pass.active) return pass.permanent ? '💎 입퇴장카드 이용 중 · 영구 이용권' : `💎 입퇴장카드 이용 중 · ${pass.endDate}까지`
+    return `🔒 이 서버에는 입퇴장카드 이용권이 없어요${pass.endDate ? ` (${pass.endDate}에 끝남)` : ''}.`
+  }
+
+  function pickTheme(t) {
+    setThemeNote(null)
+    if (t.premium && !pass?.active) {
+      setThemeNote(
+        pass?.error
+          ? '이용권을 확인하지 못해서 유료 테마를 고를 수 없어요. 잠시 후 다시 시도해주세요. (오류 코드: PREMIUM-001)'
+          : `${t.label} 테마는 「입퇴장카드」 유료 이용권이 있는 서버에서만 쓸 수 있어요. 신청·문의는 help@fehe.dev로 보내주세요. (오류 코드: WELCOME-003)`,
+      )
+      return
+    }
+    post({ section: 'welcome', field: 'card', value: { theme: t.value } })
+  }
 
   async function post(body) {
     setBusy(true)
@@ -248,7 +286,7 @@ export default function GuildWelcomePage() {
         <div className="welcome-card-layout">
           <div className="admin-form" style={{ marginTop: 0 }}>
             <div className="admin-field">
-              <span>테마</span>
+              <span>테마 (크림 무료 · 💎 유료)</span>
               <div className="welcome-theme-list" role="radiogroup" aria-label="카드 테마">
                 {CARD_THEMES.map((t) => (
                   <button
@@ -256,15 +294,21 @@ export default function GuildWelcomePage() {
                     type="button"
                     role="radio"
                     aria-checked={config.welcomeCard.theme === t.value}
-                    className={`welcome-theme${config.welcomeCard.theme === t.value ? ' is-active' : ''}`}
+                    className={`welcome-theme${config.welcomeCard.theme === t.value ? ' is-active' : ''}${t.premium && !pass?.active ? ' is-locked' : ''}`}
                     disabled={busy}
-                    onClick={() => post({ section: 'welcome', field: 'card', value: { theme: t.value } })}
+                    onClick={() => pickTheme(t)}
                   >
                     <i style={{ background: `linear-gradient(135deg, ${t.bg[0]}, ${t.bg[1]})`, borderColor: t.ring }} />
+                    {t.premium && (pass?.active ? '💎 ' : '🔒 ')}
                     {t.label}
                   </button>
                 ))}
               </div>
+              <p className={`welcome-pass${pass?.active ? ' is-active' : ''}`}>{passLine()}</p>
+              {themeLocked && (
+                <p className="welcome-pass-note">지금 저장된 테마는 {storedTheme.label}이지만, 이용권이 없어 카드는 크림 테마로 나가요.</p>
+              )}
+              {themeNote && <p className="admin-status admin-status--error">{themeNote}</p>}
             </div>
             {CARD_TEXTS.map((field) => (
               <label key={field.key} className="admin-field">
@@ -304,7 +348,7 @@ export default function GuildWelcomePage() {
               ))}
             </div>
             <CardPreview
-              card={{ ...config.welcomeCard, ...cardTexts, theme: config.welcomeCard.theme }}
+              card={{ ...config.welcomeCard, ...cardTexts, theme: effectiveTheme }}
               type={previewType}
               message={previewType === 'join' ? joinMessage : leaveMessage}
               options={config.welcomeOptions}

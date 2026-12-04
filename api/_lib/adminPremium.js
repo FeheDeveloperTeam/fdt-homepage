@@ -1,10 +1,13 @@
-// 개발자 관리자 화면의 「유료 이용권」 — 서버별 봇 프로필 이용권을 영구 또는 기간제로 주고, 연장·해지한다.
+// 개발자 관리자 화면의 「유료 이용권」 — 서버별 이용권(상품: 봇프로필 · 입퇴장카드)을 영구 또는 기간제로 주고, 연장·해지한다.
 // Vercel 함수 12개 제한 때문에 새 파일을 늘리지 않고 api/admin/coins.js가 ?resource=premium일 때 이 핸들러로 넘긴다.
 // 권한 확인(requireAdmin)은 coins.js가 먼저 한다.
 import { discordApi } from './discordApi.js'
 import { isDiscordId } from './validate.js'
 import {
   PERMANENT_TEXT,
+  PRODUCT_NAME,
+  PRODUCTS,
+  isProductName,
   getProfileRecord,
   listSubscriptions,
   todayKst,
@@ -49,6 +52,7 @@ async function buildState() {
   return {
     today: todayKst(),
     guilds,
+    products: PRODUCTS,
     passes: passes
       .map(({ rowNumbers: _rowNumbers, ...pass }) => ({
         ...pass,
@@ -68,13 +72,17 @@ function stamp(memo, text) {
   return joined.length > 400 ? `…${joined.slice(-399)}` : joined
 }
 
+const productLabel = (product) => PRODUCTS.find((p) => p.name === product)?.label || product
+
 async function grant(body, adminName) {
   const { guildId, type, months, endDate, memo } = body
+  const product = body.product || PRODUCT_NAME
   if (!isDiscordId(guildId)) return { status: 400, error: '서버를 골라주세요.' }
+  if (!isProductName(product)) return { status: 400, error: '상품을 골라주세요.' }
 
   const guilds = await fetchBotGuilds()
   const guild = guilds.find((g) => g.id === guildId)
-  const current = (await listSubscriptions()).find((p) => p.guildId === guildId)
+  const current = (await listSubscriptions()).find((p) => p.guildId === guildId && p.product === product)
   const today = todayKst()
   const note = memo != null && String(memo).trim() ? String(memo).trim().slice(0, 200) : current?.memo || ''
 
@@ -84,6 +92,7 @@ async function grant(body, adminName) {
       startDate: current?.active && current.startDate ? current.startDate : today,
       endValue: PERMANENT_TEXT,
       memo: stamp(note, `영구 지급 · ${adminName}`),
+      product,
     })
     return null
   }
@@ -107,22 +116,28 @@ async function grant(body, adminName) {
     startDate: current?.active && current.startDate ? current.startDate : today,
     endValue: end,
     memo: stamp(note, `기간제 ${endDate ? `만료일 ${end}로 설정` : `${months}개월`} · ${adminName}`),
+    product,
   })
   return null
 }
 
-// 해지: 만료일을 어제로 바꾸고, 커스텀 프로필이 적용 중이면 바로 기본으로 되돌린다(봇의 30분 주기 확인을 기다리지 않음).
+// 해지: 만료일을 어제로 바꾼다. 봇프로필이면 커스텀 프로필이 적용 중일 때 바로 기본으로 되돌린다(봇의 30분 주기 확인을 기다리지 않음).
+// 입퇴장카드는 따로 되돌릴 것이 없다 — 봇이 카드를 그릴 때 이용권을 보고 크림 테마로 그린다(저장된 테마는 남겨 다시 이용하면 돌아옴).
 async function revoke(body, adminName, adminId) {
   const { guildId } = body
-  const current = (await listSubscriptions()).find((p) => p.guildId === guildId)
-  if (!current) return { status: 404, error: '이 서버의 이용권을 찾지 못했어요.' }
+  const product = body.product || PRODUCT_NAME
+  if (!isProductName(product)) return { status: 400, error: '상품을 골라주세요.' }
+  const current = (await listSubscriptions()).find((p) => p.guildId === guildId && p.product === product)
+  if (!current) return { status: 404, error: `이 서버의 ${productLabel(product)} 이용권을 찾지 못했어요.` }
 
   await writeSubscription(guildId, {
     name: current.name,
     startDate: current.startDate,
     endValue: yesterdayKst(),
     memo: stamp(current.memo, `해지 · ${adminName}`),
+    product,
   })
+  if (product !== PRODUCT_NAME) return null
 
   const record = await getProfileRecord(guildId)
   if (record?.status === '적용중') {

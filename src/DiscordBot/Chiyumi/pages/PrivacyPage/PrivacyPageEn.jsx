@@ -44,7 +44,7 @@ const USAGE_ITEMS = [
   'Generating AI chat replies and keeping conversation context',
   'Checking for streams going live and new videos, and sending stream notifications',
   'Showing the number of online members on the management page',
-  'Checking paid passes, applying per-server bot profiles and restoring the default profile when a pass expires',
+  'Checking paid passes, applying per-server bot profiles and restoring the default profile when a pass expires, and applying paid join/leave card themes (the free theme is used when there is no pass or it has expired)',
 ]
 
 export default function PrivacyPageEn() {

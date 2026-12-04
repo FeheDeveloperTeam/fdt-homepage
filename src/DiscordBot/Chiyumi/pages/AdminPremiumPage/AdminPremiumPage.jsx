@@ -6,10 +6,19 @@ import '../AdminManagePage/AdminManagePage.css'
 import '../../components/GuildSettings/GuildSettings.css'
 import './AdminPremiumPage.css'
 
-// 유료 이용권(서버별 봇 프로필 꾸미기)을 영구 또는 기간제로 주고, 연장·해지한다.
+// 유료 이용권(상품: 봇 프로필 꾸미기 · 입퇴장 카드 테마)을 서버·상품별로 영구 또는 기간제로 주고, 연장·해지한다.
 // 데이터는 연동된 구글 시트 「유료이용권」 탭(api/_lib/premiumSheets.js). API는 /api/admin/coins?resource=premium.
 const API = '/api/admin/coins?resource=premium'
 const PERIODS = [1, 3, 6, 12]
+// 서버 응답이 오기 전에도 고를 수 있게 기본 목록을 둔다(api/_lib/premiumSheets.js PRODUCTS와 같음)
+const DEFAULT_PRODUCTS = [
+  { name: '봇프로필', label: '봇 프로필 꾸미기' },
+  { name: '입퇴장카드', label: '입퇴장 카드 테마' },
+]
+const REVOKE_NOTE = {
+  봇프로필: '봇 프로필을 꾸며 두었다면 바로 기본 치유미로 돌아가요.',
+  입퇴장카드: '입퇴장 카드가 유료 테마였다면 다음 알림부터 크림(무료) 테마로 나가요.',
+}
 
 function addMonths(ymd, months) {
   const [y, m, d] = ymd.split('-').map(Number)
@@ -29,6 +38,7 @@ export default function AdminPremiumPage() {
 
   const [data, setData] = useState(null)
   const [guildId, setGuildId] = useState('')
+  const [product, setProduct] = useState('봇프로필')
   const [type, setType] = useState('period')
   const [months, setMonths] = useState(1)
   const [customDate, setCustomDate] = useState('')
@@ -42,7 +52,12 @@ export default function AdminPremiumPage() {
       .catch((err) => setStatus({ type: 'error', text: err.message }))
   }, [])
 
-  const current = useMemo(() => data?.passes.find((p) => p.guildId === guildId) ?? null, [data, guildId])
+  const products = data?.products ?? DEFAULT_PRODUCTS
+  const labelOf = (name) => products.find((p) => p.name === name)?.label ?? name
+  const current = useMemo(
+    () => data?.passes.find((p) => p.guildId === guildId && (p.product ?? '봇프로필') === product) ?? null,
+    [data, guildId, product],
+  )
 
   // 기간제로 줄 때 실제로 적힐 만료일 미리보기(서버 계산과 같은 규칙: 이용 중인 기간제면 그 뒤로 이어 붙임)
   const previewEnd = useMemo(() => {
@@ -73,7 +88,7 @@ export default function AdminPremiumPage() {
     if (type === 'period' && months === 'custom' && !customDate) {
       return setStatus({ type: 'error', text: '만료일을 골라주세요.' })
     }
-    const body = { action: 'grant', guildId, type, memo }
+    const body = { action: 'grant', guildId, product, type, memo }
     if (type === 'period') {
       if (months === 'custom') body.endDate = customDate
       else body.months = months
@@ -81,14 +96,17 @@ export default function AdminPremiumPage() {
     const name = data.guilds.find((g) => g.id === guildId)?.name || guildId
     const ok = await post(
       body,
-      type === 'permanent' ? `${name}에 영구 이용권을 줬어요.` : `${name} 이용권을 ${previewEnd}까지로 정했어요.`,
+      type === 'permanent'
+        ? `${name}에 ${labelOf(product)} 영구 이용권을 줬어요.`
+        : `${name} ${labelOf(product)} 이용권을 ${previewEnd}까지로 정했어요.`,
     )
     if (ok) setMemo('')
   }
 
   function revoke(pass) {
-    if (!window.confirm(`${pass.name} 이용권을 해지할까요?\n봇 프로필을 꾸며 두었다면 바로 기본 치유미로 돌아가요.`)) return
-    post({ action: 'revoke', guildId: pass.guildId }, `${pass.name} 이용권을 해지했어요.`)
+    const label = labelOf(pass.product)
+    if (!window.confirm(`${pass.name} ${label} 이용권을 해지할까요?\n${REVOKE_NOTE[pass.product] ?? ''}`)) return
+    post({ action: 'revoke', guildId: pass.guildId, product: pass.product }, `${pass.name} ${label} 이용권을 해지했어요.`)
   }
 
   return (
@@ -96,8 +114,9 @@ export default function AdminPremiumPage() {
       <p className="eyebrow">Admin</p>
       <h1 className="admin-page-title">유료 이용권</h1>
       <p className="admin-page-desc">
-        서버별 봇 프로필 꾸미기 이용권을 영구 또는 기간제로 주고, 연장하거나 해지해요. 내용은 연동된 구글 시트
-        「유료이용권」 탭에 서버당 한 줄로 적혀요. 이용권이 끝나거나 해지되면 그 서버의 치유미는 기본 프로필로 돌아가요.
+        서버마다 유료 기능 이용권을 상품별로 영구 또는 기간제로 주고, 연장하거나 해지해요. 상품은 「봇 프로필 꾸미기」와
+        「입퇴장 카드 테마」(벚꽃 핑크·밤하늘·민트)가 있어요. 내용은 연동된 구글 시트 「유료이용권」 탭에 서버·상품마다 한 줄로
+        적혀요. 이용권이 끝나거나 해지되면 봇 프로필은 기본 치유미로, 입퇴장 카드는 크림(무료) 테마로 돌아가요.
       </p>
 
       <form className="admin-form" onSubmit={(e) => e.preventDefault()}>
@@ -113,7 +132,30 @@ export default function AdminPremiumPage() {
           </select>
         </label>
 
-        {current && <p className="ap-current">지금 상태: {passText(current)}</p>}
+        <div className="admin-field ap-wide">
+          <span>상품</span>
+          <div className="ap-segment" role="radiogroup" aria-label="상품">
+            {products.map((item) => (
+              <button
+                key={item.name}
+                type="button"
+                role="radio"
+                aria-checked={product === item.name}
+                className={`ap-segment-btn${product === item.name ? ' is-active' : ''}`}
+                onClick={() => setProduct(item.name)}
+                disabled={busy}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {current && (
+          <p className="ap-current">
+            지금 상태({labelOf(product)}): {passText(current)}
+          </p>
+        )}
 
         <div className="admin-field ap-wide">
           <span>이용권 종류</span>
@@ -202,7 +244,7 @@ export default function AdminPremiumPage() {
         {!data && !status && <p className="admin-chart-empty">불러오는 중이에요…</p>}
         {data && data.passes.length === 0 && <p className="admin-chart-empty">아직 이용권을 준 서버가 없어요.</p>}
         {data?.passes.map((pass) => (
-          <div className={`admin-list-row${pass.active ? '' : ' ap-row--ended'}`} key={pass.guildId}>
+          <div className={`admin-list-row${pass.active ? '' : ' ap-row--ended'}`} key={`${pass.guildId}|${pass.product}`}>
             {pass.icon ? (
               <img src={pass.icon} alt="" className="admin-list-avatar" />
             ) : (
@@ -211,6 +253,7 @@ export default function AdminPremiumPage() {
             <div className="admin-list-info">
               <span className="admin-list-name">
                 {pass.name}
+                <span className="ap-badge ap-badge--product">{labelOf(pass.product)}</span>
                 <span className={`ap-badge${pass.permanent ? ' ap-badge--forever' : pass.active ? '' : ' ap-badge--ended'}`}>
                   {pass.permanent ? '영구' : pass.active ? '기간제' : '만료'}
                 </span>
@@ -226,7 +269,12 @@ export default function AdminPremiumPage() {
                   type="button"
                   className="admin-btn admin-btn--neutral"
                   disabled={busy}
-                  onClick={() => post({ action: 'grant', guildId: pass.guildId, type: 'period', months: 1 }, `${pass.name} 이용권을 1개월 ${pass.active ? '연장' : '다시 줬'}어요.`)}
+                  onClick={() =>
+                    post(
+                      { action: 'grant', guildId: pass.guildId, product: pass.product, type: 'period', months: 1 },
+                      `${pass.name} ${labelOf(pass.product)} 이용권을 1개월 ${pass.active ? '연장' : '다시 줬'}어요.`,
+                    )
+                  }
                 >
                   +1개월
                 </button>
@@ -236,7 +284,12 @@ export default function AdminPremiumPage() {
                   type="button"
                   className="admin-btn admin-btn--neutral"
                   disabled={busy}
-                  onClick={() => post({ action: 'grant', guildId: pass.guildId, type: 'permanent' }, `${pass.name}을 영구 이용권으로 바꿨어요.`)}
+                  onClick={() =>
+                    post(
+                      { action: 'grant', guildId: pass.guildId, product: pass.product, type: 'permanent' },
+                      `${pass.name} ${labelOf(pass.product)}을 영구 이용권으로 바꿨어요.`,
+                    )
+                  }
                 >
                   영구로
                 </button>

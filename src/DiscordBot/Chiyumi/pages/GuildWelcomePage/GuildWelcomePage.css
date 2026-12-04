@@ -46,6 +46,27 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
+.welcome-theme.is-locked {
+  opacity: 0.72;
+}
+
+.welcome-pass {
+  margin: 0.55rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.welcome-pass.is-active {
+  color: var(--accent-brown, var(--text));
+  font-weight: 700;
+}
+
+.welcome-pass-note {
+  margin: 0.3rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
 .welcome-theme:disabled {
   opacity: 0.6;
   cursor: default;
