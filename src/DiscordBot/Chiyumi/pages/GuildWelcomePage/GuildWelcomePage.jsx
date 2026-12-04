@@ -16,10 +16,10 @@ const INFO_TOGGLES = [
 
 // 이미지 카드 테마(봇 src/utils/welcomeCard.js의 THEMES와 같은 색)
 const CARD_THEMES = [
-  { value: 'cream', label: '크림(기본)', bg: ['#fff6ea', '#f3d9b1'], text: '#6b4a3a', name: '#4a3226', sub: '#8a6a55', ring: '#e1aa74' },
-  { value: 'pink', label: '벚꽃 핑크', bg: ['#ffe3e8', '#f8b9c6'], text: '#8a3c50', name: '#5e2333', sub: '#a35a6c', ring: '#ff8fab' },
-  { value: 'night', label: '밤하늘', bg: ['#1f1b2e', '#3a2f5b'], text: '#ffffff', name: '#f1ecff', sub: '#c9bdf5', ring: '#b9a6ff' },
-  { value: 'mint', label: '민트', bg: ['#e6fff6', '#a8e6cf'], text: '#2f5d50', name: '#1f4238', sub: '#4f7f71', ring: '#4fc3a1' },
+  { value: 'cream', label: '크림(기본)', bg: ['#fff6ea', '#f3d9b1'], blob: '#ffffff', text: '#6b4a3a', name: '#4a3226', sub: '#8a6a55', ring: '#e1aa74' },
+  { value: 'pink', label: '벚꽃 핑크', bg: ['#ffe3e8', '#f8b9c6'], blob: '#fff4f6', text: '#8a3c50', name: '#5e2333', sub: '#a35a6c', ring: '#ff8fab' },
+  { value: 'night', label: '밤하늘', bg: ['#1f1b2e', '#3a2f5b'], blob: '#5a4a8a', text: '#ffffff', name: '#f1ecff', sub: '#c9bdf5', ring: '#b9a6ff' },
+  { value: 'mint', label: '민트', bg: ['#e6fff6', '#a8e6cf'], blob: '#ffffff', text: '#2f5d50', name: '#1f4238', sub: '#4f7f71', ring: '#4fc3a1' },
 ]
 
 const CARD_TEXTS = [
@@ -32,10 +32,31 @@ const CARD_TEXTS = [
 const fillCard = (text) =>
   String(text ?? '').replaceAll('{이름}', '새 멤버').replaceAll('{유저}', '새 멤버').replaceAll('{서버}', '우리 서버').replaceAll('{인원}', '128')
 
-// 봇이 그리는 카드를 화면에서 비슷하게 보여 주는 미리보기(실제 카드는 프로필 사진·이름이 들어감)
-function CardPreview({ card, type }) {
+// 입퇴장 문구를 미리보기 글자로({유저}·{서버}를 예시 이름으로, 디스코드 꾸밈 기호는 뺌)
+const fillMessage = (text) =>
+  String(text ?? '')
+    .replaceAll('{유저}', '새 멤버')
+    .replaceAll('{서버}', '우리 서버')
+    .replace(/\*\*|__|~~|\|\||`/g, '')
+
+// 카드 아래 판의 정보 칩(봇 welcomeMessage.js의 cardInfo와 같은 순서)
+function previewInfo(options, join) {
+  const info = []
+  if (options.showCreatedAt) info.push(['계정 생성일', '2023년 5월 3일'])
+  if (options.showJoinedAt) info.push(['서버 입장일', '2026년 12월 4일'])
+  if (join && options.showInviter) info.push(['초대자', '모카'])
+  if (!join && options.showLeftAt) info.push(['퇴장 일시', '2026년 12월 4일 오후 3:12'])
+  if (options.showMemberCount) info.push(['현재 인원', '128명'])
+  return info
+}
+
+// 봇이 그리는 카드를 화면에서 비슷하게 보여 주는 미리보기(실제 카드는 프로필 사진·이름이 들어감).
+// 카드를 켜면 알림은 이 이미지 한 장만 나가므로 입퇴장 문구와 켜 둔 정보도 카드 아래 판에 함께 보여 준다.
+function CardPreview({ card, type, message, options }) {
   const theme = CARD_THEMES.find((t) => t.value === card.theme) ?? CARD_THEMES[0]
   const join = type === 'join'
+  const text = fillMessage(message).trim()
+  const info = previewInfo(options, join)
   return (
     <div
       className="welcome-card-preview"
@@ -51,6 +72,21 @@ function CardPreview({ card, type }) {
         새 멤버 <small style={{ color: theme.sub }}>@new_member</small>
       </b>
       <span style={{ color: theme.sub }}>{fillCard(join ? card.joinSub : card.leaveSub)}</span>
+      {(text || info.length > 0) && (
+        <div className="welcome-card-panel" style={{ background: `${theme.blob}8c`, borderColor: `${theme.ring}80` }}>
+          {text && <p style={{ color: theme.name }}>{text}</p>}
+          {info.length > 0 && (
+            <ul>
+              {info.map(([label, value]) => (
+                <li key={label} style={{ background: `${theme.bg[0]}e6`, borderColor: theme.ring }}>
+                  <em style={{ color: theme.sub }}>{label}</em>
+                  <b style={{ color: theme.name }}>{value}</b>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -170,19 +206,20 @@ export default function GuildWelcomePage() {
       <div className="guild-section">
         <p className="guild-section-title">이미지 카드</p>
         <p className="guild-section-desc">
-          켜면 지금 알림 모양은 그대로 두고, 프로필 사진·이름·문구가 들어간 이미지 카드를 알림에 크게 붙여요. 카드 문구에는{' '}
+          켜면 알림이 글·임베드 없이 이미지 카드 한 장으로 나가요. 프로필 사진·이름과 카드 제목·문구, 위의 입퇴장 메시지와 켜 둔 정보 표시가 모두 카드
+          안에 그려져요. 카드 문구에는{' '}
           <code>{'{이름}'}</code>(서버 닉네임), <code>{'{서버}'}</code>, <code>{'{인원}'}</code>(현재 인원)을 넣을 수 있어요. 비우면
           기본 문구로 돌아가요.
         </p>
         <div className="guild-toggle-grid" style={{ marginTop: '0.8rem' }}>
           <ToggleRow
-            label="입장 알림에 카드 붙이기"
+            label="입장 알림을 카드로 보내기"
             checked={Boolean(config.welcomeOptions.joinCard)}
             disabled={busy}
             onChange={(value) => post({ section: 'welcome', field: 'option', key: 'joinCard', value })}
           />
           <ToggleRow
-            label="퇴장 알림에 카드 붙이기"
+            label="퇴장 알림을 카드로 보내기"
             checked={Boolean(config.welcomeOptions.leaveCard)}
             disabled={busy}
             onChange={(value) => post({ section: 'welcome', field: 'option', key: 'leaveCard', value })}
@@ -246,9 +283,14 @@ export default function GuildWelcomePage() {
                 </button>
               ))}
             </div>
-            <CardPreview card={{ ...config.welcomeCard, ...cardTexts, theme: config.welcomeCard.theme }} type={previewType} />
+            <CardPreview
+              card={{ ...config.welcomeCard, ...cardTexts, theme: config.welcomeCard.theme }}
+              type={previewType}
+              message={previewType === 'join' ? joinMessage : leaveMessage}
+              options={config.welcomeOptions}
+            />
             <p className="guild-section-desc" style={{ marginTop: '0.6rem' }}>
-              미리보기는 비슷한 모양이에요. 실제 카드에는 들어온 사람의 프로필 사진과 이름이 들어가요. 디스코드의 /입퇴장 「🎨 카드 꾸미기」에서도 똑같이
+              미리보기는 비슷한 모양이에요. 실제 카드에는 들어온 사람의 프로필 사진과 이름이 들어가고, 문구 속 이모지는 카드에서 빠져요. 디스코드의 /입퇴장 「🎨 카드 꾸미기」에서도 똑같이
               바꿀 수 있어요.
             </p>
           </div>
