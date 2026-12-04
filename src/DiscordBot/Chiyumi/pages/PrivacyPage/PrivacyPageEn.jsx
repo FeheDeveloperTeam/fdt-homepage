@@ -9,7 +9,7 @@ const COLLECTED_ITEMS = [
   'Name, adoption date, status values and last care date of the virtual cat raised with /키우기 (tracked per account across all servers)',
   'Experience, level and time spent in voice channels earned through chat and voice activity and /출석 (tracked separately per server)',
   'Whether you agreed to the Terms of Service and when',
-  'Settings made by server administrators: join/leave notification channels (join and leave separately) and messages; whether level-up notifications are on, their channel and message; ticket channel and message; word-chain channel; warning system settings (log channel, maximum warning count, roles and penalties per warning count); raid filtering settings (on/off, administrator alert channel, notice channel, lock mode, automatic action)',
+  'Settings made by server administrators: join/leave notification channels (join and leave separately) and messages; whether the join/leave image card is on, its theme and card text; whether level-up notifications are on, their channel and message; ticket channel and message; word-chain channel; warning system settings (log channel, maximum warning count, roles and penalties per warning count); raid filtering settings (on/off, administrator alert channel, notice channel, lock mode, automatic action)',
   'Warnings given by server administrators with /경고 (target user ID, reason, ID of the administrator in charge, time given) — stored per server',
   'Virtual stocks and quantities held through /주식 (stored per account across all servers)',
   'Deposit balance, loan principal, accrued interest and loan date, and bankruptcy history (number of rebirths) in /은행 (stored per account across all servers)',
@@ -30,7 +30,7 @@ const USAGE_ITEMS = [
   'Managing Chiyumi Coin balances (viewing, giving, betting)',
   'Counting experience and voice time for levels and rankings, and creating card images',
   'Managing growth stages and status of the virtual cat',
-  'Sending join/leave notifications, posting the ticket button and creating ticket threads',
+  'Sending join/leave notifications (when the image card is on, a card image is created on the spot from the joining or leaving member\'s profile picture, server nickname and username and attached to the notification; the card image and profile picture are not stored), posting the ticket button and creating ticket threads',
   'Gathering parties and running word-chain games (party members and game progress are kept in memory only and deleted when the game ends)',
   'Buying and selling stocks and managing portfolios',
   'Bank deposits, withdrawals, loans and interest',
@@ -55,7 +55,7 @@ export default function PrivacyPageEn() {
       <DocLangSwitch current="en" koPath="/DiscordBot/Chiyumi/privacy" enPath="/DiscordBot/Chiyumi/privacy/en" />
       <p className="eyebrow">Legal</p>
       <h1 className="doc-title">Chiyumi Privacy Policy</h1>
-      <p className="doc-date">Last updated: 2026-12-03</p>
+      <p className="doc-date">Last updated: 2026-12-04</p>
       <p className="doc-intro">
         This is an English translation of the Korean Privacy Policy. Command names are shown in Korean as they appear
         in Discord. If the two versions differ, the Korean version prevails.

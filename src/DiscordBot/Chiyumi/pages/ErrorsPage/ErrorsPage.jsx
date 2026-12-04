@@ -140,6 +140,13 @@ const ERROR_GROUPS = [
     rows: [['MSG-001', '문구를 비워둘 수 없습니다.']],
   },
   {
+    category: '입퇴장 (/입퇴장)',
+    rows: [
+      ['WELCOME-001', '입퇴장 카드 미리보기를 만들지 못했습니다. 잠시 후 다시 시도해주세요.'],
+      ['WELCOME-002', '입퇴장 테스트 메시지를 보내지 못했습니다. 치유미에게 알림 채널의 메시지 보내기·파일 첨부 권한이 있는지 확인해주세요.'],
+    ],
+  },
+  {
     category: 'AI 대화 ("유미야"로 시작하는 메시지)',
     rows: [
       ['AI-001', '1분에 5회 이용 한도를 초과했습니다. 잠시 후 다시 말을 걸어주세요. (개발자는 제한 없음)'],
@@ -201,7 +208,7 @@ export default function ErrorsPage() {
     <div className="doc-page">
       <p className="eyebrow">Legal</p>
       <h1 className="doc-title">치유미 오류 코드 안내</h1>
-      <p className="doc-date">최종 수정일: 2026-12-03</p>
+      <p className="doc-date">최종 수정일: 2026-12-04</p>
       <p className="doc-intro">
         치유미 사용 중 메시지 끝에 <span className="doc-code">(오류 코드: XXX-000)</span> 형태로
         표시되는 코드의 의미를 정리한 페이지입니다. 문의 시 이 코드를 함께 알려주시면 더 빠르게

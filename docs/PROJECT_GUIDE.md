@@ -201,7 +201,7 @@ Chiyumi 관리 데이터는 별도 봇 서버의 JSON 파일을 SFTP로 읽고 �
 | `data/webAdmins.json` | 추가 웹 관리자 |
 | `data/restrictions.json` | 이용 제한 |
 | `data/credits.json` | 코인 잔액 |
-| `data/guildConfig.json` | 길드별 기능 설정 (봇 전용 `aiChannelIds`: `/유미채널설정`으로 지정한 AI 대화 허용 채널 ID 배열, `levelUpEnabled`: `/레벨업알림설정`의 알림 켜짐 여부(없으면 `levelUpChannelId`·`levelUpMessage`가 있을 때 켜짐으로 봄). 웹은 둘 다 읽지 않지만 `patchGuild`가 기존 키를 보존하므로 덮어쓰지 않음) |
+| `data/guildConfig.json` | 길드별 기능 설정 (봇 전용 `aiChannelIds`: `/유미채널설정`으로 지정한 AI 대화 허용 채널 ID 배열, `levelUpEnabled`: `/레벨업알림설정`의 알림 켜짐 여부(없으면 `levelUpChannelId`·`levelUpMessage`가 있을 때 켜짐으로 봄). 웹은 둘 다 읽지 않지만 `patchGuild`가 기존 키를 보존하므로 덮어쓰지 않음. 입퇴장 이미지 카드: `welcomeOptions.joinCard`·`leaveCard`(카드 붙이기 여부, 기본 false), `welcomeCard` `{theme: cream|pink|night|mint, joinTitle, joinSub, leaveTitle, leaveSub}`(문구 60자, {이름} {서버} {인원}, 없는 키는 기본값) — 웹 `POST /api/guild?resource=config` `section: welcome, field: card`가 `sanitizeWelcomeCard`로 정리해 저장, 봇 /입퇴장 「카드 꾸미기」와 같은 값) |
 | `data/warnings.json` | 길드별 사용자 경고 |
 | `data/streamAlerts.json` | 방송 알림 (봇 전용 키 `offlineChecks`: 방송 종료 확인 횟수, `uploadWaits`: 공개 대기·읽기 실패 영상 ID별 재확인 횟수. 웹 `updateAlert`는 `Object.assign`이라 보존됨. 유튜브는 라이브·업로드 모두 UC 채널 ID로 저장. 라이브 알림의 `card` = `{ enabled, category, tags, image, color("#RRGGBB"), button }` — 없거나 빠진 값은 켜짐·플랫폼 기본색·「바로가기」, 웹은 `sanitizeCard`로 기본값과 다른 값만 저장). 보낸 알림 기록은 봇 전용 `data/streamAlertSent.json`에 따로 두며 웹은 건드리지 않음 |
 | `data/levels.json`, `data/voiceTime.json`, `data/claims.json` | 활동·출석 통계 |

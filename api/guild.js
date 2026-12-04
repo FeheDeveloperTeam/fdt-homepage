@@ -180,6 +180,13 @@ async function handleConfigPost(req, res, guildId) {
         await guildConfig.setWelcomeOption(guildId, key, Boolean(value))
         break
       }
+      case 'welcome.card': {
+        // 이미지 카드 테마·문구(봇 /입퇴장 「카드 꾸미기」와 같은 값)
+        const { value } = req.body
+        if (!value || typeof value !== 'object') return badRequest(res, 'value는 카드 설정 객체여야 해요.')
+        await guildConfig.setWelcomeCard(guildId, value)
+        break
+      }
       case 'welcome.message': {
         const { key, value } = req.body
         if (key !== 'join' && key !== 'leave') return badRequest(res, 'key는 join 또는 leave여야 해요.')

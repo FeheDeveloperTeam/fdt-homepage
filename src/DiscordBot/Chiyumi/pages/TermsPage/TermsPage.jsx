@@ -30,7 +30,7 @@ const SECTIONS = [
   },
   {
     heading: '6. 입퇴장 알림 기능',
-    body: '서버 관리자가 /입퇴장에서 설정하면, 멤버가 서버에 입장하거나 퇴장할 때 관리자가 지정한 채널에 커스텀 문구로 알림을 보냅니다. 입장 알림 채널과 퇴장 알림 채널은 각각 따로 지정할 수 있으며, 별도로 설정하지 않으면 공통 채널로 전송됩니다.',
+    body: '서버 관리자가 /입퇴장에서 설정하면, 멤버가 서버에 입장하거나 퇴장할 때 관리자가 지정한 채널에 커스텀 문구로 알림을 보냅니다. 입장 알림 채널과 퇴장 알림 채널은 각각 따로 지정할 수 있으며, 별도로 설정하지 않으면 공통 채널로 전송됩니다.\n\n관리자가 이미지 카드를 켜면, 알림에 입장·퇴장한 멤버의 프로필 사진과 서버 닉네임·사용자 이름, 서버 이름과 현재 인원, 관리자가 정한 카드 문구가 들어간 이미지를 함께 붙입니다. 카드 테마와 문구는 /입퇴장의 「카드 꾸미기」 또는 관리 페이지에서 바꿀 수 있습니다.',
   },
   {
     heading: '7. 전적검색 기능',
@@ -118,7 +118,7 @@ export default function TermsPage() {
       <DocLangSwitch current="ko" koPath="/DiscordBot/Chiyumi/terms" enPath="/DiscordBot/Chiyumi/terms/en" />
       <p className="eyebrow">Legal</p>
       <h1 className="doc-title">치유미 이용약관</h1>
-      <p className="doc-date">최종 수정일: 2026-12-03</p>
+      <p className="doc-date">최종 수정일: 2026-12-04</p>
 
       {SECTIONS.map((section) => (
         <section key={section.heading} className="doc-section">

@@ -1,0 +1,152 @@
+@scope (.chiyumi-app) {
+.welcome-card-layout {
+  margin-top: 1.2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 1.6rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .welcome-card-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.welcome-theme-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.welcome-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.75rem 0.4rem 0.45rem;
+  border: 1.5px solid var(--border, #e8d9c6);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  color: var(--text, #4a3226);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.welcome-theme i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid;
+}
+
+.welcome-theme.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.welcome-theme:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.welcome-preview-tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.welcome-preview-tabs button {
+  padding: 0.35rem 0.8rem;
+  border: 1.5px solid var(--border, #e8d9c6);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.welcome-preview-tabs button.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+/* 봇 카드(1024×450) 비율 그대로 */
+.welcome-card-preview {
+  position: relative;
+  aspect-ratio: 1024 / 450;
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 4%;
+  text-align: center;
+  container-type: inline-size;
+}
+
+.welcome-card-avatar {
+  position: relative;
+  width: 19cqw;
+  height: 19cqw;
+  border-radius: 50%;
+  border: 0.8cqw solid;
+  background: rgba(255, 255, 255, 0.55);
+  display: grid;
+  place-items: center;
+  font-size: 8cqw;
+}
+
+.welcome-card-avatar i {
+  position: absolute;
+  right: -0.4cqw;
+  bottom: -0.4cqw;
+  width: 4.6cqw;
+  height: 4.6cqw;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-style: normal;
+  font-size: 3cqw;
+  font-weight: 800;
+}
+
+.welcome-card-avatar i.is-join {
+  background: #57c785;
+}
+
+.welcome-card-avatar i.is-leave {
+  background: #ed6a6a;
+}
+
+.welcome-card-preview strong {
+  margin-top: 2.4cqw;
+  font-size: 5.6cqw;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.welcome-card-preview b {
+  margin-top: 0.6cqw;
+  font-size: 3.8cqw;
+  font-weight: 800;
+}
+
+.welcome-card-preview b small {
+  margin-left: 1cqw;
+  font-size: 2.2cqw;
+  font-weight: 500;
+}
+
+.welcome-card-preview > span {
+  margin-top: 0.8cqw;
+  font-size: 2.5cqw;
+}
+}

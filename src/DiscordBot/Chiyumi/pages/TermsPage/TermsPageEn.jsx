@@ -32,7 +32,7 @@ const SECTIONS = [
   },
   {
     heading: '6. Join/Leave Notifications',
-    body: 'When a server administrator sets it up in /입퇴장, the Bot sends a custom message to the channel chosen by the administrator when a member joins or leaves the server. The join channel and the leave channel can be set separately. If they are not set separately, notifications are sent to a shared channel.',
+    body: 'When a server administrator sets it up in /입퇴장, the Bot sends a custom message to the channel chosen by the administrator when a member joins or leaves the server. The join channel and the leave channel can be set separately. If they are not set separately, notifications are sent to a shared channel.\n\nWhen an administrator turns on the image card, the Bot attaches an image to the notification showing the member\'s profile picture, server nickname and username, the server name and current member count, and the card text set by the administrator. The card theme and text can be changed in /입퇴장 under "카드 꾸미기" (card design) or on the management page.',
   },
   {
     heading: '7. Match History Lookup',
@@ -120,7 +120,7 @@ export default function TermsPageEn() {
       <DocLangSwitch current="en" koPath="/DiscordBot/Chiyumi/terms" enPath="/DiscordBot/Chiyumi/terms/en" />
       <p className="eyebrow">Legal</p>
       <h1 className="doc-title">Chiyumi Terms of Service</h1>
-      <p className="doc-date">Last updated: 2026-12-03</p>
+      <p className="doc-date">Last updated: 2026-12-04</p>
       <p className="doc-intro">
         This is an English translation of the Korean Terms of Service. Command names are shown in Korean as they
         appear in Discord. If the two versions differ, the Korean version prevails.

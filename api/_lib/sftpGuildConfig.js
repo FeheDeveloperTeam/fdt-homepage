@@ -26,6 +26,18 @@ const DEFAULT_WELCOME_OPTIONS = {
   showLeftAt: false,
   showMemberCount: false,
   showInviter: false,
+  joinCard: false,
+  leaveCard: false,
+}
+
+// 입퇴장 이미지 카드 꾸미기(봇 guildConfig.js의 DEFAULT_WELCOME_CARD와 같게). 문구에는 {이름} {서버} {인원}
+const WELCOME_CARD_THEMES = ['cream', 'pink', 'night', 'mint']
+const DEFAULT_WELCOME_CARD = {
+  theme: 'cream',
+  joinTitle: '환영해요!',
+  joinSub: '{서버}의 {인원}번째 멤버예요',
+  leaveTitle: '안녕히 가세요',
+  leaveSub: '{서버}에서 함께해 줘서 고마워요',
 }
 
 const DEFAULT_JOIN_MESSAGE = '{유저}님이 {서버}에 입장했습니다'
@@ -63,6 +75,7 @@ export async function getGuildConfig(guildId) {
         join: c.welcomeMessages?.join ?? DEFAULT_JOIN_MESSAGE,
         leave: c.welcomeMessages?.leave ?? DEFAULT_LEAVE_MESSAGE,
       },
+      welcomeCard: { ...DEFAULT_WELCOME_CARD, ...(c.welcomeCard ?? {}) },
       spamLevel: c.spamLevel ?? DEFAULT_SPAM_LEVEL,
       raidConfig: { ...DEFAULT_RAID_CONFIG, ...(c.raidConfig ?? {}) },
       raidLocked: c.raidLocked ?? false,
@@ -120,6 +133,35 @@ export async function setWelcomeMessage(guildId, type, message) {
       ...cur,
       welcomeMessages: { ...(cur.welcomeMessages ?? {}), [type]: message },
     })),
+  )
+}
+
+// updates: { theme?, joinTitle?, joinSub?, leaveTitle?, leaveSub? } — 빈 값·null이면 기본값으로(키를 지움)
+export function sanitizeWelcomeCard(updates) {
+  const out = {}
+  for (const [key, value] of Object.entries(updates ?? {})) {
+    if (!(key in DEFAULT_WELCOME_CARD)) continue
+    if (key === 'theme') {
+      if (value === null || WELCOME_CARD_THEMES.includes(value)) out.theme = value ?? null
+      continue
+    }
+    const text = value === null || value === undefined ? '' : String(value).replace(/[\r\n]+/g, ' ').trim().slice(0, 60)
+    out[key] = text || null
+  }
+  return out
+}
+
+export async function setWelcomeCard(guildId, updates) {
+  const clean = sanitizeWelcomeCard(updates)
+  return withSftp((client) =>
+    patchGuild(client, guildId, (cur) => {
+      const next = { ...(cur.welcomeCard ?? {}) }
+      for (const [key, value] of Object.entries(clean)) {
+        if (value === null) delete next[key]
+        else next[key] = value
+      }
+      return { ...cur, welcomeCard: next }
+    }),
   )
 }
 
