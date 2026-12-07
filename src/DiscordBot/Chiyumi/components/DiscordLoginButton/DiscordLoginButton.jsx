@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import './DiscordLoginButton.css'
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY
@@ -22,7 +23,7 @@ function loadTurnstile() {
   return scriptPromise
 }
 
-function TurnstileModal({ onClose }) {
+function TurnstileModal({ onClose, portalTarget }) {
   const containerRef = useRef(null)
   const [error, setError] = useState(null)
 
@@ -49,7 +50,9 @@ function TurnstileModal({ onClose }) {
     }
   }, [])
 
-  return (
+  // 헤더처럼 backdrop-filter가 걸린 조상 안에서는 position: fixed가 그 조상 기준이 돼 창이 위로 붙는다.
+  // 그래서 .chiyumi-app 루트(스코프 CSS가 그대로 먹는 곳)로 포털을 띄워 화면 한가운데에 둔다.
+  return createPortal(
     <div className="turnstile-backdrop" onClick={onClose}>
       <div className="turnstile-modal" onClick={(e) => e.stopPropagation()}>
         <p className="turnstile-modal-title">로그인 전에 사람인지 확인할게요</p>
@@ -59,19 +62,23 @@ function TurnstileModal({ onClose }) {
           취소
         </button>
       </div>
-    </div>
+    </div>,
+    portalTarget || document.body,
   )
 }
 
 export default function DiscordLoginButton({ className, style, children = 'Discord로 로그인' }) {
-  const [open, setOpen] = useState(false)
+  // 열 때 버튼이 속한 .chiyumi-app 루트를 기억해 두고 그 안에 창을 띄운다(null이면 닫힌 상태).
+  const [portalTarget, setPortalTarget] = useState(null)
+
+  const handleOpen = (e) => setPortalTarget(e.currentTarget.closest('.chiyumi-app') || document.body)
 
   return (
     <>
-      <button type="button" className={className} style={style} onClick={() => setOpen(true)}>
+      <button type="button" className={className} style={style} onClick={handleOpen}>
         {children}
       </button>
-      {open && <TurnstileModal onClose={() => setOpen(false)} />}
+      {portalTarget && <TurnstileModal onClose={() => setPortalTarget(null)} portalTarget={portalTarget} />}
     </>
   )
 }

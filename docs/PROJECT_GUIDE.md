@@ -184,7 +184,7 @@ Fehe의 배경 화면은 `src/member/fehe/components/BgDeco/`가 그리는 밤�
 
 ### 인증·권한 흐름
 
-1. 로그인 버튼이 Cloudflare Turnstile 토큰을 `/api/auth/discord/login`에 전달합니다.
+1. 로그인 버튼이 Cloudflare Turnstile 토큰을 `/api/auth/discord/login`에 전달합니다. 확인 창(`DiscordLoginButton`)은 `createPortal`로 버튼이 속한 `.chiyumi-app` 루트에 띄웁니다. 헤더처럼 `backdrop-filter`가 걸린 조상 안에 두면 `position: fixed`가 그 조상 기준이 되어 창이 화면 위쪽에 붙기 때문입니다.
 2. 서버가 Discord OAuth의 `identify guilds` 범위로 인증하고 사용자 정보와 access token을 JWT에 담습니다.
 3. JWT는 `fdt_session`이라는 HTTP-only, SameSite=Lax 쿠키로 최대 7일 보관되며 프로덕션에서는 Secure가 적용됩니다.
 4. 관리자 API는 세션 사용자 ID가 `ADMIN_DISCORD_IDS` 또는 SFTP의 웹 관리자 목록에 있는지 확인합니다.
