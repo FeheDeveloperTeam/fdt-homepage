@@ -3,6 +3,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import { useDocumentTitle } from '../../../../hooks/useDocumentTitle'
 import { callGuildApi } from '../guildApi'
 import { fileToDataUri } from './imageData'
+import { PREMIUM_APPLY_URL } from '../../premiumApply'
 import '../AdminForm.css'
 import '../../components/GuildSettings/GuildSettings.css'
 import './GuildProfilePage.css'
@@ -35,8 +36,11 @@ function SubscriptionBox({ subscription }) {
         {subscription.endDate ? ` (${subscription.endDate}에 끝났어요)` : ''}
       </p>
       <p>
-        봇 프로필 꾸미기는 서버마다 한 달 단위로 쓰는 유료 기능이에요. 이용 신청과 문의는{' '}
-        <a href="mailto:help@fehe.dev">help@fehe.dev</a>로 보내주세요.
+        봇 프로필 꾸미기는 서버마다 한 달 단위로 쓰는 유료 기능이에요. 이용 신청은{' '}
+        <a href={PREMIUM_APPLY_URL} target="_blank" rel="noreferrer">
+          치유미 서포트 서버
+        </a>
+        에서 해 주세요.
       </p>
     </div>
   )

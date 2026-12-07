@@ -1,9 +1,11 @@
 import { themeOf, fillCard, fillMessage, previewInfo } from './cardThemes'
+import CardEffect from './CardEffect'
 import './WelcomeCardPreview.css'
 
 // 봇이 그리는 입퇴장 카드를 화면에서 비슷하게 보여 주는 미리보기: 왼쪽 큰 프로필, 오른쪽 제목·이름·스티커,
 // 아래 말풍선(입퇴장 문구)과 정보 칩. 카드를 켜면 알림은 이 이미지 한 장만 나간다.
 // 테마·입장/퇴장이 바뀌면 key가 달라져 카드가 살짝 튀어나오는 애니메이션이 다시 돈다.
+// GIF 템플릿 테마는 꽃잎·눈·색종이·별 장식(CardEffect)을 글자 뒤·앞에 깔고 오른쪽 위에 「GIF」 표시를 단다.
 export default function WelcomeCardPreview({ card, type, message, options, className = '' }) {
   const theme = themeOf(card.theme)
   const join = type === 'join'
@@ -20,6 +22,8 @@ export default function WelcomeCardPreview({ card, type, message, options, class
       role="img"
       aria-label={`${theme.label} 테마 ${join ? '입장' : '퇴장'} 카드 미리보기`}
     >
+      {theme.animated && <CardEffect kind={theme.animated} />}
+      {theme.animated && <span className="welcome-card-gif">GIF</span>}
       <div className="welcome-card-top">
         <div className="welcome-card-avatar" style={{ borderColor: theme.ring }}>
           <span>🐾</span>
@@ -59,6 +63,7 @@ export default function WelcomeCardPreview({ card, type, message, options, class
           ))}
         </ul>
       )}
+      {theme.animated && <CardEffect kind={theme.animated} layer="front" />}
     </div>
   )
 }

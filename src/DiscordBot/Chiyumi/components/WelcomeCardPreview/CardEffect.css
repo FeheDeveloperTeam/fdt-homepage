@@ -1,0 +1,116 @@
+@scope (.chiyumi-app) {
+/* GIF 템플릿 미리보기 장식 — 부모(.welcome-card-preview / .wcp-theme-swatch)가 container-type: inline-size라서 cqw는 카드 폭 기준 */
+.card-fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.card-fx--front {
+  z-index: 2;
+}
+
+.card-fx-p {
+  position: absolute;
+  top: -8%;
+  width: var(--size);
+  height: var(--size);
+  background: var(--color);
+  animation: card-fx-fall var(--dur) linear var(--delay) infinite;
+}
+
+/* 벚꽃: 꽃잎 모양, 흔들리며 빙글 */
+.card-fx--sakura .card-fx-p {
+  width: calc(var(--size) * 1.1);
+  height: calc(var(--size) * 1.5);
+  border-radius: 80% 0 80% 0;
+  box-shadow: inset 0 0 0 1px rgba(214, 72, 118, 0.3);
+  animation: card-fx-fall-spin var(--dur) linear var(--delay) infinite;
+}
+
+/* 눈: 동그란 눈송이 */
+.card-fx--snow .card-fx-p {
+  border-radius: 50%;
+  box-shadow: 0 0 0.6cqw rgba(60, 110, 190, 0.55);
+}
+
+/* 파티: 네모·동그라미·길쭉 색종이가 뒤집히며 떨어짐 */
+.card-fx--party .card-fx-p {
+  animation: card-fx-fall-flip var(--dur) linear var(--delay) infinite;
+}
+.card-fx--party .card-fx-p--0 {
+  height: calc(var(--size) * 0.5);
+}
+.card-fx--party .card-fx-p--1 {
+  border-radius: 50%;
+  width: calc(var(--size) * 0.8);
+  height: calc(var(--size) * 0.8);
+}
+.card-fx--party .card-fx-p--2 {
+  width: calc(var(--size) * 0.35);
+  height: calc(var(--size) * 1.4);
+  border-radius: 999px;
+}
+
+/* 별밤: 제자리에서 반짝, 가끔 별똥별 */
+.card-fx--stars .card-fx-p {
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: card-fx-twinkle var(--dur) ease-in-out var(--delay) infinite;
+}
+.card-fx-shoot {
+  position: absolute;
+  top: 6%;
+  right: -10%;
+  width: 16cqw;
+  height: 0.5cqw;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffffff, rgba(255, 255, 255, 0));
+  transform: rotate(-24deg);
+  opacity: 0;
+  animation: card-fx-shoot 3.2s ease-out infinite;
+}
+
+@keyframes card-fx-fall {
+  from { transform: translate(0, 0); }
+  50% { transform: translate(var(--sway), 0); }
+  to { transform: translate(0, 0); top: 104%; }
+}
+@keyframes card-fx-fall-spin {
+  from { transform: translateX(0) rotate(0deg) scaleX(1); }
+  25% { transform: translateX(var(--sway)) rotate(90deg) scaleX(0.4); }
+  50% { transform: translateX(0) rotate(180deg) scaleX(1); }
+  75% { transform: translateX(calc(var(--sway) * -1)) rotate(270deg) scaleX(0.4); }
+  to { transform: translateX(0) rotate(360deg) scaleX(1); top: 104%; }
+}
+@keyframes card-fx-fall-flip {
+  from { transform: translateX(0) rotate(0deg) scaleY(1); }
+  25% { transform: translateX(var(--sway)) rotate(120deg) scaleY(0.2); }
+  50% { transform: translateX(0) rotate(240deg) scaleY(1); }
+  75% { transform: translateX(calc(var(--sway) * -1)) rotate(360deg) scaleY(0.2); }
+  to { transform: translateX(0) rotate(480deg) scaleY(1); top: 104%; }
+}
+@keyframes card-fx-twinkle {
+  0%, 100% { transform: scale(0.45); opacity: 0.35; }
+  50% { transform: scale(1); opacity: 1; }
+}
+@keyframes card-fx-shoot {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-24deg); }
+  5% { opacity: 1; }
+  30% { opacity: 0; transform: translate(-60cqw, 26cqw) rotate(-24deg); }
+  100% { opacity: 0; transform: translate(-60cqw, 26cqw) rotate(-24deg); }
+}
+
+/* 움직임 줄이기 설정이면 장식은 멈춘 채로 보여 준다(떨어지는 것들은 화면 안쪽 제자리) */
+@media (prefers-reduced-motion: reduce) {
+  .card-fx-p,
+  .card-fx-shoot {
+    animation: none;
+  }
+  .card-fx--sakura .card-fx-p,
+  .card-fx--snow .card-fx-p,
+  .card-fx--party .card-fx-p {
+    top: 40%;
+  }
+}
+}

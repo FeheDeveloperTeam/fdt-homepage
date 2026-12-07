@@ -203,7 +203,7 @@ async function handleConfigPost(req, res, guildId) {
         if (value.theme && value.theme !== FREE_CARD_THEME) {
           const pass = await getSubscription(guildId, WELCOME_CARD_PRODUCT)
           if (!pass.active) {
-            return sendJson(res, 403, { error: '벚꽃 핑크·밤하늘·민트 테마는 「입퇴장카드」 유료 이용권이 있는 서버에서만 쓸 수 있어요. (오류 코드: WELCOME-003)' })
+            return sendJson(res, 403, { error: '유료 테마와 GIF 템플릿은 「입퇴장카드」 유료 이용권이 있는 서버에서만 쓸 수 있어요. 이용 신청은 치유미 서포트 서버(https://discord.gg/fKR7RbfdmF)에서 해 주세요. (오류 코드: WELCOME-003)' })
           }
         }
         await guildConfig.setWelcomeCard(guildId, value)

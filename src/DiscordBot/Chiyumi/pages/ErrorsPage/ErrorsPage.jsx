@@ -143,7 +143,7 @@ const ERROR_GROUPS = [
     category: '입퇴장 (/입퇴장)',
     rows: [
       ['WELCOME-001', '입퇴장 카드 미리보기를 만들지 못했습니다. 잠시 후 다시 시도해주세요.'],
-      ['WELCOME-003', '벚꽃 핑크·밤하늘·민트 테마는 「입퇴장카드」 유료 이용권이 있는 서버에서만 쓸 수 있습니다. 크림 테마는 무료입니다. 이용 신청과 문의는 help@fehe.dev로 보내주세요.'],
+      ['WELCOME-003', '벚꽃 핑크·밤하늘·민트 테마와 움직이는 GIF 템플릿(벚꽃 흩날림·눈 오는 날·축하 파티·반짝이는 별밤)은 「입퇴장카드」 유료 이용권이 있는 서버에서만 쓸 수 있습니다. 크림 테마는 무료입니다. 이용 신청은 치유미 서포트 서버(https://discord.gg/fKR7RbfdmF)에서 해 주세요.'],
       ['WELCOME-002', '입퇴장 테스트 메시지를 보내지 못했습니다. 치유미에게 알림 채널의 메시지 보내기·파일 첨부 권한이 있는지 확인해주세요.'],
     ],
   },
@@ -209,7 +209,7 @@ export default function ErrorsPage() {
     <div className="doc-page">
       <p className="eyebrow">Legal</p>
       <h1 className="doc-title">치유미 오류 코드 안내</h1>
-      <p className="doc-date">최종 수정일: 2026-12-04</p>
+      <p className="doc-date">최종 수정일: 2026-12-07</p>
       <p className="doc-intro">
         치유미 사용 중 메시지 끝에 <span className="doc-code">(오류 코드: XXX-000)</span> 형태로
         표시되는 코드의 의미를 정리한 페이지입니다. 문의 시 이 코드를 함께 알려주시면 더 빠르게
