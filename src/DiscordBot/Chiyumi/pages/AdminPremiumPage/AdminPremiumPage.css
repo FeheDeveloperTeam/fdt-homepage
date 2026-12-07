@@ -84,6 +84,13 @@
 }
 
 @media (max-width: 640px) {
+  /* 좁은 화면에서는 버튼을 아랫줄로 내려 서버 이름·기간이 안 잘리게 한다 */
+  .admin-list-row:has(.ap-row-actions) {
+    flex-wrap: wrap;
+  }
+  .admin-list-row:has(.ap-row-actions) .admin-list-info {
+    flex-basis: calc(100% - 45px);
+  }
   .ap-row-actions {
     width: 100%;
     margin-left: 0;
@@ -96,4 +103,305 @@
   background: var(--surface-2);
   color: var(--text);
   border: 1px solid var(--border, #e8d9c6);
+}
+
+/* ── 유료 이용권 하위 메뉴(한눈에 보기 · 상품별 · 서버별 조회) ── */
+@scope (.chiyumi-app) {
+.ap-count {
+  margin-left: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.ap-badge--soon {
+  background: #fde4d8;
+  color: #b2512b;
+}
+.ap-empty {
+  margin-top: 0.8rem;
+}
+.ap-note {
+  color: var(--text-soft);
+}
+.ap-foot {
+  margin-top: 2rem;
+}
+.ap-foot a,
+.ap-server-link {
+  color: inherit;
+}
+.ap-foot a {
+  color: var(--accent-brown);
+  text-decoration: underline;
+}
+.ap-server-link:hover {
+  color: var(--accent-brown);
+  text-decoration: underline;
+}
+.ap-list {
+  max-width: none;
+  margin-top: 0.8rem;
+}
+
+/* 한눈에 보기: 상품 카드 */
+.ap-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+  margin-top: 1.4rem;
+}
+.ap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: linear-gradient(140deg, rgba(240, 160, 172, 0.14), rgba(217, 154, 63, 0.1), rgba(185, 166, 255, 0.14));
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.ap-card--plain {
+  background: var(--surface);
+}
+.ap-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 10px 22px var(--shadow);
+}
+.ap-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  color: var(--accent-brown);
+}
+.ap-card-icon {
+  font-size: 1.2rem;
+}
+.ap-card-big {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.ap-card-big small {
+  margin-left: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+.ap-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  color: var(--text-soft);
+}
+.ap-card-meta span {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+}
+.ap-card-meta span.is-warn {
+  background: #fde4d8;
+  color: #b2512b;
+  border-color: transparent;
+  font-weight: 700;
+}
+.ap-card-cta {
+  margin-top: auto;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--accent-brown);
+}
+
+/* 상품 화면: 주기 양식 상자, 목록 머리(필터) */
+.ap-panel {
+  margin-top: 1.4rem;
+  padding: 1.1rem 1.2rem 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+.ap-panel .admin-form.ap-form {
+  margin-top: 0.8rem;
+}
+.ap-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 2rem;
+}
+.ap-filter .ap-segment-btn {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+/* 서버별 조회: 왼쪽 서버 목록, 오른쪽 상품별 카드 */
+.ap-guild-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  gap: 1.2rem;
+  align-items: start;
+  margin-top: 1.4rem;
+}
+@media (max-width: 760px) {
+  .ap-guild-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.ap-search {
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.84rem;
+}
+.ap-guild-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 460px;
+  margin-top: 0.5rem;
+  overflow-y: auto;
+}
+.ap-guild-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+}
+.ap-guild-item:hover {
+  background: var(--accent-dim);
+}
+.ap-guild-item.is-active {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent-brown);
+  font-weight: 700;
+}
+.ap-guild-item img,
+.ap-guild-item .ap-fallback,
+.ap-guild-title img,
+.ap-guild-title .ap-fallback {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+}
+.ap-guild-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ap-guild-gem {
+  flex: none;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.ap-guild-off {
+  flex: none;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+.ap-guild-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.ap-guild-title img,
+.ap-guild-title .ap-fallback {
+  width: 40px;
+  height: 40px;
+}
+.ap-guild-title div {
+  display: flex;
+  flex-direction: column;
+}
+.ap-guild-title span {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+.ap-product-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+.ap-product-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--border);
+  border-left-width: 5px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.ap-product-card.is-on,
+.ap-product-card.is-forever {
+  border-left-color: #3cc47c;
+}
+.ap-product-card.is-soon {
+  border-left-color: #f08a4b;
+}
+.ap-product-card.is-ended {
+  border-left-color: var(--text-muted);
+}
+.ap-product-card-head {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--accent-brown);
+}
+.ap-product-card-state {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.ap-product-card.is-none .ap-product-card-state {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.ap-product-card-memo {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.ap-product-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.3rem;
+}
+/* 연장·영구로·해지 버튼과 「이 서버에 주기」를 한 줄에 이어 놓는다 */
+.ap-product-card-actions .ap-row-actions {
+  display: contents;
+}
+.ap-give {
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-card {
+    transition: none;
+  }
+}
 }
