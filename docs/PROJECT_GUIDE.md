@@ -80,14 +80,15 @@ Yukiha 페이지는 Fehe와 같이 FDT 메인 레이아웃(`MainLayout`의 공�
 | `/servers` | 사용자가 관리할 수 있고 봇이 참가한 서버 목록 |
 | `/servers/:guildId` | 서버 개요. 사람·봇 수는 받아 온 멤버(최대 1,000명)만 센 값이라, 전체 멤버 수보다 적으면 「앞 N명 중 사람 · 봇」으로 밝힌다 |
 | `/servers/:guildId/log` | 로그 설정. 항목을 메시지·음성채널·검열·경고·레이드로 묶고, 한 줄에 「이름 · 보낼 채널 · 켜기」를 둔다(꺼진 항목은 「꺼져 있어요」). 레이드 공지 두 항목은 로그 채널이 아니라 공지 채널(`announceChannelId`)을 쓴다 |
-| `/servers/:guildId/welcome` | 입장·퇴장 설정 |
+| `/servers/:guildId/welcome` | 입장·퇴장 채널·메시지·표시 항목. 맨 위 배너(`CardPromo`)가 지금 카드 상태(실제로 나가는 알림만 셈)·테마·이용권을 보여 주고 「입퇴장 카드 꾸미기」로 보낸다 |
+| `/servers/:guildId/welcome-card` | 입퇴장 카드 꾸미기(`GuildWelcomeCardPage`, 사이드바 「💎 유료 기능」 묶음). 1 카드로 보내기(입장·퇴장 켜기, 알림이 꺼졌거나 채널이 없으면 경고) → 2 테마 고르기(타일, 크림 무료·나머지 💎 유료, 이용권 없으면 🔒·누르면 흔들림과 WELCOME-003) → 3 카드 문구, 오른쪽에 따라오는 미리보기(`components/WelcomeCardPreview`, 테마 색은 `cardThemes.js`가 봇 THEMES와 같게 유지). 애니메이션은 `prefers-reduced-motion`이면 끈다 |
 | `/servers/:guildId/ticket` | 티켓 설정 |
 | `/servers/:guildId/warn` | 경고 설정·조회. 자동 조치는 봇이 실행하는 값(`none`·`mute`·`kick`·`ban`, 봇 `WARN_ACTION_LABEL`과 같은 이름)만 고르는 선택 칸이고, 뮤트 기간은 화면에서 분으로 받아 봇이 읽는 밀리초로 바꿔 저장한다(예전에 분 그대로 저장된 값은 「다시 저장」 안내). 여기서 준 경고는 횟수만 늘고 자동 조치는 디스코드 `/경고`로 줄 때만 실행된다고 화면에 밝힌다 |
 | `/servers/:guildId/moderation` | 차단·추방 |
 | `/servers/:guildId/censor` | 스팸·레이드 방어 |
 | `/servers/:guildId/wordchain` | 끝말잇기 설정 |
 | `/servers/:guildId/streamalert` | 방송 알림 설정(유튜브 라이브·업로드, 치지직, SOOP). 설명 문구는 「SOOP」으로 쓰고 플랫폼 선택 칸만 「숲(SOOP)」으로 둔다 |
-| `/servers/:guildId/profile` | 유료: 이 서버에서만 보이는 치유미 이름·프로필 사진·배너·소개글 꾸미기(`GuildProfilePage`). 이용권이 없으면 안내만 보이고 입력이 잠긴다. 항목마다 「기본 치유미로」(null → 기본 치유미 값)와 별도로 「아예 빼기」가 있다: 소개글은 한글 채움 문자(U+3164) 한 글자, 프로필 사진은 투명 PNG(128×128), 배너는 고른 색 한 가지 PNG(600×240)로 서버가 만들어 넣고 시트에 `[비움]`·`[단색 #rrggbb]`로 적는다(디스코드는 이름 빈칸을 기본 이름으로 되돌려서 이름 빼기는 없음). 「기본으로 모두 되돌리기」·해지·만료는 실제로 바뀐 항목만 null로 보낸다(사진·배너는 디스코드가 `AVATAR_RATE_LIMIT`으로 변경 횟수를 제한해서, 안 바꾼 항목까지 보내면 전체가 실패할 수 있음). 서버 설정 화면(`GuildLayout`)은 브라우저 탭 제목을 「서버이름 · 메뉴 | Chiyumi」로 바꾼다. 봇 `/봇프로필` 명령의 버튼이 이 화면으로 온다 |
+| `/servers/:guildId/profile` | 유료: 이 서버에서만 보이는 치유미 이름·프로필 사진·배너·소개글 꾸미기(`GuildProfilePage`). 이용권이 없으면 안내만 보이고 입력이 잠긴다. 항목마다 「기본 치유미로」(null → 기본 치유미 값)와 별도로 「아예 빼기」가 있다: 소개글은 한글 채움 문자(U+3164) 한 글자, 프로필 사진은 투명 PNG(128×128), 배너는 고른 색 한 가지 PNG(600×240)로 서버가 만들어 넣고 시트에 `[비움]`·`[단색 #rrggbb]`로 적는다(디스코드는 이름 빈칸을 기본 이름으로 되돌려서 이름 빼기는 없음). 「기본으로 모두 되돌리기」·해지·만료는 실제로 바뀐 항목만 null로 보낸다(사진·배너는 디스코드가 `AVATAR_RATE_LIMIT`으로 변경 횟수를 제한해서, 안 바꾼 항목까지 보내면 전체가 실패할 수 있음). 서버 설정 화면(`GuildLayout`) 사이드바는 「서버 설정」과 「💎 유료 기능」(봇 프로필 꾸미기·입퇴장 카드 꾸미기) 두 묶음이고, 브라우저 탭 제목을 「서버이름 · 메뉴 | Chiyumi」로 바꾼다. 봇 `/봇프로필` 명령의 버튼이 이 화면으로 온다 |
 | `/admin` | 관리자 통계 |
 | `/admin/restrict`, `/admin/unrestrict`, `/admin/check` | 이용 제한 관리. 제한된 유저는 AI 대화만이 아니라 치유미의 모든 기능(명령어·버튼·AI 대화)을 못 쓰고, 입력한 사유가 그 유저에게 그대로 보인다 |
 | `/admin/admins` | 웹 관리자 관리 |
@@ -178,7 +179,7 @@ Fehe의 배경 화면은 `src/member/fehe/components/BgDeco/`가 그리는 밤�
 
 **함수 개수 제한**: Vercel Hobby 플랜은 배포 하나에 서버리스 함수를 12개까지만 허용하고, `api/` 아래에서 `_lib/`을 뺀 `.js` 파일 하나가 함수 하나입니다. 현재 정확히 12개(`render`, `network-test`, `guild`, `auth/*` 4개, `admin/*` 5개)라서 새 파일을 추가하면 배포가 실패합니다(2026-11-06에 `api/supabase-keepalive.js`를 추가했다가 실제로 실패). 새 API는 로직을 `api/_lib/`에 두고 기존 함수에서 분기하거나, `vercel.json` rewrite로 기존 함수에 연결합니다.
 
-`/api/guild`는 Vercel 함수 수를 늘리지 않도록 여러 기능을 한 핸들러에 모읍니다. `resource`는 `guilds`, `meta`, `overview`, `config`, `warnings`, `streamalert`, `profile`, `ban`, `kick`, `maishift-login`, `maishift-callback` 중 하나이며(마지막 둘은 서버가 아니라 봇이 준 서명 링크 기준으로 동작하는 maishift 연결), 일부 쓰기 동작은 JSON 본문의 `section`, `field` 또는 `action`으로 다시 나뉩니다.
+`/api/guild`는 Vercel 함수 수를 늘리지 않도록 여러 기능을 한 핸들러에 모읍니다. `resource`는 `guilds`, `meta`, `overview`, `config`, `warnings`, `streamalert`, `profile`, `premium`, `ban`, `kick`, `maishift-login`, `maishift-callback` 중 하나이며(마지막 둘은 서버가 아니라 봇이 준 서명 링크 기준으로 동작하는 maishift 연결), 일부 쓰기 동작은 JSON 본문의 `section`, `field` 또는 `action`으로 다시 나뉩니다.
 
 새 서버리스 핸들러를 추가하면 Vercel의 `api/` 파일만 만들고 끝내지 말고, 로컬 개발과 `npm start`에서도 같은 동작을 하도록 `server/index.js`에 import와 Express 라우트를 추가해야 합니다.
 
@@ -219,7 +220,7 @@ Chiyumi 관리 데이터는 별도 봇 서버의 JSON 파일을 SFTP로 읽고 �
 - Discord REST API: 사용자·길드·채널·역할 조회와 관리 동작
 - Google Sheets API: 서비스 계정으로 관리자용 Sheet 읽기(`googleSheets.js`, 읽기 전용). 유료 기능(봇 프로필·입퇴장 카드 테마)은 같은 시트를 DB로 쓰며 `premiumSheets.js`가 쓰기 권한으로 따로 접근한다.
   - 「유료이용권」 탭: `서버ID | 서버이름 | 상품 | 시작일 | 만료일 | 메모`. 개발자 관리자 화면 `/admin/premium`에서 주면 서버·상품마다 한 줄로 정리해 적고(같은 서버·상품의 다른 줄은 지움, 메모에 지급·연장·해지한 관리자 이름과 날짜를 덧붙여 400자까지 보관), 시트에서 직접 적어도 된다. 만료일 칸에 `영구`라고 적으면 기간 없는 이용권이다. 상품은 `봇프로필`(빈 칸도 봇프로필)과 `입퇴장카드`(입퇴장 카드의 벚꽃 핑크·밤하늘·민트 테마)이고 상품마다 따로 센다. 만료일 당일(KST)까지 유효, 같은 서버·상품 행이 여럿이면 영구 > 가장 늦은 만료일 순으로 쓴다. 날짜는 `2026-12-24`·`2026. 12. 24` 모두 읽는다. 탭을 처음 만들 때 A열(서버ID)을 텍스트 서식으로 두므로 18~19자리 ID가 지수 표기로 깨지지 않는다.
-  - 입퇴장카드 이용권: 웹 `GET /api/guild?resource=premium`이 `{ welcomeCard }` 이용권 상태를 내려 주고(입퇴장 설정 화면의 테마 잠금·이용권 표시), `welcome.card` 저장은 크림이 아닌 테마면 이용권을 확인해 없으면 403(WELCOME-003). 봇은 카드를 그릴 때 이용권(서버별 5분 기억, 시트 오류 땐 막지 않음)이 없으면 저장된 테마 대신 크림으로 그리고, /입퇴장 「카드 꾸미기」에서도 같은 규칙으로 막는다. 저장된 테마는 남겨 다시 이용하면 돌아온다.
+  - 입퇴장카드 이용권: 웹 `GET /api/guild?resource=premium`이 `{ welcomeCard }` 이용권 상태를 내려 주고(입퇴장 카드 꾸미기 화면의 테마 잠금·이용권 표시, 입퇴장 화면 배너), `welcome.card` 저장은 크림이 아닌 테마면 이용권을 확인해 없으면 403(WELCOME-003). 봇은 카드를 그릴 때 이용권(서버별 5분 기억, 시트 오류 땐 막지 않음)이 없으면 저장된 테마 대신 크림으로 그리고, /입퇴장 「카드 꾸미기」에서도 같은 규칙으로 막는다. 저장된 테마는 남겨 다시 이용하면 돌아온다.
   - 「봇프로필」 탭: `서버ID | 서버이름 | 별명 | 소개글 | 프로필 사진 | 배너 | 상태 | 마지막 변경자ID | 마지막 변경 일시`. 설정 화면이 적용할 때마다 적고(상태 `적용중`·`기본으로 되돌림`), 봇이 30분마다 이용권이 끝난 `적용중` 서버를 기본 프로필로 되돌린 뒤 `만료로 해제`로 바꾼다. 이미지는 저장하지 않고 설정 여부만 적는다.
   - 실제 적용은 `api/_lib/botProfile.js`가 디스코드 `PATCH /guilds/{id}/members/@me`(nick·avatar·banner·bio, null이면 기본값)로 한다. 이미지는 브라우저에서 프로필 사진 512×512 PNG, 배너 960×384 JPEG로 잘라 줄이고, 움직이는 GIF는 3MB까지 그대로 보낸다(서버도 3MB·PNG/JPEG/GIF만 허용, 로컬 `express.json` 한도 4.5mb). 이름은 32자, 소개글은 190자까지이고 discord·디스코드·clyde·@everyone·@here가 든 이름은 막는다. 탭 이름·컬럼 순서를 바꾸면 봇 `src/utils/premium.js`도 함께 고친다.
 - Cloudflare Turnstile: Discord 로그인 전 사람 확인

@@ -1,244 +1,122 @@
 @scope (.chiyumi-app) {
-.welcome-card-layout {
-  margin-top: 1.2rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: 1.6rem;
-  align-items: start;
-}
-
-@media (max-width: 900px) {
-  .welcome-card-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-.welcome-theme-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.welcome-theme {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.4rem 0.75rem 0.4rem 0.45rem;
-  border: 1.5px solid var(--border, #e8d9c6);
-  border-radius: 999px;
-  background: var(--surface, #fff);
-  color: var(--text, #4a3226);
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.welcome-theme i {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 2px solid;
-}
-
-.welcome-theme.is-active {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
-}
-
-.welcome-theme.is-locked {
-  opacity: 0.72;
-}
-
-.welcome-pass {
-  margin: 0.55rem 0 0;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-}
-
-.welcome-pass.is-active {
-  color: var(--accent-brown, var(--text));
-  font-weight: 700;
-}
-
-.welcome-pass-note {
-  margin: 0.3rem 0 0;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.welcome-theme:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.welcome-preview-tabs {
-  display: flex;
-  gap: 0.4rem;
-  margin-bottom: 0.6rem;
-}
-
-.welcome-preview-tabs button {
-  padding: 0.35rem 0.8rem;
-  border: 1.5px solid var(--border, #e8d9c6);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.welcome-preview-tabs button.is-active {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #fff;
-}
-
-/* 봇 카드(가로 1024 기준) 비율 그대로. 1cqw = 카드 폭의 1% */
-.welcome-card-preview {
+/* 맨 위 「입퇴장 카드 꾸미기」 안내 배너 — 눌러서 유료 기능 화면으로 간다 */
+.welcome-promo {
   position: relative;
-  width: 100%;
-  padding: 3% 4% 3.5%;
-  box-sizing: border-box;
-  border-radius: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 260px);
+  align-items: center;
+  gap: 1.2rem;
+  margin-top: 1.3rem;
+  padding: 1.1rem 1.2rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: linear-gradient(120deg, rgba(240, 160, 172, 0.2), rgba(255, 246, 234, 0.9) 45%, rgba(217, 154, 63, 0.18));
+  background-size: 200% 200%;
+  color: var(--text);
   overflow: hidden;
-  container-type: inline-size;
+  text-decoration: none;
+  animation: welcome-promo-in 0.45s ease backwards, welcome-promo-glow 7s ease-in-out infinite;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.welcome-promo:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 28px var(--shadow);
+}
+.welcome-promo:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 2px;
 }
 
-.welcome-card-top {
-  display: flex;
-  align-items: center;
-  gap: 5cqw;
-  padding-left: 1cqw;
-}
-
-.welcome-card-avatar {
-  position: relative;
-  flex: none;
-  width: 27cqw;
-  height: 27cqw;
-  border-radius: 50%;
-  border: 0.9cqw solid;
-  outline: 0.7cqw solid #fff;
-  box-shadow: 0 0.6cqw 2cqw rgba(0, 0, 0, 0.18);
-  background: rgba(255, 255, 255, 0.6);
-  display: grid;
-  place-items: center;
-  font-size: 11cqw;
-}
-
-.welcome-card-avatar i {
-  position: absolute;
-  right: 0.6cqw;
-  bottom: 0.6cqw;
-  width: 6.6cqw;
-  height: 6.6cqw;
-  border-radius: 50%;
-  border: 0.7cqw solid #fff;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-style: normal;
-  font-size: 5cqw;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.welcome-card-avatar i.is-join {
-  background: #3cc47c;
-}
-
-.welcome-card-avatar i.is-leave {
-  background: #ef5f5f;
-}
-
-.welcome-card-col {
-  min-width: 0;
+.welcome-promo-text {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: 0.3rem;
+  min-width: 0;
 }
-
-.welcome-card-col strong {
-  font-size: 7.6cqw;
-  font-weight: 800;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-
-.welcome-card-col b {
-  margin-top: 0.6cqw;
-  font-size: 5cqw;
-  font-weight: 800;
-  line-height: 1.15;
-}
-
-.welcome-card-col small {
-  font-size: 2.3cqw;
-}
-
-.welcome-card-badge {
-  margin-top: 2cqw;
-  padding: 0.8cqw 3cqw;
+.welcome-promo-tag {
+  padding: 0.15rem 0.6rem;
   border-radius: 999px;
-  transform: rotate(-2.6deg);
-  box-shadow: 0 0.5cqw 1cqw rgba(0, 0, 0, 0.18);
-  font-size: 2.9cqw;
+  background: linear-gradient(90deg, #ffd6de, #e6dcff);
+  color: #6a3f7a;
+  font-size: 0.72rem;
   font-weight: 800;
 }
-
-.welcome-card-badge em {
-  margin-right: 0.4cqw;
-  font-style: normal;
-  font-size: 4.8cqw;
-}
-
-.welcome-card-sub {
-  margin-top: 1.4cqw;
-  font-size: 2.5cqw;
-}
-
-.welcome-card-bubble {
-  position: relative;
-  margin: 3.2cqw 0 0;
-  padding: 2.2cqw 2.4cqw;
-  border-radius: 2.8cqw;
-  box-shadow: 0 0.4cqw 1.2cqw rgba(0, 0, 0, 0.1);
-  text-align: center;
-  font-size: 2.7cqw;
+.welcome-promo-text strong {
+  font-size: 1.02rem;
   font-weight: 800;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
+  color: var(--accent-brown);
+  line-height: 1.4;
 }
-
-.welcome-card-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.2cqw;
-  margin: 1.8cqw 0 0;
-  padding: 0;
-  list-style: none;
+.welcome-promo-text p {
+  font-size: 0.8rem;
+  color: var(--text-soft);
+  line-height: 1.5;
 }
-
-.welcome-card-chips li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.9cqw;
-  padding: 1cqw 2cqw;
-  border: 0.25cqw solid;
+.welcome-promo-text p.welcome-promo-pass {
+  color: var(--text-muted);
+}
+.welcome-promo-cta {
+  margin-top: 0.35rem;
+  padding: 0.42rem 0.95rem;
   border-radius: 999px;
-  font-size: 2cqw;
-}
-
-.welcome-card-chips em {
-  font-style: normal;
-}
-
-.welcome-card-chips b {
-  font-size: 2.15cqw;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.8rem;
   font-weight: 800;
+  transition: transform 0.2s ease;
+}
+.welcome-promo:hover .welcome-promo-cta {
+  transform: translateX(4px);
+}
+
+/* 오른쪽 작은 카드는 살짝 기울여 둥실 떠 있게 */
+.welcome-promo-card {
+  transform: rotate(2.5deg);
+  filter: drop-shadow(0 8px 14px rgba(139, 94, 60, 0.22));
+  pointer-events: none;
+  transition: transform 0.25s ease;
+}
+.welcome-promo:hover .welcome-promo-card {
+  transform: rotate(0deg) scale(1.03);
+}
+.welcome-promo-card .welcome-card-preview {
+  border-radius: 12px;
+}
+
+@media (max-width: 640px) {
+  .welcome-promo {
+    grid-template-columns: 1fr;
+  }
+  .welcome-promo-card {
+    max-width: 280px;
+  }
+}
+
+@keyframes welcome-promo-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes welcome-promo-glow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-promo {
+    animation: none;
+    transition: none;
+  }
+  .welcome-promo-card,
+  .welcome-promo-cta {
+    transition: none;
+  }
 }
 }

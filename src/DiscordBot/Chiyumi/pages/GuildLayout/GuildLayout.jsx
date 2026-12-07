@@ -13,18 +13,32 @@ import '../../components/AdminCharts/AdminCharts.css'
 import '../../components/GuildSettings/GuildSettings.css'
 import './GuildLayout.css'
 
-const MENU = [
-  { label: '개요', to: '', end: true },
-  { label: '로그', to: 'log' },
-  { label: '입퇴장', to: 'welcome' },
-  { label: '티켓', to: 'ticket' },
-  { label: '경고', to: 'warn' },
-  { label: '멤버 제재', to: 'moderation' },
-  { label: '검열 · 스팸 · 레이드', to: 'censor' },
-  { label: '끝말잇기', to: 'wordchain' },
-  { label: '방송알림', to: 'streamalert' },
-  { label: '봇 프로필 ✨', to: 'profile' },
+// 무료 설정과 유료 기능을 나눠 보여 준다. 유료 기능은 이용권(구글 시트 「유료이용권」 상품별)이 있어야 바꿀 수 있다.
+const MENU_GROUPS = [
+  {
+    label: '서버 설정',
+    items: [
+      { label: '개요', to: '', end: true },
+      { label: '로그', to: 'log' },
+      { label: '입퇴장', to: 'welcome' },
+      { label: '티켓', to: 'ticket' },
+      { label: '경고', to: 'warn' },
+      { label: '멤버 제재', to: 'moderation' },
+      { label: '검열 · 스팸 · 레이드', to: 'censor' },
+      { label: '끝말잇기', to: 'wordchain' },
+      { label: '방송알림', to: 'streamalert' },
+    ],
+  },
+  {
+    label: '💎 유료 기능',
+    premium: true,
+    items: [
+      { label: '봇 프로필 꾸미기', icon: '🤖', to: 'profile' },
+      { label: '입퇴장 카드 꾸미기', icon: '🎨', to: 'welcome-card' },
+    ],
+  },
 ]
+const MENU = MENU_GROUPS.flatMap((g) => g.items)
 
 export default function GuildLayout() {
   const { guildId } = useParams()
@@ -110,20 +124,28 @@ export default function GuildLayout() {
         </div>
 
         <nav className="admin-nav">
-          <div className="admin-nav-group">
-            {MENU.map((item) => (
-              <NavLink
-                key={item.to || 'overview'}
-                to={`/DiscordBot/Chiyumi/servers/${guildId}${item.to ? `/${item.to}` : ''}`}
-                end={item.end}
-                className={({ isActive }) =>
-                  'admin-nav-link' + (isActive ? ' admin-nav-link--active' : '')
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </div>
+          {MENU_GROUPS.map((group) => (
+            <div key={group.label} className={`admin-nav-group${group.premium ? ' guild-nav-premium' : ''}`}>
+              <p className="admin-nav-label">{group.label}</p>
+              {group.items.map((item) => (
+                <NavLink
+                  key={item.to || 'overview'}
+                  to={`/DiscordBot/Chiyumi/servers/${guildId}${item.to ? `/${item.to}` : ''}`}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    'admin-nav-link' + (isActive ? ' admin-nav-link--active' : '')
+                  }
+                >
+                  {item.icon && (
+                    <span className="guild-nav-icon" aria-hidden="true">
+                      {item.icon}
+                    </span>
+                  )}
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
+          ))}
           <Link to="/DiscordBot/Chiyumi/servers" className="admin-nav-link guild-nav-back">
             ← 다른 서버
           </Link>

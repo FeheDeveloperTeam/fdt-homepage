@@ -36,6 +36,7 @@ const GuildCensorPage = lazy(() => import('./pages/GuildCensorPage/GuildCensorPa
 const GuildWordchainPage = lazy(() => import('./pages/GuildWordchainPage/GuildWordchainPage'))
 const GuildStreamAlertPage = lazy(() => import('./pages/GuildStreamAlertPage/GuildStreamAlertPage'))
 const GuildProfilePage = lazy(() => import('./pages/GuildProfilePage/GuildProfilePage'))
+const GuildWelcomeCardPage = lazy(() => import('./pages/GuildWelcomeCardPage/GuildWelcomeCardPage'))
 
 export default function ChiyumiApp() {
   useFavicon(chiyumiPhoto)
@@ -70,6 +71,7 @@ export default function ChiyumiApp() {
               <Route path="wordchain" element={<GuildWordchainPage />} />
               <Route path="streamalert" element={<GuildStreamAlertPage />} />
               <Route path="profile" element={<GuildProfilePage />} />
+              <Route path="welcome-card" element={<GuildWelcomeCardPage />} />
             </Route>
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/terms/en" element={<TermsPageEn />} />

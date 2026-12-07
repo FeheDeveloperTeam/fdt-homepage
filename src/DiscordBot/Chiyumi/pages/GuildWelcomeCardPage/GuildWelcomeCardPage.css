@@ -1,0 +1,384 @@
+@scope (.chiyumi-app) {
+/* ── 이용권 상태 상자 ── */
+.wcp-pass {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  margin: 1.1rem 0;
+  padding: 0.95rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font-size: 0.84rem;
+  line-height: 1.6;
+  animation: wcp-rise 0.4s ease backwards;
+}
+.wcp-pass strong {
+  color: var(--text);
+}
+.wcp-pass p {
+  margin-top: 0.15rem;
+}
+.wcp-nowrap {
+  white-space: nowrap;
+}
+.wcp-pass a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.wcp-pass--on {
+  border-color: transparent;
+  background: linear-gradient(120deg, rgba(240, 160, 172, 0.22), rgba(217, 154, 63, 0.2), rgba(185, 166, 255, 0.22));
+  background-size: 200% 200%;
+  animation: wcp-rise 0.4s ease backwards, wcp-glow 6s ease-in-out infinite;
+}
+.wcp-pass--on strong {
+  color: var(--accent-brown);
+}
+.wcp-pass-gem {
+  flex: none;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+.wcp-pass--on .wcp-pass-gem {
+  animation: wcp-twinkle 2.4s ease-in-out infinite;
+}
+
+/* ── 왼쪽 단계 / 오른쪽 따라오는 미리보기 ── */
+.wcp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  gap: 1.6rem;
+  align-items: start;
+  margin-top: 0.4rem;
+}
+@media (max-width: 1100px) {
+  .wcp-layout {
+    grid-template-columns: 1fr;
+  }
+  /* 좁은 화면에서는 미리보기를 위로 올려 고르면서 바로 보이게 한다 */
+  .wcp-preview {
+    order: -1;
+  }
+}
+
+.wcp-preview {
+  position: sticky;
+  top: calc(var(--header-h) + 1rem);
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: 0 10px 28px var(--shadow);
+  animation: wcp-rise 0.45s ease 0.05s backwards;
+}
+@media (max-width: 1100px) {
+  .wcp-preview {
+    position: static;
+  }
+}
+.wcp-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+.wcp-preview-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.wcp-preview-tabs button {
+  padding: 0.3rem 0.85rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.wcp-preview-tabs button.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+.wcp-preview-note {
+  margin-top: 0.7rem;
+  line-height: 1.55;
+}
+
+.wcp-step {
+  padding: 1.15rem 1.2rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  animation: wcp-rise 0.4s ease backwards;
+}
+.wcp-step + .wcp-step {
+  margin-top: 1rem;
+}
+.wcp-step:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.wcp-step:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.wcp-step-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--accent-brown);
+}
+.wcp-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.wcp-toggles {
+  margin-top: 0.4rem;
+}
+
+.wcp-warn {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: rgba(201, 88, 74, 0.08);
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+.wcp-warn a,
+.wcp-more a {
+  color: var(--accent-brown);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* ── 테마 타일 ── */
+.wcp-themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.7rem;
+  margin-top: 0.8rem;
+}
+.wcp-theme {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.5rem 0.5rem 0.65rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.wcp-theme:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px var(--shadow);
+}
+.wcp-theme:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 2px;
+}
+.wcp-theme.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.wcp-theme:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.wcp-theme.is-shake {
+  animation: wcp-shake 0.42s ease;
+}
+
+.wcp-theme-swatch {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+}
+/* 작은 카드 모양: 동그란 프로필, 스티커, 말풍선 */
+.wcp-theme-swatch i {
+  position: absolute;
+  left: 10%;
+  top: 16%;
+  width: 30%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid;
+  background: rgba(255, 255, 255, 0.65);
+}
+.wcp-theme-swatch b {
+  position: absolute;
+  border-radius: 999px;
+}
+.wcp-theme-swatch b:nth-of-type(1) {
+  left: 48%;
+  top: 30%;
+  width: 36%;
+  height: 14%;
+  transform: rotate(-4deg);
+}
+.wcp-theme-swatch b:nth-of-type(2) {
+  left: 10%;
+  right: 10%;
+  bottom: 10%;
+  height: 15%;
+  opacity: 0.9;
+}
+/* 유료 테마에는 반짝이는 빛이 지나간다 */
+.wcp-theme.is-premium .wcp-theme-swatch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: wcp-shine 3.4s ease-in-out infinite;
+}
+.wcp-theme.is-premium:nth-child(3) .wcp-theme-swatch::after {
+  animation-delay: 0.4s;
+}
+.wcp-theme.is-premium:nth-child(4) .wcp-theme-swatch::after {
+  animation-delay: 0.8s;
+}
+.wcp-theme-lock,
+.wcp-theme-check {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  font-size: 0.75rem;
+}
+/* 이용권이 끝난 저장 테마는 자물쇠(왼쪽)와 체크(오른쪽)가 함께 보이므로 자물쇠는 왼쪽에 둔다 */
+.wcp-theme-lock {
+  left: 6px;
+  right: auto;
+  background: rgba(40, 30, 22, 0.55);
+}
+.wcp-theme-check {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+  animation: wcp-pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.wcp-theme-name {
+  padding: 0 0.2rem;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+.wcp-theme-tag {
+  margin-left: 0.2rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-dim);
+  color: var(--accent-brown);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.wcp-theme-tag.is-paid {
+  background: linear-gradient(90deg, #ffd6de, #e6dcff);
+  color: #6a3f7a;
+}
+
+/* ── 카드 문구 ── */
+.wcp-texts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.8rem;
+}
+.wcp-text-group.admin-form {
+  margin-top: 0;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+}
+.wcp-text-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.wcp-more {
+  margin-top: 0.8rem;
+  line-height: 1.55;
+}
+
+@keyframes wcp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wcp-glow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes wcp-twinkle {
+  0%, 100% { transform: scale(1) rotate(0); }
+  50% { transform: scale(1.15) rotate(-8deg); }
+}
+@keyframes wcp-shine {
+  0%, 55% { transform: translateX(-120%); }
+  85%, 100% { transform: translateX(120%); }
+}
+@keyframes wcp-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes wcp-pop-in {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wcp-pass,
+  .wcp-pass--on,
+  .wcp-pass--on .wcp-pass-gem,
+  .wcp-preview,
+  .wcp-step,
+  .wcp-theme.is-shake,
+  .wcp-theme-check,
+  .wcp-theme.is-premium .wcp-theme-swatch::after {
+    animation: none;
+  }
+  .wcp-theme {
+    transition: none;
+  }
+}
+}
