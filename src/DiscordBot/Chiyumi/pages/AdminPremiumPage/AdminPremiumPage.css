@@ -126,15 +126,7 @@
 .ap-foot {
   margin-top: 2rem;
 }
-.ap-foot a,
-.ap-server-link {
-  color: inherit;
-}
 .ap-foot a {
-  color: var(--accent-brown);
-  text-decoration: underline;
-}
-.ap-server-link:hover {
   color: var(--accent-brown);
   text-decoration: underline;
 }
@@ -241,166 +233,80 @@
   font-size: 0.8rem;
 }
 
-/* 서버별 조회: 왼쪽 서버 목록, 오른쪽 상품별 카드 */
-.ap-guild-layout {
+/* 유료 대시보드 「한 번에 주기」: 줄 상품 체크 카드 */
+.ap-pick {
   display: grid;
-  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
-  gap: 1.2rem;
-  align-items: start;
-  margin-top: 1.4rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.6rem;
 }
-@media (max-width: 760px) {
-  .ap-guild-layout {
-    grid-template-columns: 1fr;
-  }
-}
-.ap-search {
-  width: 100%;
-  padding: 0.55rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.84rem;
-}
-.ap-guild-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  max-height: 460px;
-  margin-top: 0.5rem;
-  overflow-y: auto;
-}
-.ap-guild-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0.55rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-soft);
-  font: inherit;
-  font-size: 0.82rem;
-  text-align: left;
-  cursor: pointer;
-}
-.ap-guild-item:hover {
-  background: var(--accent-dim);
-}
-.ap-guild-item.is-active {
-  border-color: var(--accent);
-  background: var(--accent-dim);
-  color: var(--accent-brown);
-  font-weight: 700;
-}
-.ap-guild-item img,
-.ap-guild-item .ap-fallback,
-.ap-guild-title img,
-.ap-guild-title .ap-fallback {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  font-size: 0.75rem;
-}
-.ap-guild-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ap-guild-gem {
-  flex: none;
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-.ap-guild-off {
-  flex: none;
-  font-size: 0.68rem;
-  color: var(--text-muted);
-}
-.ap-guild-title {
+.ap-pick-item {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-}
-.ap-guild-title img,
-.ap-guild-title .ap-fallback {
-  width: 40px;
-  height: 40px;
-}
-.ap-guild-title div {
-  display: flex;
-  flex-direction: column;
-}
-.ap-guild-title span {
-  font-size: 0.74rem;
-  color: var(--text-muted);
-}
-.ap-product-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 0.8rem;
-  margin-top: 1rem;
-}
-.ap-product-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.95rem 1rem;
-  border: 1px solid var(--border);
-  border-left-width: 5px;
+  padding: 0.7rem 0.8rem;
+  border: 1.5px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
-}
-.ap-product-card.is-on,
-.ap-product-card.is-forever {
-  border-left-color: #3cc47c;
-}
-.ap-product-card.is-soon {
-  border-left-color: #f08a4b;
-}
-.ap-product-card.is-ended {
-  border-left-color: var(--text-muted);
-}
-.ap-product-card-head {
-  font-size: 0.9rem;
-  font-weight: 800;
-  color: var(--accent-brown);
-}
-.ap-product-card-state {
-  font-size: 0.84rem;
-  font-weight: 700;
   color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
-.ap-product-card.is-none .ap-product-card-state {
-  color: var(--text-muted);
-  font-weight: 600;
+.ap-pick-item.is-on {
+  border-color: var(--accent);
+  background: var(--accent-dim);
 }
-.ap-product-card-memo {
+.ap-pick-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.ap-pick-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.ap-pick-item.is-on .ap-pick-check {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.ap-pick-icon {
+  flex: none;
+  font-size: 1.2rem;
+}
+.ap-pick-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ap-pick-text strong {
+  font-size: 0.86rem;
+}
+.ap-pick-text small {
   font-size: 0.74rem;
   color: var(--text-muted);
-  overflow-wrap: anywhere;
 }
-.ap-product-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-top: 0.3rem;
+.ap-preview .ap-preview-warn {
+  color: #b2512b;
 }
-/* 연장·영구로·해지 버튼과 「이 서버에 주기」를 한 줄에 이어 놓는다 */
-.ap-product-card-actions .ap-row-actions {
-  display: contents;
+.ap-preview p + p {
+  margin-top: 0.2rem;
 }
-.ap-give {
-  text-decoration: none;
+.ap-panel .guild-section-desc {
+  margin-top: 0.25rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ap-card {
+  .ap-card,
+  .ap-pick-item {
     transition: none;
   }
 }

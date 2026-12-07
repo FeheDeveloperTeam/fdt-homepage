@@ -26,10 +26,9 @@ const MENU = [
     // 상품마다 하위 메뉴를 따로 둔다(AdminPremiumPage 폴더). 새 유료 상품은 premiumAdmin.js PRODUCT_PAGES와 여기에 같이 넣는다.
     label: '💎 유료 이용권',
     items: [
-      { label: '한눈에 보기', to: '/DiscordBot/Chiyumi/admin/premium', end: true },
+      { label: '유료 대시보드', to: '/DiscordBot/Chiyumi/admin/premium', end: true },
       { label: '봇 프로필 꾸미기', to: '/DiscordBot/Chiyumi/admin/premium/bot-profile' },
       { label: '입퇴장 카드 테마', to: '/DiscordBot/Chiyumi/admin/premium/welcome-card' },
-      { label: '서버별 조회', to: '/DiscordBot/Chiyumi/admin/premium/servers' },
     ],
   },
   {
