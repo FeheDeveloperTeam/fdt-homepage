@@ -31,8 +31,8 @@ const DEFAULT_WELCOME_OPTIONS = {
 }
 
 // 입퇴장 이미지 카드 꾸미기(봇 guildConfig.js의 DEFAULT_WELCOME_CARD와 같게). 문구에는 {이름} {서버} {인원}
-// 뒤 네 개는 움직이는 GIF 템플릿(봇 welcomeCard.js THEMES의 animated와 같은 이름)
-const WELCOME_CARD_THEMES = ['cream', 'pink', 'night', 'mint', 'sakura', 'snow', 'party', 'starry']
+// 앞 네 개는 무료 기본 테마, 뒤 여섯 개는 움직이는 GIF 템플릿(봇 welcomeCard.js THEMES의 animated와 같은 이름)
+const WELCOME_CARD_THEMES = ['cream', 'pink', 'night', 'mint', 'sakura', 'snow', 'party', 'starry', 'constellation', 'balloon']
 const DEFAULT_WELCOME_CARD = {
   theme: 'cream',
   joinTitle: '환영해요!',

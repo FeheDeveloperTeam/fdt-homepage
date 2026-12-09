@@ -114,3 +114,105 @@
   }
 }
 }
+
+@scope (.chiyumi-app) {
+/* 고양이 별자리: 별자리 선이 하나씩 그려지고, 다 그려지면 눈이 노랗게 반짝, 잠깐 머문 뒤 사라짐(봇 GIF와 같은 흐름) */
+.card-fx--constellation .card-fx-p {
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: card-fx-twinkle var(--dur) ease-in-out var(--delay) infinite;
+}
+.card-fx-cat {
+  position: absolute;
+  top: 4%;
+  right: 3%;
+  width: 32%;
+  overflow: visible;
+}
+.card-fx-cat-line {
+  fill: none;
+  stroke: #bfe6ff;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 1.2px #9be7ff);
+  animation: card-fx-cat-draw 4s ease-in-out infinite;
+}
+.card-fx-cat-line.is-whisker {
+  animation-name: card-fx-cat-whisker;
+}
+.card-fx-cat-star {
+  fill: #ffffff;
+  filter: drop-shadow(0 0 1.5px #ffffff);
+  animation: card-fx-cat-star 4s ease-in-out infinite;
+}
+.card-fx-cat-eye {
+  fill: #ffd166;
+  filter: drop-shadow(0 0 2px #ffd166);
+  opacity: 0.25;
+  animation: card-fx-cat-eye 4s ease-in-out infinite;
+}
+@keyframes card-fx-cat-draw {
+  0%, 4% { stroke-dashoffset: 1; opacity: 1; }
+  40% { stroke-dashoffset: 0; opacity: 1; }
+  78% { stroke-dashoffset: 0; opacity: 1; }
+  94%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes card-fx-cat-whisker {
+  0%, 40% { stroke-dashoffset: 1; opacity: 1; }
+  50% { stroke-dashoffset: 0; opacity: 1; }
+  78% { stroke-dashoffset: 0; opacity: 1; }
+  94%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes card-fx-cat-star {
+  0%, 4% { opacity: 0.35; }
+  45%, 78% { opacity: 1; }
+  94%, 100% { opacity: 0.35; }
+}
+@keyframes card-fx-cat-eye {
+  0%, 48% { opacity: 0.25; transform: scale(1); }
+  53% { opacity: 1; transform: scale(1.4); }
+  58%, 78% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0.25; }
+}
+.card-fx-cat-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* 냥이 풍선: 고양이 얼굴 풍선이 아래에서 둥실 떠오름 */
+.card-fx--balloon .card-fx-p {
+  top: auto;
+  bottom: -30%;
+  width: var(--size);
+  height: calc(var(--size) * 1.8);
+  background: none;
+  animation: card-fx-rise var(--dur) linear var(--delay) infinite;
+}
+.card-fx--balloon .card-fx-p svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@keyframes card-fx-rise {
+  from { transform: translate(0, 0) rotate(-4deg); }
+  50% { transform: translate(var(--sway), -70cqw) rotate(4deg); }
+  to { transform: translate(0, -140cqw) rotate(-4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-fx-cat-line,
+  .card-fx-cat-star,
+  .card-fx-cat-eye {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  .card-fx--balloon .card-fx-p {
+    animation: none;
+    bottom: 10%;
+  }
+}
+}

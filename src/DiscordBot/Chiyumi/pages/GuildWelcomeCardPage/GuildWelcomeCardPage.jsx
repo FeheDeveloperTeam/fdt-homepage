@@ -7,7 +7,7 @@ import CardEffect from '../../components/WelcomeCardPreview/CardEffect'
 import {
   STATIC_THEMES,
   GIF_THEMES,
-  PREMIUM_THEME_NAMES,
+  FREE_THEME_NAMES,
   GIF_THEME_NAMES,
   themeOf,
   passSummary,
@@ -18,7 +18,7 @@ import '../AdminForm.css'
 import './GuildWelcomeCardPage.css'
 
 // 유료 기능 메뉴의 「입퇴장 카드 꾸미기」: 입퇴장 알림을 이미지 카드 한 장으로 보내는 설정과 테마·문구.
-// 카드와 크림 테마는 무료, 나머지 테마와 움직이는 GIF 템플릿은 「입퇴장카드」 이용권(구글 시트 「유료이용권」)이 있어야 한다.
+// 카드와 기본 테마 4가지는 무료, 움직이는 GIF 템플릿(치유미 전용 고양이 별자리·냥이 풍선 포함)은 「입퇴장카드」 이용권(구글 시트 「유료이용권」)이 있어야 한다.
 // 이용권 신청은 치유미 서포트 디스코드 서버(PREMIUM_APPLY_URL)에서 받는다.
 const CARD_TEXTS = {
   join: [
@@ -38,7 +38,7 @@ function PassBox({ pass }) {
         <span className="wcp-pass-gem" aria-hidden="true">💎</span>
         <div>
           <strong>{passSummary(pass).replace(/^💎\s*/u, '')}</strong>
-          <p>{PREMIUM_THEME_NAMES} 테마와 움직이는 GIF 템플릿을 마음껏 고를 수 있어요.</p>
+          <p>움직이는 GIF 템플릿 {GIF_THEMES.length}가지를 마음껏 고를 수 있어요.</p>
         </div>
       </div>
     )
@@ -47,9 +47,9 @@ function PassBox({ pass }) {
     <div className="wcp-pass">
       <span className="wcp-pass-gem" aria-hidden="true">{pass?.error ? '⚠️' : '🎁'}</span>
       <div className="wcp-pass-body">
-        <strong>{pass?.error ? `이용권을 확인하지 못했어요: ${pass.error}` : '카드와 크림 테마는 무료예요'}</strong>
+        <strong>{pass?.error ? `이용권을 확인하지 못했어요: ${pass.error}` : `카드와 기본 테마 ${STATIC_THEMES.length}가지는 무료예요`}</strong>
         <p>
-          {PREMIUM_THEME_NAMES} 테마와 움직이는 GIF 템플릿({GIF_THEME_NAMES})은 「입퇴장카드」 유료 이용권이 있는 서버에서 쓸 수 있어요
+          움직이는 GIF 템플릿({GIF_THEME_NAMES})은 「입퇴장카드」 유료 이용권이 있는 서버에서 쓸 수 있어요
           {pass?.endDate && !pass.active && (
             <>
               {' '}(이 서버 이용권은 <span className="wcp-nowrap">{pass.endDate}</span>에 끝났어요)
@@ -85,7 +85,7 @@ function ThemeTile({ theme: t, active, locked, shake, busy, onPick }) {
         {active && <span className="wcp-theme-check">✓</span>}
       </span>
       <span className="wcp-theme-name">{t.label}</span>
-      <span className={`wcp-theme-tag${t.premium ? ' is-paid' : ''}`}>{t.animated ? '💎 GIF' : t.premium ? '💎 유료' : '무료'}</span>
+      <span className={`wcp-theme-tag${t.premium ? ' is-paid' : ''}`}>{t.signature ? '💎 치유미 전용' : t.premium ? '💎 GIF' : '무료'}</span>
     </button>
   )
 }
@@ -143,7 +143,7 @@ export default function GuildWelcomeCardPage() {
       setShake((cur) => ({ value: t.value, n: cur.n + 1 }))
       setThemeNote(
         pass?.error
-          ? { text: '이용권을 확인하지 못해서 유료 테마를 고를 수 없어요. 잠시 후 다시 시도해주세요. (오류 코드: PREMIUM-001)' }
+          ? { text: '이용권을 확인하지 못해서 GIF 템플릿을 고를 수 없어요. 잠시 후 다시 시도해주세요. (오류 코드: PREMIUM-001)' }
           : {
               text: `${t.label}${t.animated ? ' GIF 템플릿' : ' 테마'}은 「입퇴장카드」 유료 이용권이 있는 서버에서만 쓸 수 있어요. (오류 코드: WELCOME-003)`,
               apply: true,
@@ -171,8 +171,8 @@ export default function GuildWelcomeCardPage() {
       <p className="eyebrow">Premium</p>
       <h1 className="admin-page-title">입퇴장 카드 꾸미기</h1>
       <p className="admin-page-desc">
-        멤버가 들어오거나 나갈 때 알림을 글 대신 귀여운 이미지 카드 한 장으로 보내요. 카드 사용과 크림 테마는 무료이고,{' '}
-        {PREMIUM_THEME_NAMES} 테마와 꽃잎·눈·색종이·별이 움직이는 GIF 템플릿은 💎 유료예요.
+        멤버가 들어오거나 나갈 때 알림을 글 대신 귀여운 이미지 카드 한 장으로 보내요. 카드 사용과 기본 테마({FREE_THEME_NAMES})는 무료이고,
+        움직이는 GIF 템플릿은 💎 유료예요. GIF 카드에는 치유미 표시로 프로필에 고양이 귀가 돋아요.
       </p>
 
       <PassBox pass={pass} />
@@ -213,7 +213,11 @@ export default function GuildWelcomeCardPage() {
             </p>
             {[
               ['기본 테마', STATIC_THEMES, null],
-              ['🎞️ GIF 템플릿', GIF_THEMES, '꽃잎·눈·색종이·별이 움직이는 카드로 나가요. 미리보기에서 움직임을 볼 수 있어요.'],
+              [
+                '🎞️ GIF 템플릿',
+                GIF_THEMES,
+                '꽃잎·눈·색종이·별, 치유미 전용 고양이 별자리·냥이 풍선이 움직이는 카드로 나가요. 프로필에 고양이 귀가 돋아 까딱이고 반짝이가 둘레를 돌아요.',
+              ],
             ].map(([groupTitle, themes, groupDesc]) => (
               <div key={groupTitle} className="wcp-theme-group">
                 <p className="wcp-theme-group-title">{groupTitle}</p>

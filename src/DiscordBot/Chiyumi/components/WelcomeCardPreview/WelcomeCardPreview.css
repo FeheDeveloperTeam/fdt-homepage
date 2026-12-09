@@ -38,9 +38,13 @@
   padding-left: 1cqw;
 }
 
-.welcome-card-avatar {
+.welcome-card-avatar-wrap {
   position: relative;
   flex: none;
+}
+
+.welcome-card-avatar {
+  position: relative;
   width: 27cqw;
   height: 27cqw;
   border-radius: 50%;
@@ -166,11 +170,76 @@
   font-weight: 800;
 }
 
+/* ── 치유미 표시(GIF 템플릿): 고양이 귀(프로필 뒤, 가끔 까딱) + 둘레를 도는 반짝이 ── */
+/* 귀는 프로필 뒤(같은 감싸개 안에서 먼저 그려짐), 귀가 비치지 않게 GIF 테마 프로필 바탕은 불투명 */
+.welcome-card-avatar.has-ears {
+  background: var(--avatar-bg);
+}
+/* 귀 밑변 가운데를 프로필 중심에서 바깥으로(봇과 같은 자리·각도: 중심에서 134/280, ±0.6rad) */
+.welcome-card-ear {
+  position: absolute;
+  top: calc(14.4cqw - 10.65cqw - 8.9cqw);
+  width: 11.4cqw;
+  height: 8.9cqw;
+  overflow: visible;
+  filter: drop-shadow(0 0.35cqw 0.6cqw rgba(0, 0, 0, 0.16));
+  transform-origin: 50% 100%;
+}
+.welcome-card-ear.is-left {
+  left: calc(14.4cqw - 7.3cqw - 5.7cqw);
+  transform: rotate(-34deg);
+  animation: wcp-ear-left 3.2s ease-in-out infinite;
+}
+.welcome-card-ear.is-right {
+  left: calc(14.4cqw + 7.3cqw - 5.7cqw);
+  transform: rotate(34deg);
+  animation: wcp-ear-right 3.2s ease-in-out infinite;
+}
+.welcome-card-orbit {
+  position: absolute;
+  inset: -3.6cqw;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: wcp-orbit 3.2s linear infinite;
+}
+.welcome-card-orbit::before,
+.welcome-card-orbit::after {
+  content: '✦';
+  position: absolute;
+  left: 50%;
+  width: 4cqw;
+  margin-left: -2cqw;
+  color: #fff;
+  font-size: 3.2cqw;
+  line-height: 4cqw;
+  text-align: center;
+  text-shadow: 0 0 1cqw var(--accent), 0 0 2cqw var(--accent);
+}
+.welcome-card-orbit::before {
+  top: -2cqw;
+}
+.welcome-card-orbit::after {
+  bottom: -2cqw;
+}
+@keyframes wcp-orbit {
+  to { transform: rotate(360deg); }
+}
+@keyframes wcp-ear-right {
+  0%, 26%, 36%, 100% { transform: rotate(34deg); }
+  28.5%, 33.5% { transform: rotate(51deg) scaleY(0.9); }
+  31% { transform: rotate(34deg); }
+}
+@keyframes wcp-ear-left {
+  0%, 64%, 74%, 100% { transform: rotate(-34deg); }
+  66.5%, 71.5% { transform: rotate(-51deg) scaleY(0.9); }
+  69% { transform: rotate(-34deg); }
+}
+
 /* ── 애니메이션: 카드가 바뀔 때 톡 튀어나오고, 프로필은 둥실, 스티커는 살랑 ── */
 .welcome-card-preview {
   animation: wcp-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
 }
-.welcome-card-avatar {
+.welcome-card-avatar-wrap {
   animation: wcp-float 3.2s ease-in-out infinite;
 }
 .welcome-card-badge {
@@ -200,8 +269,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .welcome-card-preview,
-  .welcome-card-avatar,
-  .welcome-card-badge {
+  .welcome-card-avatar-wrap,
+  .welcome-card-badge,
+  .welcome-card-ear,
+  .welcome-card-orbit {
     animation: none;
   }
 }

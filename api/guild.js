@@ -29,7 +29,8 @@ import {
 } from './_lib/sftpStreamAlerts.js'
 import { getSubscription, getProfileRecord, upsertProfileRecord, WELCOME_CARD_PRODUCT } from './_lib/premiumSheets.js'
 
-const FREE_CARD_THEME = 'cream'
+// 입퇴장 카드 기본 테마 4가지는 무료, 나머지(움직이는 GIF 템플릿)는 「입퇴장카드」 이용권 필요(봇 welcomeCard.js THEMES의 premium과 같음)
+const FREE_CARD_THEMES = ['cream', 'pink', 'night', 'mint']
 
 // 서버 설정 화면에서 쓰는 유료 이용권 상태(지금은 입퇴장 카드 테마만). 봇 프로필은 resource=profile이 따로 내려준다.
 async function handlePremium(req, res, guildId) {
@@ -199,11 +200,11 @@ async function handleConfigPost(req, res, guildId) {
         // 이미지 카드 테마·문구(봇 /입퇴장 「카드 꾸미기」와 같은 값)
         const { value } = req.body
         if (!value || typeof value !== 'object') return badRequest(res, 'value는 카드 설정 객체여야 해요.')
-        // 크림 말고 다른 테마는 「입퇴장카드」 유료 이용권이 있어야 고를 수 있다(봇 「카드 꾸미기」와 같은 규칙, WELCOME-003)
-        if (value.theme && value.theme !== FREE_CARD_THEME) {
+        // GIF 템플릿은 「입퇴장카드」 유료 이용권이 있어야 고를 수 있다(봇 「카드 꾸미기」와 같은 규칙, WELCOME-003)
+        if (value.theme && !FREE_CARD_THEMES.includes(value.theme)) {
           const pass = await getSubscription(guildId, WELCOME_CARD_PRODUCT)
           if (!pass.active) {
-            return sendJson(res, 403, { error: '유료 테마와 GIF 템플릿은 「입퇴장카드」 유료 이용권이 있는 서버에서만 쓸 수 있어요. 이용 신청은 치유미 서포트 서버(https://discord.gg/fKR7RbfdmF)에서 해 주세요. (오류 코드: WELCOME-003)' })
+            return sendJson(res, 403, { error: '움직이는 GIF 템플릿은 「입퇴장카드」 유료 이용권이 있는 서버에서만 쓸 수 있어요(기본 테마 4가지는 무료). 이용 신청은 치유미 서포트 서버(https://discord.gg/fKR7RbfdmF)에서 해 주세요. (오류 코드: WELCOME-003)' })
           }
         }
         await guildConfig.setWelcomeCard(guildId, value)

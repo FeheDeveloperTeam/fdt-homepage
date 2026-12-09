@@ -30,7 +30,7 @@ function CardPromo({ guildId, config, pass, joinMessage }) {
   return (
     <Link to={`/DiscordBot/Chiyumi/servers/${guildId}/welcome-card`} className="welcome-promo">
       <div className="welcome-promo-text">
-        <span className="welcome-promo-tag">✨ 이미지 카드 · 💎 유료 테마</span>
+        <span className="welcome-promo-tag">✨ 이미지 카드 · 💎 GIF 템플릿</span>
         <strong>입퇴장 알림을 귀여운 카드 한 장으로 꾸며 보세요</strong>
         <p>
           {cardOn.length ? `지금 ${cardOn.join('·')} 알림이 카드로 나가요` : '지금은 카드를 쓰지 않고 글로 나가요'} · 테마 {locked ? '크림 (이용권 없음)' : stored.label}
