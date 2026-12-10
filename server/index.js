@@ -17,6 +17,7 @@ import adminCoins from '../api/admin/coins.js'
 import networkTest from '../api/network-test.js'
 import guild from '../api/guild.js'
 import supabaseKeepalive from '../api/_lib/supabaseKeepalive.js'
+import { YUKIHA_PROFILE_URL } from '../src/externalLinks.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
@@ -48,6 +49,9 @@ async function createServer() {
   app.get('/api/guild', guild)
   app.get('/api/supabase-keepalive', supabaseKeepalive)
   app.post('/api/guild', guild)
+
+  // 유키하 자기소개는 외부 사이트로 옮겼다(vercel.json redirects와 같은 동작).
+  app.get(['/member/yukiha', '/member/yukiha/*splat'], (req, res) => res.redirect(302, YUKIHA_PROFILE_URL))
 
   if (isProduction) {
     const distPath = path.join(root, 'dist')

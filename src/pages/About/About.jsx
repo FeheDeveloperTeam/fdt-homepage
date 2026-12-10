@@ -4,6 +4,7 @@ import RevealItem from '../../components/RevealItem/RevealItem'
 import feheProfile from '../../assets/images/team/fehe.png'
 import yukihaProfile from '../../assets/images/team/yukiha.png'
 import { SEO_DATA } from '../../seoData'
+import { YUKIHA_PROFILE_URL } from '../../externalLinks'
 import styles from './About.module.css'
 
 const MEMBERS = [
@@ -21,7 +22,8 @@ const MEMBERS = [
     role: '아이디어 제공 및 개발 피드백',
     email: 'yukiha@fehe.dev',
     photo: yukihaProfile,
-    profileUrl: '/member/yukiha',
+    // 유키하가 직접 운영하는 외부 자기소개 사이트(새 탭으로 열림)
+    profileUrl: YUKIHA_PROFILE_URL,
   },
 ]
 
@@ -62,11 +64,21 @@ function About() {
               <a href={`mailto:${member.email}`} className={styles.email}>
                 {member.email}
               </a>
-              {member.profileUrl && (
-                <Link to={member.profileUrl} className={styles.profileButton}>
-                  자기소개 보러가기
-                </Link>
-              )}
+              {member.profileUrl &&
+                (/^https?:\/\//.test(member.profileUrl) ? (
+                  <a
+                    href={member.profileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.profileButton}
+                  >
+                    자기소개 보러가기
+                  </a>
+                ) : (
+                  <Link to={member.profileUrl} className={styles.profileButton}>
+                    자기소개 보러가기
+                  </Link>
+                ))}
             </RevealItem>
           ))}
         </div>

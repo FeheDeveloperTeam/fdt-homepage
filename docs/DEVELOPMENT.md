@@ -35,7 +35,7 @@ npm run build
 | --- | --- |
 | `src/App.jsx` | 공개 라우트와 lazy-loaded 서브앱 연결 |
 | `src/pages/`, `src/components/` | FDT 메인 사이트 |
-| `src/member/` | Fehe, Yukiha 멤버 페이지 |
+| `src/member/` | Fehe 멤버 페이지 (Yukiha는 외부 사이트로 옮겨 파일만 보관) |
 | `src/DiscordBot/Chiyumi/` | Discord 봇 소개, 길드·관리자 UI |
 | `src/utility/NetworkTest/` | HTTP 왕복 시간과 다운로드 처리량 진단 |
 | `src/utility/Suneung/` | 수능 D-day 카운트다운(한국 시간 기준) |

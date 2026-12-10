@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, Outlet, Navigate, useParams } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
@@ -12,9 +12,9 @@ import Contact from './pages/Contact/Contact'
 import NotFound from './pages/NotFound/NotFound'
 import Status from './pages/Status/Status'
 import Privacy from './pages/Privacy/Privacy'
+import { YUKIHA_PROFILE_URL } from './externalLinks'
 
 const FeheApp = lazy(() => import('./member/fehe/FeheApp'))
-const YukihaApp = lazy(() => import('./member/yukiha/YukihaApp'))
 const ChiyumiApp = lazy(() => import('./DiscordBot/Chiyumi/ChiyumiApp'))
 const NetworkTestApp = lazy(() => import('./utility/NetworkTest/NetworkTestApp'))
 const SuneungApp = lazy(() => import('./utility/Suneung/SuneungApp'))
@@ -25,6 +25,15 @@ function RedirectToMemberFehe() {
   const params = useParams()
   const rest = params['*']
   return <Navigate to={rest ? `/member/fehe/${rest}` : '/member/fehe'} replace />
+}
+
+// 사이트 밖 주소로 보낸다. 배포에서는 vercel.json redirects가 먼저 보내고,
+// 이 컴포넌트는 사이트 안에서 클라이언트 이동으로 들어온 경우를 맡는다.
+function ExternalRedirect({ to }) {
+  useEffect(() => {
+    window.location.replace(to)
+  }, [to])
+  return null
 }
 
 function MainLayout() {
@@ -54,14 +63,8 @@ function App() {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="*" element={<NotFound />} />
         </Route>
-        <Route
-          path="/member/yukiha"
-          element={
-            <Suspense fallback={null}>
-              <YukihaApp />
-            </Suspense>
-          }
-        />
+        {/* 유키하 자기소개는 외부 사이트로 옮겼다. 예전 페이지 파일(src/member/yukiha/)은 남겨 두고 라우트만 끊는다. */}
+        <Route path="/member/yukiha/*" element={<ExternalRedirect to={YUKIHA_PROFILE_URL} />} />
         <Route
           path="/member/fehe/*"
           element={

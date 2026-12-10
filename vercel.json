@@ -22,6 +22,10 @@
       ]
     }
   ],
+  "redirects": [
+    { "source": "/member/yukiha", "destination": "https://yukiha.hatsuki7777.chatgpt.site/", "permanent": false },
+    { "source": "/member/yukiha/:path*", "destination": "https://yukiha.hatsuki7777.chatgpt.site/", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/api/supabase-keepalive", "destination": "/api/network-test?type=supabase-keepalive" },
     { "source": "/(.*)", "destination": "/api/render" }

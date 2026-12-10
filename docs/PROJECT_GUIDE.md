@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | FDT 메인 | 팀·서비스·프로젝트·문의 소개 | `src/App.jsx`, `src/pages/`, `src/components/` |
 | Fehe | 개인 소개, YouTube, 상태, 숨김·미리보기 화면 | `src/member/fehe/FeheApp.jsx` |
-| Yukiha | 자기소개, NATSUMI, 기술 스택, 개발 분야, GitHub 활동과 링크 | `src/member/yukiha/YukihaApp.jsx` |
+| Yukiha | 외부 자기소개 사이트(`https://yukiha.hatsuki7777.chatgpt.site/`)로 연결. 예전 페이지 파일은 라우트에서 끊긴 채 보관 | `src/externalLinks.js` (보관: `src/member/yukiha/`) |
 | Chiyumi | Discord 봇 소개, 관리자 도구, 길드 설정 | `src/DiscordBot/Chiyumi/ChiyumiApp.jsx` |
 | 네트워크 테스트 | IP, 왕복 지연, 다운로드 처리량 진단 | `src/utility/NetworkTest/NetworkTestApp.jsx` |
 | 수능 카운트다운 | 한국 시간 기준 수능 D-day, 앞으로 10년·원하는 학년도의 수능 날짜, 시험 당일 시간표 | `src/utility/Suneung/SuneungApp.jsx` |
@@ -56,7 +56,7 @@ npm run build
 | `/contact` | 문의 |
 | `/status` | fehe.dev 주요 경로 응답 시간 실시간 확인 |
 | `/privacy` | 사이트 전체 개인정보 처리방침(접속 기록·방문 통계·브라우저 저장소·Google AdSense 광고 쿠키 안내). FDT 푸터와 수능 타이머 푸터에서 링크 |
-| `/member/yukiha` | Yukiha 자기소개·NATSUMI 프로젝트 페이지 |
+| `/member/yukiha` | 유키하 외부 자기소개 사이트로 302 이동(하위 경로 포함) |
 | `/member/fehe` | Fehe 홈 |
 | `/member/fehe/youtube` | YouTube 콘텐츠 |
 | `/member/fehe/secret` | 숨김 페이지 |
@@ -66,9 +66,9 @@ npm run build
 
 `/status`는 `src/pages/Status/`가 담당합니다. `statusMonitor.js`의 `TARGETS`에 정의한 세 경로(문서 `/`, 정적 파일 `/robots.txt`, API `/api/network-test?type=ping`)를 5초마다 요청해 응답 시간과 성공 여부를 최근 36개까지 모읍니다. 세 경로는 배포 상 서로 다른 계층(렌더 함수 · 정적 전송 · Node 핸들러)을 지나므로 어디가 느린지 구분할 수 있습니다. 측정은 방문자 브라우저에서 이뤄져 회선 상태가 함께 반영되며, 서버 측 가동률 통계가 아니라는 점을 화면에도 밝혀 둡니다. 탭이 가려지거나 사용자가 자동 확인을 끄면 요청을 멈춥니다.
 
-Yukiha 페이지는 Fehe와 같이 FDT 메인 레이아웃(`MainLayout`의 공통 Header/Footer) 바깥에서 렌더링되는 분리 페이지입니다. `src/member/yukiha/YukihaApp.jsx`가 셸이 되어 자체 Header/Footer를 붙이고 `lazy`/`Suspense`로 분할됩니다. 다만 Fehe와 달리 자체 디자인 시스템을 두지 않고 FDT의 토큰(`src/styles/variables.css`)과 전역 리셋(`src/index.css`)을 그대로 쓰므로, `.fehe-app` 계열 예외 목록에는 `.yukiha-app`을 넣지 않습니다.
+유키하 자기소개는 유키하가 직접 운영하는 외부 사이트 `https://yukiha.hatsuki7777.chatgpt.site/`로 옮겼습니다. 주소는 `src/externalLinks.js`의 `YUKIHA_PROFILE_URL` 한 곳에 두고, 팀 소개(`/about`)의 「자기소개 보러가기」는 이 주소를 새 탭으로 엽니다(`http(s)://`로 시작하는 `profileUrl`은 `<a target="_blank" rel="noopener noreferrer">`, 사이트 안 경로는 `Link`). 예전 주소 `/member/yukiha`(하위 경로 포함)는 배포에서 `vercel.json`의 `redirects`가, 로컬·독립 실행에서는 `server/index.js`가 302로 같은 주소에 보내고, 사이트 안에서 클라이언트 이동으로 들어온 경우는 `App.jsx`의 `ExternalRedirect`가 `location.replace`로 넘깁니다. 주소를 바꿀 때는 `src/externalLinks.js`와 `vercel.json` 두 곳을 함께 고칩니다(JSON이라 상수를 가져올 수 없음). 영구 이동(308)이 아니라 임시 이동(302)이라 브라우저가 기억하지 않아, 나중에 주소를 바꾸거나 되돌려도 바로 반영됩니다.
 
-내용은 [yukiha7777/yukiha7777의 README](https://github.com/yukiha7777/yukiha7777)를 기준으로 소개 문구, 목록, 코드 블록, 배너·아바타·배지·통계 이미지와 링크 전체를 정적 JSX로 옮긴 화면입니다. 원본이 변경되면 `src/member/yukiha/YukihaPage.jsx`도 함께 갱신합니다. 개발 분야는 데스크톱 2열, 모바일 1열로 표시하며 스타일은 CSS Module에 한정합니다. 이미지는 원본 외부 서비스에서 불러오므로 서비스 상태에 따라 표시되지 않을 수 있습니다. 기존 `noindex` 정책과 사이트맵 제외 상태는 유지합니다.
+예전 페이지 파일(`src/member/yukiha/` — `YukihaApp.jsx` 셸과 GitHub README를 옮긴 `YukihaPage.jsx`)은 지우지 않고 보관하지만 라우트에서 끊겨 빌드에 포함되지 않습니다. `src/seoData.js`의 `'/member/yukiha'` 항목도 보관 파일이 참조하므로 남겨 둡니다. 다시 살리려면 `App.jsx`에 `lazy(() => import('./member/yukiha/YukihaApp'))` 라우트를 되돌리고 `ExternalRedirect` 라우트, `vercel.json`의 `redirects`, `server/index.js`의 이동 처리를 지웁니다. 사이트맵에는 원래부터 넣지 않았습니다.
 
 ### Chiyumi
 
@@ -324,7 +324,7 @@ Fehe 오늘 방문자 수(`src/member/fehe/components/VisitorCount/`)는 Supabas
 - Fehe 음악 재생 목록: `src/member/fehe/components/MusicPlayer/MusicPlayer.jsx`의 `TRACKS` (YouTube IFrame Player로 영상을 그대로 재생하므로 항목에는 영상 ID와 표시용 제목·아티스트만 둔다. **등록한 최신 순으로 정렬하므로 새 곡은 배열 맨 위에 넣고**, 목록 첫 곡이 처음 재생된다. 곡이 끝나면 다음 곡으로 넘어가고 마지막 곡 뒤에는 처음으로 돌아간다. 재생바 아래 가운데의 반복 버튼을 켜면 지금 곡만 반복한다. 칸을 넘치는 제목은 `ScrollingText`가 실제 넘치는 길이를 재서 천천히 왕복하며 끝까지 보여 주고, 마우스를 올리면 멈추며, 움직임 줄이기 설정에서는 말줄임표와 툴팁으로 대신한다. 볼륨 슬라이더는 상시 노출하지 않고, 상단 볼륨 버튼을 누르면 그 버튼 바로 위에 세로 슬라이더가 뜬다(`absolute`라 카드 높이를 밀지 않고 위로 열려 진행바를 가리지 않는다. 바깥 클릭이나 ESC로 닫힌다). 720px 이하에서는 카드가 화면을 크게 가려서 원형 버튼으로 접어 두고 눌러야 펼쳐진다 — 카드는 `hidden` 속성 대신 조건부 렌더링으로 감춘다. `.music-card`의 `display: flex`가 UA 스타일시트의 `[hidden]`을 이기기 때문이다. YouTube 플레이어 컨테이너는 카드 밖에 있어 접어도 재생이 끊기지 않는다)
 - Fehe 배경 화면(설산·눈보라): `src/member/fehe/components/BgDeco/` (산맥 실루엣은 `RIDGES`의 SVG path, 눈을 뺀 풍경은 `Scenery`로 꺼내 인트로와 함께 씀)
 - Fehe 첫 진입 인트로: `src/member/fehe/components/IntroSplash/` (제목 카드는 JSX의 `.intro-card`, 띄울지 여부는 `shouldPlayIntro`, 풍경이 드러나는 시각은 `REVEAL_AT`, 버튼이 나오는 시각은 `ENTER_AT`) · 강력 새로고침 판별: `api/_lib/reloadHint.js` · 처음 불러온 위치 기록: `src/initialLocation.js`
-- Yukiha 분리 페이지 셸: `src/member/yukiha/YukihaApp.jsx`, `src/member/yukiha/components/` (본문은 `YukihaPage.jsx`)
+- 유키하 자기소개 외부 주소: `src/externalLinks.js`의 `YUKIHA_PROFILE_URL` + `vercel.json`의 `redirects` (예전 페이지 파일 `src/member/yukiha/`는 라우트에서 끊긴 채 보관)
 - Fehe 자기소개·경력·기술 데이터: `src/member/fehe/pages/HomePage/HomePage.jsx` (경력 항목의 `note`는 본문 아래 코드 주석(`// …`)처럼 작게 붙는 안내로, 전문대학교 항목은 학교·학과 이름을 졸업 후 공개한다는 안내에 쓰고 본문에는 「컴퓨터 계열 학과」로만 적는다. `duties`는 「라벨 + 설명」 한 줄씩, `works`는 분야별로 묶은 작업 목록이다. 라함 국가근로장학생(`2025년 3월 ~ 2027년 1월`)은 `works`로 인프라·웹 서비스(진행 중인 라함 ERP 시스템 개발과 다인아이앤씨의 다인 ERP 개발 포함)·자동화 세 분야에 작업 7개를 두고, 각 작업은 `title`과 선택 항목 `org`(작업한 곳·대상)로 표시한다. 넓은 화면에서는 분야가 왼쪽 열, 540px 이하에서는 작업 위로 올라간다. `SKILLS`(기술 스택)는 종류별 10분야(언어·프레임워크·라이브러리·DB·클라우드·서버 / OS·AI·도구·하드웨어·IDE / 에디터)로 나누고, React처럼 라이브러리는 「라이브러리」, Next.js·Spring Boot처럼 프레임워크는 「프레임워크」에 둔다. 배지에는 괄호 설명 없이 이름만 짧게 적는다(예: Ubuntu는 `Ubuntu 26.04` 하나). 분야마다 `cls`로 `HomePage.css`의 `.skill-badge.<cls>` 색을 고르며, 새 분야를 만들면 색 클래스도 함께 추가한다. `youtube`(`href`, `label`)는 카드 아래에 빨간 YouTube 바로가기 버튼을 붙이며, 2026. 11. 10부터 운영하는 AI 동물 쇼츠 채널 「물음표 동물원」(`@mureumpyo_zoo`) 항목에 쓴다)
 - 배포 설정: `vercel.json`
 - 페헤 3D 캐릭터 작업 파일: `3d-work/` (Blender 스크립트와 렌더, 임시 파일. `.gitignore`로 제외해 배포되지 않고, 결과물은 Google Drive에서 관리한다)

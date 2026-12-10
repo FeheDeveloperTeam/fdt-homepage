@@ -9,7 +9,7 @@ FeheDeveloperTeam(FDT)의 공식 웹사이트이자 팀에서 운영하는 여�
 ## 주요 구성
 
 - FDT: 팀 소개, 서비스, 프로젝트, 문의
-- 멤버: Fehe 개인 페이지와 Yukiha 자기소개·NATSUMI 프로젝트 페이지
+- 멤버: Fehe 개인 페이지. 유키하 자기소개는 외부 사이트(https://yukiha.hatsuki7777.chatgpt.site/)로 연결하며, 예전 `/member/yukiha` 주소는 그곳으로 이동시키고 예전 페이지 파일은 보관만 합니다.
 - Chiyumi: 봇 소개, Discord 로그인, 관리자·서버별 설정 화면, 유료 서버별 봇 프로필 꾸미기(이용권은 연동된 Google Sheet에 운영자가 적음)
 - 유틸리티: IP·지연 시간·다운로드 속도를 확인하는 네트워크 테스트, 한국 시간 기준 수능 D-Day 타이머(실전 타이머·교실 화면·배경화면·공부 백색소음·테마 색 설정 포함)
 - 위키: Minecraft Java 문서와 Bedrock 준비 페이지
