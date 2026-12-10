@@ -56,7 +56,7 @@ npm run build
 | `/contact` | 문의 |
 | `/status` | fehe.dev 주요 경로 응답 시간 실시간 확인 |
 | `/privacy` | 사이트 전체 개인정보 처리방침(접속 기록·방문 통계·브라우저 저장소·Google AdSense 광고 쿠키 안내). FDT 푸터와 수능 타이머 푸터에서 링크 |
-| `/member/yukiha` | 유키하 외부 자기소개 사이트로 302 이동(하위 경로 포함) |
+| `/member/yukiha` | 유키하 외부 자기소개 사이트로 임시 이동(하위 경로 포함, 배포 307·로컬 302) |
 | `/member/fehe` | Fehe 홈 |
 | `/member/fehe/youtube` | YouTube 콘텐츠 |
 | `/member/fehe/secret` | 숨김 페이지 |
@@ -66,7 +66,7 @@ npm run build
 
 `/status`는 `src/pages/Status/`가 담당합니다. `statusMonitor.js`의 `TARGETS`에 정의한 세 경로(문서 `/`, 정적 파일 `/robots.txt`, API `/api/network-test?type=ping`)를 5초마다 요청해 응답 시간과 성공 여부를 최근 36개까지 모읍니다. 세 경로는 배포 상 서로 다른 계층(렌더 함수 · 정적 전송 · Node 핸들러)을 지나므로 어디가 느린지 구분할 수 있습니다. 측정은 방문자 브라우저에서 이뤄져 회선 상태가 함께 반영되며, 서버 측 가동률 통계가 아니라는 점을 화면에도 밝혀 둡니다. 탭이 가려지거나 사용자가 자동 확인을 끄면 요청을 멈춥니다.
 
-유키하 자기소개는 유키하가 직접 운영하는 외부 사이트 `https://yukiha.hatsuki7777.chatgpt.site/`로 옮겼습니다. 주소는 `src/externalLinks.js`의 `YUKIHA_PROFILE_URL` 한 곳에 두고, 팀 소개(`/about`)의 「자기소개 보러가기」는 이 주소를 새 탭으로 엽니다(`http(s)://`로 시작하는 `profileUrl`은 `<a target="_blank" rel="noopener noreferrer">`, 사이트 안 경로는 `Link`). 예전 주소 `/member/yukiha`(하위 경로 포함)는 배포에서 `vercel.json`의 `redirects`가, 로컬·독립 실행에서는 `server/index.js`가 302로 같은 주소에 보내고, 사이트 안에서 클라이언트 이동으로 들어온 경우는 `App.jsx`의 `ExternalRedirect`가 `location.replace`로 넘깁니다. 주소를 바꿀 때는 `src/externalLinks.js`와 `vercel.json` 두 곳을 함께 고칩니다(JSON이라 상수를 가져올 수 없음). 영구 이동(308)이 아니라 임시 이동(302)이라 브라우저가 기억하지 않아, 나중에 주소를 바꾸거나 되돌려도 바로 반영됩니다.
+유키하 자기소개는 유키하가 직접 운영하는 외부 사이트 `https://yukiha.hatsuki7777.chatgpt.site/`로 옮겼습니다. 주소는 `src/externalLinks.js`의 `YUKIHA_PROFILE_URL` 한 곳에 두고, 팀 소개(`/about`)의 「자기소개 보러가기」는 이 주소를 새 탭으로 엽니다(`http(s)://`로 시작하는 `profileUrl`은 `<a target="_blank" rel="noopener noreferrer">`, 사이트 안 경로는 `Link`). 예전 주소 `/member/yukiha`(하위 경로 포함)는 배포에서 `vercel.json`의 `redirects`(`permanent: false` → 307)가, 로컬·독립 실행에서는 `server/index.js`가 302로 같은 주소에 보내고, 사이트 안에서 클라이언트 이동으로 들어온 경우는 `App.jsx`의 `ExternalRedirect`가 `location.replace`로 넘깁니다. 주소를 바꿀 때는 `src/externalLinks.js`와 `vercel.json` 두 곳을 함께 고칩니다(JSON이라 상수를 가져올 수 없음). 영구 이동(308)이 아니라 임시 이동이라 브라우저가 기억하지 않아, 나중에 주소를 바꾸거나 되돌려도 바로 반영됩니다.
 
 예전 페이지 파일(`src/member/yukiha/` — `YukihaApp.jsx` 셸과 GitHub README를 옮긴 `YukihaPage.jsx`)은 지우지 않고 보관하지만 라우트에서 끊겨 빌드에 포함되지 않습니다. `src/seoData.js`의 `'/member/yukiha'` 항목도 보관 파일이 참조하므로 남겨 둡니다. 다시 살리려면 `App.jsx`에 `lazy(() => import('./member/yukiha/YukihaApp'))` 라우트를 되돌리고 `ExternalRedirect` 라우트, `vercel.json`의 `redirects`, `server/index.js`의 이동 처리를 지웁니다. 사이트맵에는 원래부터 넣지 않았습니다.
 
