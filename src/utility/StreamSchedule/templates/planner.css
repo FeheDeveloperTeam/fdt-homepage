@@ -22,12 +22,6 @@
     background: radial-gradient(circle at 50% 50%, var(--hole) 0.42em, transparent 0.46em) 0 0 / 2.6em 1.3em repeat-x;
     opacity: 0.9;
   }
-  .st-planner .pl-doodle { position: absolute; color: var(--accent); opacity: 0.55; }
-  .st-planner .pl-d1 { width: 2.2em; top: 3.2em; left: 46%; transform: rotate(-12deg); }
-  .st-planner .pl-d2 { width: 1.6em; top: 6.4em; left: 52%; transform: rotate(14deg); color: var(--heart); }
-  .st-planner .pl-d3 { width: 1.5em; bottom: 1.4em; left: 40%; }
-  .st-planner:not([data-size='wide']) .pl-d1 { left: auto; right: 34%; top: 2.4em; }
-  .st-planner:not([data-size='wide']) .pl-d2 { left: auto; right: 30%; top: 5.6em; }
 
   .st-planner .pl-head { display: flex; align-items: center; justify-content: space-between; gap: 2em; }
   .st-planner .pl-titles { min-width: 0; }
@@ -104,7 +98,6 @@
 
   .st-planner .pl-day.is-off { background: color-mix(in srgb, var(--note) 45%, #fff); }
   .st-planner .pl-off { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1em; font-size: 1.2em; color: color-mix(in srgb, var(--ink) 55%, transparent); }
-  .st-planner .pl-zzz { font-family: var(--pen); font-weight: 400; font-size: 1.6em; letter-spacing: 0.1em; color: var(--accent); transform: rotate(-8deg); }
 
   .st-planner[data-mode='rows'] .pl-day { flex-direction: row; align-items: center; gap: 1.1em; padding: 0.5em 1.2em 0.5em 1em; transform: rotate(-0.4deg); }
   .st-planner[data-mode='rows'] .pl-day:nth-child(even) { transform: rotate(0.45deg); }
@@ -117,7 +110,6 @@
   .st-planner[data-mode='rows'] .pl-title { -webkit-line-clamp: 1; }
   .st-planner[data-mode='rows'] .pl-tag { flex: none; margin: 0; }
   .st-planner[data-mode='rows'] .pl-off { flex-direction: row; justify-content: flex-start; gap: 0.6em; }
-  .st-planner[data-mode='rows'] .pl-zzz { font-size: 1.2em; }
 
   .st-planner .pl-foot { display: flex; align-items: center; justify-content: space-between; gap: 2em; }
   .st-planner .pl-notice { min-width: 0; font-family: var(--pen); font-weight: 400; font-size: 1.45em; line-height: 1.2; color: color-mix(in srgb, var(--ink) 80%, transparent); }

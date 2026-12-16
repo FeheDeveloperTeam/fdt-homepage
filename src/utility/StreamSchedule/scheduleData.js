@@ -144,9 +144,10 @@ export function createDefaultState() {
     avatar: '',
     bg: '',
     bgDim: 55,
-    // 자캐(캐릭터 그림). 넣으면 템플릿이 카드로 줄고 남는 자리에 캐릭터가 선다(templates/ScheduleImage.jsx CHAR_FRAMES).
+    // 자캐(캐릭터 그림). 넣으면 화면을 나눠 한쪽엔 캐릭터, 다른 쪽엔 일정 칸이 온다(templates/ScheduleImage.jsx CHAR_FRAMES).
     char: '',
-    charSide: 'right',
+    charSide: 'left',
+    charV: 2, // 2부터 캐릭터 기본 자리가 왼쪽. 예전(값 없음) 저장본은 한 번 왼쪽으로 옮긴다.
     charScale: 100,
     charX: 0,
     charY: 0,
@@ -214,7 +215,8 @@ export function normalizeState(raw) {
     bg: image(raw.bg),
     bgDim: Number.isFinite(raw.bgDim) ? Math.min(90, Math.max(0, raw.bgDim)) : base.bgDim,
     char: image(raw.char),
-    charSide: raw.charSide === 'left' ? 'left' : 'right',
+    charSide: raw.charV === 2 && raw.charSide === 'right' ? 'right' : 'left',
+    charV: 2,
     charScale: num(raw.charScale, 50, 200, base.charScale),
     charX: num(raw.charX, -100, 100, 0),
     charY: num(raw.charY, -100, 100, 0),

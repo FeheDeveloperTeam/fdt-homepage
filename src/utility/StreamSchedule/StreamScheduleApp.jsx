@@ -4,6 +4,7 @@ import Header from './components/Header'
 import Footer from './components/Footer'
 import MakerPage from './pages/MakerPage'
 import { ensureFonts } from './fonts'
+import { AccountContext, useAccountState } from './account'
 import { SCHEDULE_PATH } from './scheduleMeta'
 import './index.css'
 
@@ -15,6 +16,7 @@ const QaView = import.meta.env.DEV ? lazy(() => import('./components/QaView')) :
 
 export default function StreamScheduleApp() {
   const [params] = useSearchParams()
+  const account = useAccountState()
 
   // 도구 화면 글꼴(Pretendard)을 먼저 붙인다. 템플릿 글꼴은 그 템플릿이 보일 때 붙는다.
   useEffect(() => {
@@ -43,6 +45,7 @@ export default function StreamScheduleApp() {
   }
 
   return (
+    <AccountContext.Provider value={account}>
     <div className="schedule-app">
       <Header />
       <main className="sm-main">
@@ -61,5 +64,6 @@ export default function StreamScheduleApp() {
       </main>
       <Footer />
     </div>
+    </AccountContext.Provider>
   )
 }

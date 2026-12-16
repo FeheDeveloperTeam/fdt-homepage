@@ -44,15 +44,6 @@
   .st-editorial .ed-figure figcaption { display: flex; flex-direction: column; gap: 0.2em; padding-bottom: 0.2em; border-left: 2px solid var(--accent); padding-left: 0.8em; }
   .st-editorial .ed-figure figcaption b { font-family: var(--serif); font-weight: 800; font-size: 1.6em; color: var(--ink); }
   .st-editorial .ed-figure figcaption span { font-family: var(--sans); font-size: 0.85em; font-weight: 600; color: var(--muted); }
-  .st-editorial .ed-stamp {
-    position: absolute; right: 0.4em; bottom: 0.6em;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    width: 5.2em; height: 5.2em; border-radius: 50%;
-    border: 0.16em solid var(--accent); color: var(--accent);
-    font-family: var(--sans); font-weight: 900; font-size: 1em; line-height: 1.05; letter-spacing: 0.12em;
-    transform: rotate(-14deg); opacity: 0.85;
-    box-shadow: inset 0 0 0 0.25em var(--bg), inset 0 0 0 0.33em var(--accent);
-  }
 
   .st-editorial:not([data-size='wide']) .ed-cover {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'mast mast' 'head fig' 'deck fig';
@@ -65,7 +56,6 @@
   .st-editorial:not([data-size='wide']) .ed-figure { grid-area: fig; flex-direction: column; align-items: flex-start; gap: 0.6em; padding-top: 1.1em; margin: 0; }
   .st-editorial:not([data-size='wide']) .ed-avatar { width: 6.4em; height: 7.4em; }
   .st-editorial[data-size='square'] .ed-avatar { width: 5em; height: 5.8em; }
-  .st-editorial:not([data-size='wide']) .ed-stamp { display: none; }
 
   .st-editorial .ed-table { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 1.2em; }
   .st-editorial .ed-days { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); border-top: 0.2em solid var(--ink); border-bottom: 1px solid var(--ink); }

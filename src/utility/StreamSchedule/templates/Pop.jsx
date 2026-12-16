@@ -2,7 +2,7 @@ import { Avatar, Events, Platforms } from './parts'
 import { dayClass } from './util'
 import './pop.css'
 
-// 팝 브루탈: 두꺼운 검은 테두리, 밀린 그림자, 망점, 별 모양 스티커. 시선을 확 끄는 강한 인상.
+// 팝 브루탈: 두꺼운 검은 테두리, 밀린 그림자, 망점. 시선을 확 끄는 강한 인상.
 export default function Pop({ state, view }) {
   return (
     <div className="st-layer pp-wrap">
@@ -11,13 +11,6 @@ export default function Pop({ state, view }) {
         <div className="pp-titles">
           <span className="pp-badge">{view.range}</span>
           <div className="pp-headline st-headline">{state.title}</div>
-        </div>
-        <div className="pp-burst" aria-hidden="true">
-          <span>
-            ON
-            <br />
-            AIR!
-          </span>
         </div>
         <div className="pp-profile">
           <Avatar state={state} view={view} className="pp-avatar" />

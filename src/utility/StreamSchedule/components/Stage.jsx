@@ -25,6 +25,12 @@ const safeName = (text) => text.replace(/[\\/:*?"<>|\s]+/g, '_').replace(/_+/g, 
 // 저장을 거절당했을 때(무료 저장을 이미 씀) 토스트 없이 이용권 창만 띄우려고 쓰는 표시
 const LIMITED = Symbol('limited')
 
+const LOCK = (
+  <svg className="sm-lock" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path d="M4 7h8v6.5H4zM5.8 7V5.2a2.2 2.2 0 0 1 4.4 0V7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    </svg>
+)
+
 export default function Stage({ state, actions, account, onLimit, onPremium }) {
   const tpl = getTemplate(state.templateId)
   const size = sizeOf(state.size)
@@ -168,16 +174,16 @@ export default function Stage({ state, actions, account, onLimit, onPremium }) {
         </div>
         <div className="sm-export" data-tour="export">
           <button type="button" className="sm-btn sm-btn--ghost" onClick={() => request('copy')} disabled={Boolean(busy)}>
-            {locked && <span aria-hidden="true">🔒 </span>}
+            {locked && LOCK}
             {busy === 'copy' ? '복사 중…' : '이미지 복사'}
           </button>
           <button type="button" className="sm-btn sm-btn--ghost" onClick={() => request('png2')} disabled={Boolean(busy)}>
-            {locked && <span aria-hidden="true">🔒 </span>}
+            {locked && LOCK}
             {busy === 'png2' ? '만드는 중…' : '2배 고화질'}
           </button>
           <button type="button" className="sm-btn sm-btn--primary" onClick={() => request('png')} disabled={Boolean(busy)}>
             {locked ? (
-              <span aria-hidden="true">🔒</span>
+              LOCK
             ) : (
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
                 <path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -187,32 +193,25 @@ export default function Stage({ state, actions, account, onLimit, onPremium }) {
           </button>
         </div>
       </div>
-      <div className="sm-save-note">
-        {unlimited ? (
-          <span className="is-unlimited">💎 이용권 · 저장 무제한</span>
-        ) : locked ? (
-          <>
+      {!unlimited && (
+        <div className="sm-save-note">
+          {locked ? (
             <span>
-              이번 주 무료 저장을 썼어요 · 다음 저장 <b>{formatKst(quota.nextAt)}</b>부터 (꾸미기는 계속 돼요)
+              다음 무료 저장은 <b>{formatKst(quota.nextAt)}</b>부터예요. 꾸미기는 계속할 수 있어요.
             </span>
-            <button type="button" className="sm-save-premium" onClick={onPremium}>
-              💎 지금 무제한으로
-            </button>
-          </>
-        ) : (
-          <>
-            <span>무료 저장 1회 가능 · {FREE_SAVE_DAYS}일에 한 번 (PNG·2배·복사 중 하나)</span>
-            <button type="button" className="sm-save-premium" onClick={onPremium}>
-              💎 무제한 저장
-            </button>
-          </>
-        )}
-      </div>
+          ) : (
+            <span>무료 계정은 {FREE_SAVE_DAYS}일에 한 번 저장할 수 있어요(PNG·2배·복사 중 하나).</span>
+          )}
+          <button type="button" className="sm-save-premium" onClick={onPremium}>
+            이용권 안내
+          </button>
+        </div>
+      )}
 
       {confirm && (
         <div className="sm-confirm-back" onClick={() => setConfirm(null)}>
           <div className="sm-confirm" role="dialog" aria-modal="true" aria-labelledby="sm-confirm-title" onClick={(e) => e.stopPropagation()}>
-            <h3 id="sm-confirm-title">이번 주 무료 저장을 쓸까요?</h3>
+            <h3 id="sm-confirm-title">무료 저장을 지금 쓸까요?</h3>
             <p>
               무료 계정은 <b>{FREE_SAVE_DAYS}일에 한 번</b> 저장할 수 있어요. 지금 {confirm === 'copy' ? '복사' : confirm === 'png2' ? '2배 고화질로 저장' : 'PNG로 저장'}하면 다음 무료 저장은{' '}
               <b>{formatKst(new Date(Date.now() + FREE_SAVE_DAYS * 86_400_000).toISOString())}</b>부터예요. 크기·날짜·글자를 한 번 더 확인해 주세요.
@@ -242,7 +241,7 @@ export default function Stage({ state, actions, account, onLimit, onPremium }) {
                 onPremium?.()
               }}
             >
-              💎 프리미엄이면 횟수 걱정 없이 무제한으로 저장해요 →
+              이용권이 있으면 횟수 제한 없이 저장할 수 있어요
             </button>
           </div>
         </div>

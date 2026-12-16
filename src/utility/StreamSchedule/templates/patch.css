@@ -1,9 +1,7 @@
 @scope (.schedule-app) {
   .st.st-patch {
     --tech: 'Chakra Petch', 'Pretendard Variable', sans-serif;
-    background:
-      radial-gradient(60% 60% at 100% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
-      var(--bg);
+    background: var(--bg);
   }
   .st-patch .pt-wrap { display: grid; grid-template-columns: 29em minmax(0, 1fr); gap: 2.4em; padding: 2.6em 3.2em; }
   .st-patch:not([data-size='wide']) .pt-wrap { display: flex; flex-direction: column; gap: 1.4em; padding: 2.4em 2.5em 2.2em; }
@@ -13,43 +11,44 @@
   .st-patch .pt-hero {
     position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: 1.1em; min-width: 0;
     padding: 2em 2em 1.8em; border-radius: 1.2em; color: var(--on-accent);
-    background: linear-gradient(160deg, var(--accent), var(--accent-deep));
+    background: var(--accent-deep);
   }
-  .st-patch .pt-hero-art {
-    position: absolute; inset: 0; z-index: -1;
-    background:
-      radial-gradient(circle at 110% 35%, transparent 0 7em, color-mix(in srgb, var(--on-accent) 14%, transparent) 7em 7.15em, transparent 7.15em 10em, color-mix(in srgb, var(--on-accent) 10%, transparent) 10em 10.12em, transparent 10.12em),
-      repeating-linear-gradient(-55deg, color-mix(in srgb, var(--on-accent) 7%, transparent) 0 0.1em, transparent 0.1em 1.1em);
-  }
+
   .st-patch .pt-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 1em; white-space: nowrap; }
   .st-patch .pt-pill { padding: 0.25em 0.8em; font-family: var(--tech); font-weight: 700; font-size: 0.85em; letter-spacing: 0.14em; color: var(--accent-deep); background: var(--on-accent); border-radius: 999px; }
   .st-patch .pt-range { font-family: var(--tech); font-weight: 700; font-size: 0.9em; letter-spacing: 0.06em; opacity: 0.85; }
-  .st-patch .pt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6em; margin-top: 0.8em; }
-  .st-patch .pt-stats div { padding: 0.7em 0.9em; border-radius: 0.6em; background: color-mix(in srgb, var(--on-accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--on-accent) 22%, transparent); }
-  .st-patch .pt-stats dt { font-size: 0.72em; font-weight: 800; opacity: 0.8; }
-  .st-patch .pt-stats dd { font-family: var(--tech); font-weight: 700; font-size: 2em; line-height: 1.1; }
-  .st-patch .pt-version { margin-top: auto; font-family: var(--tech); font-weight: 700; font-size: 5.6em; line-height: 0.95; letter-spacing: -0.02em; white-space: nowrap; }
-  .st-patch .pt-version small { display: block; font-size: 0.2em; letter-spacing: 0.3em; opacity: 0.75; }
-  .st-patch .pt-headline { font-size: 2.5em; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; color: var(--on-accent); }
+
+  .st-patch .pt-headline { margin-top: auto; font-size: 2.9em; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; color: var(--on-accent); }
   .st-patch .pt-dev { display: flex; align-items: center; gap: 0.9em; margin-top: 0.6em; padding-top: 1.1em; border-top: 1px solid color-mix(in srgb, var(--on-accent) 25%, transparent); min-width: 0; }
   .st-patch .pt-avatar { width: 3.6em; height: 3.6em; flex: none; object-fit: cover; border-radius: 50%; border: 0.15em solid var(--on-accent); }
   .st-patch .pt-avatar.is-mono { display: grid; place-items: center; color: var(--accent-deep); background: var(--on-accent); }
   .st-patch .pt-avatar.is-mono span { font-size: 1.6em; font-weight: 900; }
   .st-patch .pt-dev div { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
-  .st-patch .pt-dev span { font-size: 0.75em; font-weight: 700; opacity: 0.75; }
+
   .st-patch .pt-dev b { font-size: 1.3em; font-weight: 900; white-space: nowrap; }
   .st-patch .pt-dev em { font-style: normal; font-size: 0.82em; font-weight: 600; opacity: 0.8; white-space: nowrap; }
 
   .st-patch:not([data-size='wide']) .pt-hero {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'top top' 'title ver' 'dev ver';
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'top top' 'title dev';
     gap: 0.9em 1.6em; padding: 1.6em 1.8em;
   }
   .st-patch:not([data-size='wide']) .pt-hero-top { grid-area: top; }
   .st-patch:not([data-size='wide']) .pt-headline { grid-area: title; font-size: 2.3em; align-self: end; }
-  .st-patch:not([data-size='wide']) .pt-version { grid-area: ver; margin: 0; align-self: end; font-size: 4.2em; text-align: right; }
-  .st-patch:not([data-size='wide']) .pt-dev { grid-area: dev; margin: 0; padding-top: 0.8em; }
-  .st-patch[data-size='story'] .pt-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'top' 'ver' 'title' 'dev'; }
-  .st-patch[data-size='story'] .pt-version { text-align: left; font-size: 3.6em; }
+
+  .st-patch:not([data-size='wide']) .pt-dev { grid-area: dev; margin: 0; padding-top: 0; border-top: 0; align-self: end; }
+  .st-patch[data-size='story'] .pt-dev { padding-top: 0.8em; border-top: 1px solid color-mix(in srgb, var(--on-accent) 25%, transparent); }
+  .st-patch[data-size='story'] .pt-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'top' 'title' 'dev'; }
+
+  /* 가로형도 위쪽 띠 + 아래 두 칸 목록 */
+  .st-patch[data-size='wide'] .pt-wrap { display: flex; flex-direction: column; gap: 1.5em; padding: 2.6em 3.2em 2.4em; }
+  .st-patch[data-size='wide'] .pt-hero {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'top top' 'title dev';
+    gap: 0.5em 2em; padding: 1.5em 2em 1.6em;
+  }
+  .st-patch[data-size='wide'] .pt-hero-top { grid-area: top; justify-content: flex-start; }
+  .st-patch[data-size='wide'] .pt-headline { grid-area: title; margin: 0; font-size: 3em; align-self: end; }
+  .st-patch[data-size='wide'] .pt-dev { grid-area: dev; margin: 0; padding-top: 0; border-top: 0; align-self: end; }
+  .st-patch[data-size='wide'] .pt-log { flex: 1; }
 
   /* 변경 사항 */
   .st-patch .pt-log { display: flex; flex-direction: column; gap: 1.1em; min-width: 0; min-height: 0; }

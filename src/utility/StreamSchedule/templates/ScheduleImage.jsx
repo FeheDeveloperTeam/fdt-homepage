@@ -4,19 +4,19 @@ import { ensureFonts } from '../fonts'
 import { getTemplate } from './registry'
 import './base.css'
 
-// 자캐(캐릭터 그림)를 넣었을 때의 배치. 템플릿은 이미 모든 글자 수에서 맞춰 둔 크기(variant)로 그린 뒤
-// 카드처럼 줄여 한쪽에 놓고, 나머지 자리에 캐릭터를 버튜버 방송 화면처럼 크게 세운다.
-//  card: 카드 위치·크기(캐릭터가 오른쪽일 때 px). 왼쪽 배치는 좌우를 뒤집는다.
-//  char: 캐릭터 가운데 x, 머리 위치(top), 최대 너비·높이. 최대 높이는 화면보다 커서 전신 그림은 허리·허벅지 아래가 화면 밖으로 잘린다.
-//        넓적한 반신 그림은 너비에 맞춰지고, 화면 아래까지 닿지 않으면 아래쪽에 붙여 공중에 뜨지 않게 한다.
-//        floor: 반신 그림의 아래 끝을 붙일 높이(없으면 화면 바닥). 스토리는 카드가 길어 카드 윗부분에 붙인다.
-//  카드는 한쪽 아래로 두고 캐릭터 가운데는 카드 옆 빈 열에 둬서, 카드 뒤에 서도 얼굴·상반신이 가려지지 않게 한다.
-//  layer: 기본으로 카드 앞(front)에 설지 뒤(behind)에 설지. 사용자가 charLayer로 바꿀 수 있다.
+// 자캐(캐릭터 그림)를 넣었을 때의 배치: 화면을 나눠 한쪽은 캐릭터 자리, 다른 쪽은 일정 칸(.st-panel).
+// 일정 칸은 이미 모든 글자 수에서 맞춰 둔 크기(variant)의 템플릿을 칸 높이(또는 너비)에 꼭 맞게 줄여 가장자리까지 채운다
+// — 카드처럼 띄워 붙이지 않고 화면을 나눈 모양이라 버튜버 방송 일정표처럼 캐릭터가 한 칸을 통째로 쓴다.
+// 값은 캐릭터가 왼쪽일 때 px이고, 오른쪽이면 좌우를 뒤집는다.
+//  panel: 일정 칸 위치·크기 / char: 캐릭터 가운데 x(cx), 머리 위치(top), 최대 너비·높이(maxW·maxH).
+//         전신 그림은 maxH가 화면보다 커서 허리·허벅지 아래가 칸 뒤나 화면 밖으로 잘린다. 반신 그림은 너비에 맞추고
+//         바닥(floor, 없으면 화면 아래)까지 내려 공중에 뜨지 않게 한다.
+//  layer: 캐릭터가 일정 칸 경계와 겹칠 때 앞(front)·뒤(behind) 기본값. 사용자가 charLayer로 바꿀 수 있다.
 const CHAR_FRAMES = {
-  wide: { variant: 'square', card: { x: 48, y: 60, w: 960, h: 960 }, char: { cx: 1468, top: 26, maxW: 900, maxH: 1560 }, layer: 'front' },
-  square: { variant: 'square', card: { x: 24, y: 296, w: 760, h: 760 }, char: { cx: 900, top: 6, maxW: 720, maxH: 1560 }, layer: 'behind' },
-  portrait: { variant: 'square', card: { x: 24, y: 566, w: 760, h: 760 }, char: { cx: 770, top: 14, maxW: 760, maxH: 1820, floor: 820 }, layer: 'behind' },
-  story: { variant: 'portrait', card: { x: 24, y: 871, w: 820, h: 1025 }, char: { cx: 740, top: 34, maxW: 1000, maxH: 2400, floor: 1220 }, layer: 'behind' },
+  wide: { variant: 'square', panel: { x: 845, y: 0, w: 1075, h: 1080 }, char: { cx: 424, top: 40, maxW: 800, maxH: 1700 }, layer: 'behind' },
+  square: { variant: 'story', panel: { x: 473, y: 0, w: 607, h: 1080 }, char: { cx: 246, top: 34, maxW: 560, maxH: 1700 }, layer: 'behind' },
+  portrait: { variant: 'story', panel: { x: 321, y: 0, w: 759, h: 1350 }, char: { cx: 196, top: 40, maxW: 560, maxH: 2100 }, layer: 'behind' },
+  story: { variant: 'square', panel: { x: 0, y: 840, w: 1080, h: 1080 }, char: { cx: 540, top: 48, maxW: 940, maxH: 2400, floor: 900 }, layer: 'behind', stack: true },
 }
 
 // 그림의 가로세로 비율(불러오기 전에는 전신 그림 비율로 가정)
@@ -62,7 +62,7 @@ function rootProps(state, tpl, sz, view) {
 function CharacterLayer({ state, frame, sizeId, layer }) {
   const { w, h } = sizeOf(sizeId)
   const ratio = useImageRatio(state.char)
-  const left = state.charSide === 'left'
+  const right = state.charSide === 'right'
   const scale = (state.charScale || 100) / 100
   const c = frame.char
   // 최대 너비·높이 안에서 가장 크게. 크기 조절은 그 결과에 곱한다.
@@ -72,7 +72,7 @@ function CharacterLayer({ state, frame, sizeId, layer }) {
   let top = c.top + (fitH - height) * 0.15
   const floor = c.floor ?? h
   if (top + height < floor) top = floor - height // 아래가 비면 바닥(floor)에 붙인다
-  const cx = (left ? w - c.cx : c.cx) + (state.charX / 100) * w * 0.3
+  const cx = (right ? w - c.cx : c.cx) + (state.charX / 100) * w * 0.3
   top += (state.charY / 100) * h * 0.3
   return (
     <div className={`st-char is-${layer}`} aria-hidden="true">
@@ -117,9 +117,10 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
   const layer = state.charLayer === 'front' || state.charLayer === 'behind' ? state.charLayer : frame.layer
   const inner = sizeOf(frame.variant)
   const root = rootProps(state, tpl, inner, view)
-  const left = state.charSide === 'left'
-  const k = frame.card.w / inner.w
-  const cardX = left ? sz.w - frame.card.x - frame.card.w : frame.card.x
+  const right = state.charSide === 'right'
+  const p = frame.panel
+  const k = Math.min(p.w / inner.w, p.h / inner.h)
+  const panelX = right ? sz.w - p.x - p.w : p.x
   return (
     <div
       ref={ref}
@@ -127,11 +128,12 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
       {...root.attrs}
       data-frame={sz.id}
       data-char={layer}
+      data-side={frame.stack ? 'top' : right ? 'right' : 'left'}
       style={{ width: sz.w, height: sz.h, ...root.style }}
     >
       {photo}
       <CharacterLayer state={state} frame={frame} sizeId={sz.id} layer={layer} />
-      <div className="st-card" style={{ left: cardX, top: frame.card.y, width: frame.card.w, height: frame.card.h }}>
+      <div className="st-panel" style={{ left: panelX, top: p.y, width: p.w, height: p.h }}>
         <div className={root.className} {...root.attrs} style={{ width: inner.w, height: inner.h, transform: `scale(${k})`, transformOrigin: '0 0', ...root.style }}>
           {photo}
           <Layout state={state} view={view} size={inner.id} mode={root.mode} tpl={tpl} />

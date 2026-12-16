@@ -26,10 +26,6 @@ export default function Editorial({ state, view }) {
             {state.handle && <span>{state.handle}</span>}
           </figcaption>
         </figure>
-        <div className="ed-stamp" aria-hidden="true">
-          <span>ON</span>
-          <span>AIR</span>
-        </div>
       </header>
 
       <section className="ed-table">

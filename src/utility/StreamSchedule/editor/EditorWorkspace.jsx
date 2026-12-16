@@ -4,8 +4,7 @@ import { SIZES, buildView, loadState, newId, readImageFile, sizeOf } from '../sc
 import { getTemplate } from '../templates/registry'
 import { copyImage, downloadBlob, renderPng } from '../exportImage'
 import { ensureFonts } from '../fonts'
-import { MAKER_PATH, passLabel, userNameOf } from '../account'
-import { PremiumModal } from '../components/Premium'
+import { MAKER_PATH } from '../account'
 import Canvas from './Canvas'
 import Inspector from './Inspector'
 import { Layers, ToolRail, Toolbox } from './Panels'
@@ -64,7 +63,7 @@ const FORMATS = [
 ]
 
 // 프리미엄 편집기 본체. 이용권이 확인된 뒤에만 불러온다(EditorPage가 잠금 화면을 먼저 보여 준다).
-export default function EditorWorkspace({ account }) {
+export default function EditorWorkspace() {
   const [state] = useState(loadState) // 메이커에 적은 일정(읽기만)
   const view = useMemo(() => buildView(state), [state])
   const [doc, setDocState] = useState(null)
@@ -82,7 +81,6 @@ export default function EditorWorkspace({ account }) {
   const [menu, setMenu] = useState(null) // 오른쪽 클릭 메뉴 {x, y, id}
   const [fileOpen, setFileOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
-  const [premiumOpen, setPremiumOpen] = useState(false)
   const [message, setMessage] = useState(null)
   const [styleClip, setStyleClip] = useState(null)
   const [, setTick] = useState(0) // 실행 취소 버튼 상태를 다시 그리려고
@@ -448,7 +446,7 @@ export default function EditorWorkspace({ account }) {
   // ── 단축키 ──
   useEffect(() => {
     const onKey = (e) => {
-      if (!docRef.current || starting || premiumOpen || exportOpen) return
+      if (!docRef.current || starting || exportOpen) return
       if (isTyping(document.activeElement) || editingId) return
       const mod = e.ctrlKey || e.metaKey
       const k = e.key.toLowerCase()
@@ -708,10 +706,8 @@ export default function EditorWorkspace({ account }) {
           ← 메이커
         </Link>
         <h1 className="fx-brand">
-          <span className="fx-gem" aria-hidden="true">
-            💎
-          </span>
           프리미엄 편집기
+          <span className="fx-pro">PRO</span>
         </h1>
         <div className="fx-menu-wrap">
           <button type="button" className="fx-btn fx-btn--soft" onClick={() => setFileOpen((o) => !o)} aria-expanded={fileOpen}>
@@ -778,9 +774,6 @@ export default function EditorWorkspace({ account }) {
           </button>
         </div>
         <div className="fx-top-right">
-          <button type="button" className="fx-pass is-active" onClick={() => setPremiumOpen(true)} title={userNameOf(account.user)}>
-            💎 {passLabel(account.pass)}
-          </button>
           <button type="button" className="fx-btn fx-btn--primary" onClick={() => setExportOpen(true)} disabled={!doc}>
             내보내기
           </button>
@@ -901,7 +894,6 @@ export default function EditorWorkspace({ account }) {
 
       {starting && <StartDialog canClose={Boolean(doc)} onClose={() => setStarting(false)} onPick={start} initialSize={doc?.size || state.size} />}
       {exportOpen && doc && <ExportDialog size={doc.size} render={renderBlob} onClose={() => setExportOpen(false)} say={say} />}
-      {premiumOpen && <PremiumModal account={account} onClose={() => setPremiumOpen(false)} />}
     </div>
   )
 }
@@ -1113,7 +1105,7 @@ function ExportDialog({ size, render, onClose, say }) {
   return (
     <div className="fx-start-back" onClick={onClose}>
       <div className="fx-start fx-export" role="dialog" aria-modal="true" aria-labelledby="fx-export-title" onClick={(e) => e.stopPropagation()}>
-        <p className="fx-start-kicker">💎 EXPORT · 저장 무제한</p>
+        <p className="fx-start-kicker">내보내기 · 저장 무제한</p>
         <h2 id="fx-export-title">그림으로 내보내기</h2>
         <div className="fx-export-row">
           <span>형식</span>
@@ -1203,7 +1195,7 @@ function StartDialog({ canClose, onClose, onPick, initialSize }) {
   return (
     <div className="fx-start-back" onClick={canClose ? onClose : undefined}>
       <div className="fx-start" onClick={(e) => e.stopPropagation()}>
-        <p className="fx-start-kicker">💎 PREMIUM EDITOR</p>
+        <p className="fx-start-kicker">새 작업</p>
         <h2>무엇으로 시작할까요?</h2>
         <p className="fx-start-lead">일정·이름·채널은 메이커에 적은 내용이 그대로 들어와요. {canClose && '새로 시작해도 지금 작업은 실행 취소(Ctrl+Z)로 되돌릴 수 있어요.'}</p>
         <div className="fx-seg" role="radiogroup" aria-label="캔버스 크기">

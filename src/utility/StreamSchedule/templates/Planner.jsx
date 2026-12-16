@@ -1,4 +1,4 @@
-import { Avatar, Events, HeartIcon, Platforms, SparkleIcon, StarIcon } from './parts'
+import { Avatar, Events, Platforms } from './parts'
 import { dayClass } from './util'
 import './planner.css'
 
@@ -7,9 +7,6 @@ export default function Planner({ state, view }) {
   return (
     <div className="st-layer pl-wrap">
       <div className="pl-holes" aria-hidden="true" />
-      <StarIcon className="pl-doodle pl-d1" />
-      <HeartIcon className="pl-doodle pl-d2" />
-      <SparkleIcon className="pl-doodle pl-d3" />
 
       <header className="pl-head">
         <div className="pl-titles">
@@ -36,12 +33,11 @@ export default function Planner({ state, view }) {
             </div>
             {day.off ? (
               <div className="pl-off">
-                <span className="pl-zzz">z z Z</span>
                 <span>{state.offLabel}</span>
               </div>
             ) : day.empty ? (
               <div className="pl-off">
-                <span>미정 ?</span>
+                <span>미정</span>
               </div>
             ) : (
               <Events day={day} p="pl" />

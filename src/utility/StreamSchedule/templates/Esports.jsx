@@ -2,15 +2,13 @@ import { Avatar, Platforms } from './parts'
 import { dayClass } from './util'
 import './esports.css'
 
-// 이스포츠 매치: 리그 중계 그래픽처럼 기울어진 띠, 굵은 기울임 숫자, 대각선 빛줄기.
+// 이스포츠 매치: 리그 중계 그래픽처럼 기울어진 띠와 굵은 기울임 숫자.
 // 가로형은 두 줄로 네 칸씩 놓고 마지막 칸에 방송 채널을 넣는다.
 export default function Esports({ state, view, size }) {
   const wide = size === 'wide'
   return (
     <div className="st-layer es-wrap">
       <div className="es-bg" aria-hidden="true">
-        <i className="es-beam es-beam--a" />
-        <i className="es-beam es-beam--b" />
         <i className="es-stripes" />
       </div>
 

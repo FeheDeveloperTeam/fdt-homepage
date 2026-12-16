@@ -41,17 +41,7 @@
   .st-pixel .px-name { font-size: 1.3em; font-weight: 700; color: var(--ink); }
   .st-pixel .px-name span { font-size: 0.7em; color: var(--accent); }
   .st-pixel .px-handle { font-size: 0.85em; color: var(--muted); }
-  .st-pixel .px-bar { display: flex; align-items: center; gap: 0.5em; font-size: 0.8em; color: var(--ink); }
-  .st-pixel .px-bar span { color: var(--hp); font-weight: 700; }
-  .st-pixel .px-bar i {
-    position: relative; flex: 1; height: 0.85em; min-width: 6em;
-    background: var(--frame);
-    box-shadow: inset 0 0 0 2px var(--frame);
-  }
-  .st-pixel .px-bar i::after {
-    content: ''; position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(var(--fill) - 4px);
-    background: repeating-linear-gradient(90deg, var(--hp) 0 6px, color-mix(in srgb, var(--hp) 75%, #000) 6px 8px);
-  }
+
   .st-pixel .px-quest { flex: 1; min-width: 0; padding: 1em 1.4em; display: flex; flex-direction: column; justify-content: center; }
   .st-pixel .px-label { font-size: 0.85em; color: var(--accent); }
   .st-pixel .px-headline { margin-top: 0.3em; font-size: 2.5em; font-weight: 700; line-height: 1.2; color: var(--ink); }

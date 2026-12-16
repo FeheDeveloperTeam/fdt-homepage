@@ -3,20 +3,12 @@
     --display: 'Black Han Sans', 'Pretendard Variable', sans-serif;
     --cut: 1.1em;
     background:
-      radial-gradient(120% 80% at 85% -10%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 60%),
-      radial-gradient(90% 70% at -10% 110%, color-mix(in srgb, var(--accent2) 22%, transparent), transparent 60%),
-      linear-gradient(160deg, var(--bg2), var(--bg) 55%);
+      linear-gradient(180deg, var(--bg2), var(--bg) 45%);
   }
 
-  /* 대각선 빛줄기와 사선 무늬 */
+  /* 사선 무늬 */
   .st-esports .es-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
-  .st-esports .es-beam {
-    position: absolute; top: -40%; height: 180%;
-    transform: rotate(28deg); transform-origin: 50% 50%;
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 16%, transparent) 45%, transparent);
-  }
-  .st-esports .es-beam--a { right: 18%; width: 9em; }
-  .st-esports .es-beam--b { right: 6%; width: 3.2em; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent2) 22%, transparent) 50%, transparent); }
+
   .st-esports .es-stripes {
     position: absolute; inset: 0;
     background: repeating-linear-gradient(-62deg, color-mix(in srgb, var(--ink) 5%, transparent) 0 0.12em, transparent 0.12em 0.9em);
@@ -51,7 +43,7 @@
   .st-esports .es-profile { display: flex; align-items: center; gap: 1em; flex: none; }
   .st-esports .es-avatar-frame {
     width: 6.2em; height: 6.2em; padding: 0.22em; flex: none;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    background: var(--accent);
     clip-path: polygon(25% 0, 100% 0, 100% 75%, 75% 100%, 0 100%, 0 25%);
   }
   .st-esports .es-avatar {
@@ -75,8 +67,7 @@
   .st-esports .es-promo {
     position: relative; display: flex; align-items: stretch; min-width: 0; min-height: 0;
     background:
-      linear-gradient(105deg, transparent 72%, color-mix(in srgb, var(--ink) 6%, transparent) 72% 76%, transparent 76%),
-      linear-gradient(90deg, var(--panel), var(--panel2));
+      var(--panel);
     clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
   }
   .st-esports .es-dayhead {

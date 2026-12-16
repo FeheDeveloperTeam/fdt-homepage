@@ -3,8 +3,6 @@
     --display: 'Do Hyeon', 'Pretendard Variable', sans-serif;
     --stub: 7.2em;
     background:
-      radial-gradient(60% 80% at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
-      radial-gradient(40% 60% at 30% 100%, color-mix(in srgb, var(--paper) 10%, transparent), transparent 70%),
       var(--bg);
   }
   .st-ticket .tk-wrap { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: 3em; padding: 3.2em 3.6em; }
@@ -54,7 +52,7 @@
     opacity: 0.75;
   }
   .st-ticket .tk-main { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.2em; padding: 0.4em 1.3em 0.4em 1.5em; }
-  .st-ticket .tk-admit { font-size: 0.62em; font-weight: 800; letter-spacing: 0.24em; color: var(--muted); }
+
   .st-ticket .tk-events { display: flex; flex-direction: column; gap: 0.15em; }
   .st-ticket .tk-ev { display: flex; align-items: baseline; gap: 0.75em; min-width: 0; }
   .st-ticket .tk-time { flex: none; min-width: 3.1em; font-family: var(--display); font-size: 1.45em; line-height: 1.15; color: var(--accent); }

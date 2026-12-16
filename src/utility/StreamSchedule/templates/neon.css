@@ -2,9 +2,7 @@
   .st.st-neon {
     --display: 'Orbit', 'Pretendard Variable', Pretendard, sans-serif;
     background:
-      radial-gradient(70% 55% at 50% 118%, color-mix(in srgb, var(--accent2) 38%, transparent), transparent 70%),
-      radial-gradient(45% 45% at 8% -5%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
-      radial-gradient(40% 40% at 100% 10%, color-mix(in srgb, var(--accent2) 18%, transparent), transparent 70%),
+      radial-gradient(70% 45% at 50% 115%, color-mix(in srgb, var(--accent2) 18%, transparent), transparent 70%),
       var(--bg);
   }
   .st-neon .n-wrap { display: flex; flex-direction: column; gap: 1.9em; padding: 3.2em 3.6em 2.8em; }
@@ -27,7 +25,7 @@
     transform-origin: 50% 100%;
     -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 80%);
     mask-image: linear-gradient(to top, #000 0%, transparent 80%);
-    opacity: 0.5;
+    opacity: 0.3;
   }
 
   .st-neon .n-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 2em; }
@@ -37,33 +35,26 @@
     padding: 0.32em 0.85em; border-radius: 0.4em;
     font-size: 0.82em; font-weight: 800; letter-spacing: 0.22em;
     color: var(--live); border: 2px solid var(--live);
-    box-shadow: 0 0 0.7em color-mix(in srgb, var(--live) 60%, transparent), inset 0 0 0.6em color-mix(in srgb, var(--live) 35%, transparent);
-    text-shadow: 0 0 0.5em var(--live);
   }
-  .st-neon .n-onair i { width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--live); box-shadow: 0 0 0.6em var(--live); }
+  .st-neon .n-onair i { width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--live); }
   .st-neon .n-headline {
     margin-top: 0.45em;
     font-family: var(--display); font-size: 3.5em; line-height: 1.12; letter-spacing: -0.01em;
     color: #fff;
-    text-shadow:
-      0 0 0.06em #fff,
-      0 0 0.22em var(--accent),
-      0 0 0.55em var(--accent),
-      0 0 1.1em color-mix(in srgb, var(--accent) 70%, transparent);
+    text-shadow: 0 0 0.3em color-mix(in srgb, var(--accent) 70%, transparent);
   }
   .st-neon[data-size='square'] .n-headline { font-size: 2.8em; }
   .st-neon[data-size='story'] .n-headline { font-size: 3em; }
-  .st-neon .n-range { margin-top: 0.55em; font-family: var(--display); font-size: 1.05em; letter-spacing: 0.12em; color: var(--accent2); text-shadow: 0 0 0.6em var(--accent2); }
-  .st-neon .n-range span { color: var(--muted); text-shadow: none; }
+  .st-neon .n-range { margin-top: 0.55em; font-family: var(--display); font-size: 1.05em; letter-spacing: 0.12em; color: var(--accent2); }
+  .st-neon .n-range span { color: var(--muted); }
 
   .st-neon .n-profile { display: flex; align-items: center; gap: 1em; flex: none; }
   .st-neon .n-avatar {
     width: 5em; height: 5em; border-radius: 50%; object-fit: cover;
     border: 3px solid var(--accent2);
-    box-shadow: 0 0 1em var(--accent2), inset 0 0 0.6em var(--accent2);
   }
   .st-neon .n-avatar.is-mono { display: grid; place-items: center; background: color-mix(in srgb, var(--accent2) 14%, var(--bg)); color: #fff; }
-  .st-neon .n-avatar.is-mono span { font-family: var(--display); font-size: 2em; text-shadow: 0 0 0.4em var(--accent2); }
+  .st-neon .n-avatar.is-mono span { font-family: var(--display); font-size: 2em; }
   .st-neon .n-name { font-size: 1.45em; font-weight: 800; color: var(--ink); }
   .st-neon .n-handle { margin-top: 0.15em; font-size: 0.92em; color: var(--muted); }
 
@@ -76,32 +67,30 @@
     padding: 1.2em 1.1em;
     border-radius: 1em;
     background: color-mix(in srgb, var(--bg) 72%, transparent);
-    border: 2px solid color-mix(in srgb, var(--c) 80%, transparent);
-    box-shadow: 0 0 0.9em color-mix(in srgb, var(--c) 45%, transparent), inset 0 0 1em color-mix(in srgb, var(--c) 18%, transparent);
+    border: 1.5px solid color-mix(in srgb, var(--c) 75%, transparent);
   }
   .st-neon .n-day:nth-child(even) { --c: var(--accent2); }
   .st-neon .n-day { position: relative; }
   .st-neon .n-dayhead { display: flex; flex-direction: column; gap: 0.2em; }
-  .st-neon .n-dow { font-size: 1.7em; font-weight: 850; letter-spacing: 0.1em; color: var(--c); text-shadow: 0 0 0.45em var(--c); line-height: 1.05; }
+  .st-neon .n-dow { font-size: 1.7em; font-weight: 850; letter-spacing: 0.1em; color: var(--c); line-height: 1.05; }
   .st-neon .n-dowko { display: flex; gap: 0.5em; font-size: 0.86em; font-weight: 700; color: var(--muted); }
   .st-neon .n-dowko b { font-family: var(--display); font-weight: 400; letter-spacing: 0.06em; }
 
   .st-neon .n-events { display: flex; flex-direction: column; gap: 1.1em; }
   .st-neon .n-ev { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35em; min-width: 0; }
-  .st-neon .n-time { font-family: var(--display); font-size: 1.5em; line-height: 1; color: #fff; text-shadow: 0 0 0.35em var(--c), 0 0 0.8em var(--c); }
+  .st-neon .n-time { font-family: var(--display); font-size: 1.5em; line-height: 1; color: #fff; }
   .st-neon .n-what { display: block; max-width: 100%; }
   .st-neon .n-title { font-size: 1.05em; font-weight: 720; line-height: 1.32; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .st-neon .n-tag {
     padding: 0.12em 0.55em; border-radius: 0.35em;
     font-size: 0.72em; font-weight: 800; letter-spacing: 0.06em;
     color: var(--tag); border: 1.5px solid var(--tag);
-    box-shadow: 0 0 0.5em color-mix(in srgb, var(--tag) 45%, transparent);
   }
 
-  .st-neon .n-day.is-off { border-style: dashed; box-shadow: none; background: transparent; --c: var(--muted); }
-  .st-neon .n-day.is-off .n-dow { text-shadow: none; opacity: 0.7; }
+  .st-neon .n-day.is-off { border-style: dashed; background: transparent; --c: var(--muted); }
+  .st-neon .n-day.is-off .n-dow { opacity: 0.7; }
   .st-neon .n-off { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4em; color: var(--muted); font-weight: 700; }
-  .st-neon .n-offline { font-size: 1.15em; font-weight: 850; letter-spacing: 0.22em; color: color-mix(in srgb, var(--live) 75%, var(--muted)); text-shadow: 0 0 0.4em color-mix(in srgb, var(--live) 50%, transparent); }
+  .st-neon .n-offline { font-size: 1.15em; font-weight: 850; letter-spacing: 0.22em; color: color-mix(in srgb, var(--live) 75%, var(--muted)); }
 
   .st-neon[data-mode='rows'] .n-day { flex-direction: row; align-items: center; gap: 1.3em; padding: 0.5em 1.3em; border-radius: 0.8em; }
   .st-neon[data-mode='rows'] .n-dayhead { width: 5.4em; flex: none; }

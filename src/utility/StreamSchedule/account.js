@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 
 // 방송 일정표 메이커 계정 상태. 메이커는 디스코드로 로그인해야 쓸 수 있고(꾸미기는 무제한),
 // 이미지 저장은 무료면 7일에 한 번, 프리미엄 이용권이 있으면 무제한이다. 프리미엄 편집기는 이용권이 있어야 열린다.
@@ -29,7 +29,11 @@ function devAccount() {
   }
 }
 
-export function useAccount() {
+// 계정 상태는 앱(StreamScheduleApp)에서 한 번만 불러 헤더·메이커·편집기가 함께 쓴다.
+export const AccountContext = createContext(null)
+export const useAccount = () => useContext(AccountContext)
+
+export function useAccountState() {
   const [account, setAccount] = useState({ loading: true, user: null, pass: null, quota: null })
   const refresh = useCallback(() => {
     const dev = devAccount()
@@ -80,6 +84,17 @@ export function formatKst(iso) {
   const hh = String(d.getUTCHours()).padStart(2, '0')
   const mm = String(d.getUTCMinutes()).padStart(2, '0')
   return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일(${DOW[d.getUTCDay()]}) ${hh}:${mm}`
+}
+
+// 헤더 상태 칸 문구
+export function statusLabel({ pass, active, quota }) {
+  if (active) {
+    if (pass?.owner) return '운영자 · 저장 무제한'
+    if (pass?.permanent) return '프리미엄 · 저장 무제한'
+    return `프리미엄 · ${pass.endDate}까지`
+  }
+  if (quota?.canSave === false && quota.nextAt) return `무료 · 다음 저장 ${formatKst(quota.nextAt)}`
+  return '무료 · 저장 1회 남음'
 }
 
 export function userNameOf(user) {

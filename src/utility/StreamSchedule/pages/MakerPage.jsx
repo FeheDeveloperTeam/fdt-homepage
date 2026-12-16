@@ -11,7 +11,7 @@ import StylePanel from '../components/StylePanel'
 import Tour from '../components/Tour'
 import LoginGate from '../components/LoginGate'
 import { PremiumModal } from '../components/Premium'
-import { FREE_SAVE_DAYS, MAKER_PATH, formatKst, passLabel, useAccount, userNameOf } from '../account'
+import { FREE_SAVE_DAYS, useAccount } from '../account'
 import { tourSeen } from '../tourStore'
 import { useScheduleState } from '../useScheduleState'
 import { LAYOUT_COUNT, TEMPLATES } from '../templates/registry'
@@ -80,12 +80,10 @@ export default function MakerPage() {
 
       <section className="sm-intro">
         <div>
-          <h1>
-            방송 일정표 <span>메이커</span>
-          </h1>
+          <h1>방송 일정표 메이커</h1>
           <p>
             게임 방송 스트리머를 위한 주간 방송 스케줄표. 이스포츠 중계 그래픽, 작전 브리핑 HUD, 아이템 인벤토리, 아케이드 점수판 같은
-            디자인 {LAYOUT_COUNT}가지 카테고리 · {TEMPLATES.length}종을 무료로 써요.
+            디자인 {LAYOUT_COUNT}가지 · {TEMPLATES.length}종. 워터마크 없이 무료로 써요.
           </p>
           <button type="button" className="sm-help-btn" data-tour="help" onClick={() => loggedIn && setTouring(true)} disabled={!loggedIn}>
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -95,30 +93,16 @@ export default function MakerPage() {
             사용법
           </button>
         </div>
-        <ul className="sm-intro-stats" aria-label="한눈에 보기">
-          <li>
-            <b>{LAYOUT_COUNT}</b>카테고리
-          </li>
-          <li>
-            <b>{TEMPLATES.length}</b>템플릿
-          </li>
-          <li>
-            <b>0</b>원 · 워터마크 없음
-          </li>
-        </ul>
         <Link className="sm-premium-cta" to={`${SCHEDULE_PATH}/editor`} data-tour="premium">
-          <span className="sm-premium-shine" aria-hidden="true" />
-          <span className="sm-premium-gem" aria-hidden="true">
-            💎
-          </span>
           <span className="sm-premium-text">
-            <small>PREMIUM</small>
-            <b>프리미엄 편집기</b>
-            <em>포토샵처럼 자유롭게 · 저장 무제한</em>
+            <b>
+              프리미엄 편집기 <span className="sm-pro">PRO</span>
+            </b>
+            <em>템플릿 없이 펜·레이어·효과로 직접 디자인, 저장 무제한</em>
           </span>
-          <span className="sm-premium-go" aria-hidden="true">
-            →
-          </span>
+          <svg className="sm-premium-go" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </Link>
       </section>
 
@@ -126,7 +110,6 @@ export default function MakerPage() {
         <LoginGate loading={account.loading} />
       ) : (
         <>
-      <AccountBar account={account} onPremium={() => setPremium('info')} />
       <div className="sm-workspace">
         <aside className="sm-side" aria-label="일정표 편집">
           <div className="sm-tabs" role="tablist" aria-label="편집 메뉴">
@@ -188,37 +171,5 @@ export default function MakerPage() {
         </div>
       </section>
     </>
-  )
-}
-
-// 로그인한 계정·저장 상태 한 줄. 로그아웃하면 메이커로 돌아온다.
-function AccountBar({ account, onPremium }) {
-  const { user, pass, quota, active } = account
-  return (
-    <div className="sm-account">
-      {user.avatar ? (
-        <img className="sm-account-avatar" src={user.avatar} alt="" width="28" height="28" />
-      ) : (
-        <span className="sm-account-avatar" aria-hidden="true" />
-      )}
-      <span className="sm-account-name">{userNameOf(user)}</span>
-      {active ? (
-        <button type="button" className="sm-account-pass is-active" onClick={onPremium}>
-          💎 {passLabel(pass)} · 저장 무제한
-        </button>
-      ) : (
-        <>
-          <span className={`sm-account-quota${quota?.canSave === false ? ' is-used' : ''}`}>
-            {quota?.canSave === false ? `무료 저장 사용함 · 다음 저장 ${formatKst(quota.nextAt)}부터` : `무료 저장 1회 가능 (${FREE_SAVE_DAYS}일에 한 번)`}
-          </span>
-          <button type="button" className="sm-account-pass" onClick={onPremium}>
-            💎 프리미엄 · 저장 무제한
-          </button>
-        </>
-      )}
-      <a className="sm-account-out" href={`/api/auth/logout?next=${encodeURIComponent(MAKER_PATH)}`}>
-        로그아웃
-      </a>
-    </div>
   )
 }

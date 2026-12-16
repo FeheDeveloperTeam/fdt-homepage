@@ -2,9 +2,8 @@ import { Avatar, Events, Platforms } from './parts'
 import { dayClass } from './util'
 import './pixel.css'
 
-// 픽셀 RPG: 도트 글꼴과 계단식 테두리 창. 방송하는 날 수만큼 차오르는 HP 막대가 붙는다.
+// 픽셀 RPG: 도트 글꼴과 계단식 테두리 창.
 export default function Pixel({ state, view }) {
-  const onDays = view.days.filter((d) => !d.off && !d.empty).length
   return (
     <div className="st-layer px-wrap">
       <header className="px-head">
@@ -14,16 +13,9 @@ export default function Pixel({ state, view }) {
           </div>
           <div className="px-stats">
             <div className="px-name">
-              <span className="st-name">{state.name}</span> <span>LV.{view.week}</span>
+              <span className="st-name">{state.name}</span>
             </div>
             {state.handle && <div className="px-handle">{state.handle}</div>}
-            <div className="px-bar">
-              <span>HP</span>
-              <i style={{ '--fill': `${(onDays / 7) * 100}%` }} />
-              <b>
-                {onDays}/7
-              </b>
-            </div>
           </div>
         </div>
         <div className="px-box px-quest">
@@ -47,7 +39,7 @@ export default function Pixel({ state, view }) {
               </div>
             ) : day.empty ? (
               <div className="px-off">
-                <span className="px-rest">???</span>
+                <span className="px-rest">TBD</span>
                 <span>미정</span>
               </div>
             ) : (

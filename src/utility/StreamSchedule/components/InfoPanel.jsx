@@ -202,7 +202,7 @@ function Slider({ label, value, min, max, unit = '', onChange }) {
   )
 }
 
-// 자캐(캐릭터 그림). 어떤 템플릿이든 넣으면 일정표가 카드로 줄고 캐릭터 자리가 생긴다.
+// 자캐(캐릭터 그림). 어떤 템플릿이든 넣으면 화면을 나눠 한쪽은 캐릭터, 다른 쪽은 일정 칸이 된다.
 function CharacterSection({ state, update }) {
   const moved = state.charScale !== 100 || state.charX !== 0 || state.charY !== 0
   return (
@@ -220,7 +220,7 @@ function CharacterSection({ state, update }) {
         tall
       />
       <p className="sm-hint">
-        배경이 투명한 PNG(전신·반신 모두 좋아요)를 넣으면 모든 템플릿에서 버튜버 방송 화면처럼 캐릭터가 크게 서요. 전신 그림은 허리 아래가 화면 밖으로 자연스럽게 잘려요.
+        배경이 투명한 PNG(전신·반신 모두 좋아요)를 넣으면 화면을 나눠 한쪽엔 캐릭터, 다른 쪽엔 일정이 와요. 전신 그림은 허리 아래가 화면 밖으로 자연스럽게 잘려요.
       </p>
       {state.char && (
         <>

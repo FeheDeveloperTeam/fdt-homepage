@@ -2,7 +2,7 @@ import { Avatar, Events, Platforms } from './parts'
 import { dayClass } from './util'
 import './broadcast.css'
 
-// 온에어 편성표: 방송국 편성표처럼 요일·시간·프로그램·분류 칸, 휴방 날에는 컬러 바, 아래에 자막 띠.
+// 온에어 편성표: 방송국 편성표처럼 요일·시간·프로그램·분류 칸, 아래에 자막 띠.
 export default function Broadcast({ state, view }) {
   return (
     <div className="st-layer bc-wrap">
@@ -49,9 +49,7 @@ export default function Broadcast({ state, view }) {
               </div>
               {day.off ? (
                 <div className="bc-off">
-                  <i className="bc-bars" aria-hidden="true" />
                   <span>{state.offLabel}</span>
-                  <em>STAND BY</em>
                 </div>
               ) : day.empty ? (
                 <div className="bc-off">

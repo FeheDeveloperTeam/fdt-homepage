@@ -31,14 +31,9 @@ function Notes({ state, view }) {
 // 패치 노트: 게임 런처의 업데이트 소식처럼. 휴방은 「서버 점검」, 공지는 「알려진 문제」.
 export default function Patch({ state, view, size }) {
   const wide = size === 'wide'
-  const live = view.days.filter((d) => !d.off && !d.empty).length
-  const shows = view.days.reduce((n, d) => n + d.events.length, 0)
-  const maint = view.days.filter((d) => d.off).length
-  const version = `${String(view.year).slice(2)}.${String(view.week).padStart(2, '0')}`
   return (
     <div className="st-layer pt-wrap">
       <section className="pt-hero">
-        <i className="pt-hero-art" aria-hidden="true" />
         <div className="pt-hero-top">
           <span className="pt-pill">PATCH NOTES</span>
           <span className="pt-range">
@@ -46,31 +41,10 @@ export default function Patch({ state, view, size }) {
             {state.timezone && ` · ${state.timezone}`}
           </span>
         </div>
-        {wide && (
-          <dl className="pt-stats" aria-hidden="true">
-            <div>
-              <dt>방송일</dt>
-              <dd>{live}</dd>
-            </div>
-            <div>
-              <dt>업데이트</dt>
-              <dd>{shows}</dd>
-            </div>
-            <div>
-              <dt>점검</dt>
-              <dd>{maint}</dd>
-            </div>
-          </dl>
-        )}
-        <div className="pt-version" aria-hidden="true">
-          <small>VER.</small>
-          {version}
-        </div>
         <div className="pt-headline st-headline">{state.title}</div>
         <div className="pt-dev">
           <Avatar state={state} view={view} className="pt-avatar" />
           <div>
-            <span>패치 담당</span>
             <b className="st-name">{state.name}</b>
             {state.handle && <em>{state.handle}</em>}
           </div>

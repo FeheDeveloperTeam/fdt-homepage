@@ -2,27 +2,21 @@ import { Avatar } from './parts'
 import { dayClass } from './util'
 import './inventory.css'
 
-// 방송 분류 → 아이템 등급. 하루의 등급은 그날 방송 중 가장 높은 등급을 따른다.
+// 방송 분류 → 테두리 색 단계. 하루의 색은 그날 방송 중 가장 높은 단계를 따른다.
 const GRADE_OF = {
   tourney: 4, special: 4,
   collab: 3, scrim: 3,
   rank: 2, newgame: 2, content: 2,
   game: 1, music: 1, art: 1, watch: 1, talk: 1, custom: 1,
 }
-const GRADES = [
-  { id: 'common', ko: '일반', flavor: '평범해 보여도 오늘만 얻을 수 있다.' },
-  { id: 'uncommon', ko: '고급', flavor: '함께 보면 효과가 두 배가 된다.' },
-  { id: 'rare', ko: '희귀', flavor: '놓치면 다시 구하기 어려운 방송.' },
-  { id: 'epic', ko: '영웅', flavor: '여럿이 모일수록 강해지는 시간.' },
-  { id: 'legendary', ko: '전설', flavor: '두고두고 이야기될 전설의 방송.' },
-]
+const GRADES = ['common', 'uncommon', 'rare', 'epic', 'legendary']
 
 function gradeOf(day) {
   const n = Math.max(0, ...day.events.map((e) => GRADE_OF[e.tagKey] ?? 0))
   return GRADES[n]
 }
 
-// 아이템 인벤토리: 요일마다 아이템 툴팁 한 장. 등급에 따라 테두리·이름 색이 바뀐다.
+// 아이템 인벤토리: 요일마다 아이템 칸 하나. 방송 분류에 따라 테두리 색이 바뀐다.
 export default function Inventory({ state, view }) {
   return (
     <div className="st-layer iv-wrap">
@@ -43,7 +37,6 @@ export default function Inventory({ state, view }) {
           <div className="iv-char-info">
             <b className="st-name">{state.name}</b>
             {state.handle && <span>{state.handle}</span>}
-            <em>Lv.{view.week} 스트리머</em>
           </div>
         </div>
       </header>
@@ -53,19 +46,19 @@ export default function Inventory({ state, view }) {
           const blank = day.off || day.empty
           const grade = blank ? null : gradeOf(day)
           return (
-            <li key={day.key} className={dayClass('iv', day)} data-grade={grade?.id}>
+            <li key={day.key} className={dayClass('iv', day)} data-grade={grade}>
               <div className="iv-top">
                 <div className="iv-slot">
                   <span>{day.dowKo}</span>
                   {state.showDates && <small>{day.md}</small>}
                 </div>
                 <div className="iv-item">
-                  <b className="iv-item-name">{day.off ? '빈 슬롯' : day.empty ? '미확인 아이템' : `${day.dowKo}요일의 방송`}</b>
-                  <span className="iv-grade">{grade ? `${grade.ko} · ${grade.id.toUpperCase()}` : day.dowEn}</span>
+                  <b className="iv-item-name">{day.off ? '빈 슬롯' : day.empty ? '미정' : `${day.dowKo}요일`}</b>
+                  <span className="iv-grade">{day.dowEn}</span>
                 </div>
               </div>
               {blank ? (
-                <div className="iv-off">{day.off ? state.offLabel : '???'}</div>
+                <div className="iv-off">{day.off ? state.offLabel : '미정'}</div>
               ) : (
                 <ul className="iv-events" data-count={day.events.length}>
                   {day.events.map((e) => (
@@ -77,10 +70,6 @@ export default function Inventory({ state, view }) {
                   ))}
                 </ul>
               )}
-              <div className="iv-flavor" aria-hidden="true">
-                <p>{day.off ? '잠시 비어 있는 칸. 다음 주에 다시 채워진다.' : day.empty ? '아직 감정되지 않은 아이템.' : grade.flavor}</p>
-                <span>{day.off ? '재충전 중' : '시청자 귀속 · 거래 불가'}</span>
-              </div>
             </li>
           )
         })}

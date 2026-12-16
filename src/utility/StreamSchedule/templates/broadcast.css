@@ -20,9 +20,8 @@
   .st-broadcast .bc-lamp {
     display: inline-flex; align-items: center; gap: 0.55em; padding: 0.35em 0.9em; border-radius: 0.35em;
     font-size: 0.85em; font-weight: 900; letter-spacing: 0.2em; color: #fff; background: var(--accent);
-    box-shadow: 0 0 1.4em color-mix(in srgb, var(--accent) 55%, transparent);
   }
-  .st-broadcast .bc-lamp i { width: 0.62em; height: 0.62em; border-radius: 50%; background: #fff; box-shadow: 0 0 0.5em #fff; }
+  .st-broadcast .bc-lamp i { width: 0.62em; height: 0.62em; border-radius: 50%; background: #fff; }
   .st-broadcast .bc-headline { margin-top: 0.4em; font-size: 3.8em; font-weight: 900; line-height: 1.08; letter-spacing: -0.045em; color: var(--ink); }
   .st-broadcast[data-size='square'] .bc-headline { font-size: 2.8em; }
   .st-broadcast[data-size='story'] .bc-headline { font-size: 3.2em; }
@@ -72,11 +71,6 @@
   .st-broadcast .bc-tag { grid-column: 3; justify-self: end; padding: 0.12em 0.6em; border-radius: 0.3em; font-size: 0.74em; font-weight: 850; color: #fff; background: var(--tag); }
 
   .st-broadcast .bc-off { display: flex; align-items: center; gap: 0.9em; font-weight: 750; color: var(--muted); }
-  .st-broadcast .bc-off em { font-style: normal; font-size: 0.72em; font-weight: 900; letter-spacing: 0.24em; }
-  .st-broadcast .bc-bars {
-    width: 5.2em; height: 1.5em; border-radius: 0.2em;
-    background: linear-gradient(90deg, #c8c8c8 0 14.3%, #d6d200 0 28.6%, #00cfd6 0 42.9%, #12cc12 0 57.2%, #d012d6 0 71.5%, #d61212 0 85.8%, #1414d6 0);
-  }
 
   .st-broadcast .bc-ticker {
     display: flex; align-items: center; justify-content: space-between; gap: 1.5em;

@@ -31,10 +31,6 @@ export default function Ticket({ state, view }) {
               <i className="tk-barcode" aria-hidden="true" />
             </div>
             <div className="tk-main">
-              <span className="tk-admit">
-                ADMIT ONE · NO.{String(day.index + 1).padStart(2, '0')}
-                {state.timezone && <> · {state.timezone}</>}
-              </span>
               {day.off ? (
                 <div className="tk-off">
                   <span className="tk-stamp">CLOSED</span>

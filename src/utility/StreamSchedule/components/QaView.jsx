@@ -88,7 +88,7 @@ export default function QaView({ params }) {
   if (params.get('char')) {
     Object.assign(state, {
       char: params.get('char') === '2' ? QA_BUST : QA_CHAR,
-      charSide: params.get('side') === 'left' ? 'left' : 'right',
+      charSide: params.get('side') === 'right' ? 'right' : 'left',
       charLayer: params.get('layer') || 'auto',
     })
   }
@@ -108,11 +108,11 @@ export default function QaView({ params }) {
   }, [id, sz.w, sz.h])
 
   if (id === 'og') {
-    // 템플릿 세 장을 겹쳐 놓고 왼쪽에 이름과 숫자를 적은 1200×630 공유 그림
+    // 실제 템플릿 두 장과 이름만 놓은 1200×630 공유 그림(장식·숫자 상자 없이)
     const card = (templateId, cardSize, k, style) => {
       const s = sizeOf(cardSize)
       return (
-        <div style={{ position: 'absolute', width: s.w * k, height: s.h * k, borderRadius: 14, overflow: 'hidden', boxShadow: '0 24px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08)', ...style }}>
+        <div style={{ position: 'absolute', width: s.w * k, height: s.h * k, borderRadius: 10, overflow: 'hidden', boxShadow: '0 20px 50px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08)', ...style }}>
           <div style={{ transform: `scale(${k})`, transformOrigin: '0 0' }}>
             <ScheduleImage state={{ ...state, size: cardSize, templateId }} />
           </div>
@@ -121,35 +121,23 @@ export default function QaView({ params }) {
     }
     return (
       <div className="schedule-app" style={{ minHeight: 0, display: 'block' }}>
-        <div id="og" style={{ position: 'relative', width: 1200, height: 630, overflow: 'hidden', background: 'radial-gradient(80% 90% at 80% 30%, #1d2a5c 0%, #0c1024 55%, #070912 100%)', fontFamily: "'Pretendard Variable', sans-serif", color: '#fff' }}>
-          <div style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
-          {card('hud-tactical', 'portrait', 0.29, { left: 655, top: 150, transform: 'rotate(-7deg)' })}
-          {card('arcade-rainbow', 'portrait', 0.29, { left: 905, top: 95, transform: 'rotate(6deg)' })}
-          {card('esports-champion', 'wide', 0.3, { left: 640, top: 330 })}
-          <div style={{ position: 'absolute', left: 72, top: 92, width: 560 }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '7px 14px', borderRadius: 999, background: 'rgba(120,150,255,.16)', border: '1px solid rgba(140,170,255,.35)', fontSize: 20, fontWeight: 700, color: '#b9c8ff' }}>
-              🎮 게임 스트리머용 · 무료
-            </div>
-            <div style={{ marginTop: 26, fontSize: 74, fontWeight: 900, lineHeight: 1.08, letterSpacing: '-0.03em' }}>
+        <div id="og" style={{ position: 'relative', width: 1200, height: 630, overflow: 'hidden', background: '#0f1117', fontFamily: "'Pretendard Variable', sans-serif", color: '#fff' }}>
+          {card('timeline-paper', 'portrait', 0.33, { left: 860, top: 60 })}
+          {card('esports-champion', 'wide', 0.34, { left: 560, top: 250 })}
+          <div style={{ position: 'absolute', left: 72, top: 96, width: 470 }}>
+            <div style={{ fontSize: 19, fontWeight: 700, letterSpacing: '0.04em', color: '#8b93a7' }}>게임 스트리머용 · 무료</div>
+            <div style={{ marginTop: 18, fontSize: 72, fontWeight: 900, lineHeight: 1.08, letterSpacing: '-0.035em' }}>
               방송 일정표
               <br />
-              <span style={{ background: 'linear-gradient(90deg, #7cc4ff, #b48cff)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>메이커</span>
+              메이커
             </div>
-            <div style={{ marginTop: 22, fontSize: 25, lineHeight: 1.5, color: '#c4cbe0', fontWeight: 500 }}>
+            <div style={{ marginTop: 24, fontSize: 24, lineHeight: 1.55, color: '#b7bdcc', fontWeight: 500 }}>
               일정만 적으면 주간 방송 스케줄표 완성.
               <br />
-              워터마크 없이 PNG로 바로 저장하세요.
-            </div>
-            <div style={{ display: 'flex', gap: 12, marginTop: 34 }}>
-              {[[CATEGORIES.length, '카테고리'], [TEMPLATES.length, '템플릿'], [4, '크기']].map(([n, label]) => (
-                <div key={label} style={{ padding: '12px 18px', borderRadius: 14, background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.12)' }}>
-                  <b style={{ fontSize: 30, fontWeight: 900 }}>{n}</b>
-                  <span style={{ marginLeft: 6, fontSize: 19, color: '#aab3cc' }}>{label}</span>
-                </div>
-              ))}
+              디자인 {CATEGORIES.length}가지 · {TEMPLATES.length}종, 워터마크 없음.
             </div>
           </div>
-          <div style={{ position: 'absolute', left: 72, bottom: 40, fontSize: 19, fontWeight: 600, color: '#7d88a8', letterSpacing: '0.02em' }}>fehe.dev/utility/stream-schedule</div>
+          <div style={{ position: 'absolute', left: 72, bottom: 44, fontSize: 19, fontWeight: 600, color: '#6b7386' }}>fehe.dev/utility/stream-schedule</div>
         </div>
       </div>
     )
