@@ -30,7 +30,7 @@ export default function Header() {
         </Link>
         <p className="sm-header-note">
           <span>무료</span>
-          <span>로그인 없음</span>
+          <span>디스코드 로그인</span>
           <span>워터마크 없음</span>
         </p>
       </div>

@@ -120,7 +120,7 @@ export const SEO_DATA = {
   },
   '/utility/stream-schedule/editor': {
     title: '방송 일정표 프리미엄 편집기 · 자유 배치 디자인 툴',
-    description: '글자·도형·스티커·자캐·주간 일정 블록을 캔버스에 자유롭게 놓고 꾸미는 방송 일정표 편집기. 레이어·정렬·스냅·되돌리기를 지원하며 누구나 무료로 체험하고, 이용권이 있으면 PNG로 저장할 수 있습니다.',
+    description: '포토샵·일러스트처럼 펜·붓·도형·그라데이션·효과·보정·혼합 모드·마스크로 방송 일정표를 처음부터 만드는 프리미엄 편집기. 자캐·주간 일정 블록·레이어·그룹을 지원하고 PNG·JPG·WEBP로 저장 무제한입니다(이용권 필요).',
     image: `${SITE_URL}/og-stream-schedule.png`,
     imageWidth: 1200,
     imageHeight: 630,

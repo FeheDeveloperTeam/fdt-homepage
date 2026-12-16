@@ -34,6 +34,7 @@ async function createServer() {
   app.get('/api/auth/discord/login', discordLogin)
   app.get('/api/auth/discord/callback', discordCallback)
   app.get('/api/auth/me', authMe)
+  app.post('/api/auth/me', authMe)
   app.get('/api/auth/logout', authLogout)
   app.get('/api/admin/restrictions', adminRestrictions)
   app.post('/api/admin/restrictions', adminRestrictions)

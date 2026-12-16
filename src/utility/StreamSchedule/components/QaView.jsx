@@ -17,6 +17,18 @@ const QA_CHAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 10
 <path d="M150 420h100v30H150Z" fill="#fff" opacity=".7"/>
 </svg>`
 const QA_CHAR = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(QA_CHAR_SVG)}`
+// 반신(바스트업) 점검용: 가로세로가 비슷한 그림
+const QA_BUST_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 860">
+<path d="M230 300c0-190 110-280 170-280s170 90 170 280c0 110-30 210-40 290H270c-10-80-40-180-40-290Z" fill="#3a2b5c"/>
+<ellipse cx="400" cy="320" rx="150" ry="170" fill="#ffe1cf"/>
+<path d="M245 300c15-140 85-190 155-190s140 50 155 190c-50-60-100-85-155-95-55 10-105 35-155 95Z" fill="#4b3a78"/>
+<circle cx="345" cy="340" r="18" fill="#2b2140"/><circle cx="455" cy="340" r="18" fill="#2b2140"/>
+<path d="M375 410q25 20 50 0" stroke="#c0596a" stroke-width="8" fill="none" stroke-linecap="round"/>
+<path d="M350 480h100l15 60H335Z" fill="#ffe1cf"/>
+<path d="M60 860c20-200 150-320 340-330 190 10 320 130 340 330Z" fill="#7a5cff"/>
+<path d="M330 600h140v40H330Z" fill="#fff" opacity=".7"/>
+</svg>`
+const QA_BUST = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(QA_BUST_SVG)}`
 
 // 개발 모드 전용 점검 화면(배포 빌드에는 빠진다).
 //  ?qa=<템플릿 id>&size=wide  → 그 템플릿을 실제 크기로 한 장 (&data=long 긴 글, &data=max 글자 수 제한 끝까지 + 하루 3개씩)
@@ -72,9 +84,13 @@ export default function QaView({ params }) {
       })),
     })
   }
-  // &char=1 → 점검용 캐릭터(전신 실루엣 SVG)를 넣는다. &side=left로 왼쪽 배치.
+  // &char=1 → 점검용 캐릭터(전신 실루엣 SVG), &char=2 → 반신 그림. &side=left로 왼쪽 배치, &layer=front|behind로 겹침.
   if (params.get('char')) {
-    Object.assign(state, { char: QA_CHAR, charSide: params.get('side') === 'left' ? 'left' : 'right' })
+    Object.assign(state, {
+      char: params.get('char') === '2' ? QA_BUST : QA_CHAR,
+      charSide: params.get('side') === 'left' ? 'left' : 'right',
+      charLayer: params.get('layer') || 'auto',
+    })
   }
   const sz = sizeOf(size)
 

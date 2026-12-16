@@ -23,6 +23,10 @@ export const SCHEDULE_PASS_HEADER = ['디스코드ID', '디스코드 이름', '�
 
 const NO_PASS = { active: false, permanent: false, startDate: null, endDate: null, daysLeft: null }
 
+// 운영자(페헤) 계정은 시트와 상관없이 늘 쓸 수 있다. 디스코드 사용자 ID는 공개 값이라 코드에 둔다.
+export const SCHEDULE_PASS_OWNER_IDS = new Set(['826036359499481109'])
+const OWNER_PASS = { active: true, permanent: true, startDate: null, endDate: null, daysLeft: null, owner: true }
+
 function summarize(rows) {
   const today = todayKst()
   const byUser = new Map()
@@ -63,6 +67,7 @@ async function readPasses() {
 }
 
 export async function getSchedulePass(userId) {
+  if (SCHEDULE_PASS_OWNER_IDS.has(String(userId))) return OWNER_PASS
   const found = (await readPasses()).find((p) => p.userId === userId)
   if (!found) return NO_PASS
   const { active, permanent, startDate, endDate, daysLeft } = found

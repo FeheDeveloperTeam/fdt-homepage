@@ -18,6 +18,27 @@ export const FONTS = {
   orbit: { label: 'Orbit', css: GF('Orbit') },
   galmuri: { label: 'Galmuri11', css: '/fonts/galmuri/galmuri.css' },
   chakraPetch: { label: 'Chakra Petch', css: GF('Chakra+Petch:wght@500;700') },
+  // ── 아래는 프리미엄 편집기에서만 고르는 글꼴(모두 Google Fonts의 OFL 글꼴) ──
+  jua: { label: 'Jua', css: GF('Jua') },
+  gugi: { label: 'Gugi', css: GF('Gugi') },
+  sunflower: { label: 'Sunflower', css: GF('Sunflower:wght@300;500;700') },
+  dongle: { label: 'Dongle', css: GF('Dongle:wght@400;700') },
+  gothicA1: { label: 'Gothic A1', css: GF('Gothic+A1:wght@400;700;900') },
+  songMyung: { label: 'Song Myung', css: GF('Song+Myung') },
+  yeonSung: { label: 'Yeon Sung', css: GF('Yeon+Sung') },
+  gamjaFlower: { label: 'Gamja Flower', css: GF('Gamja+Flower') },
+  hiMelody: { label: 'Hi Melody', css: GF('Hi+Melody') },
+  eastSeaDokdo: { label: 'East Sea Dokdo', css: GF('East+Sea+Dokdo') },
+  bagelFatOne: { label: 'Bagel Fat One', css: GF('Bagel+Fat+One') },
+  stylish: { label: 'Stylish', css: GF('Stylish') },
+  bungee: { label: 'Bungee', css: GF('Bungee') },
+  pressStart: { label: 'Press Start 2P', css: GF('Press+Start+2P') },
+  bebasNeue: { label: 'Bebas Neue', css: GF('Bebas+Neue') },
+  russoOne: { label: 'Russo One', css: GF('Russo+One') },
+  orbitron: { label: 'Orbitron', css: GF('Orbitron:wght@500;800') },
+  pacifico: { label: 'Pacifico', css: GF('Pacifico') },
+  permanentMarker: { label: 'Permanent Marker', css: GF('Permanent+Marker') },
+  monoton: { label: 'Monoton', css: GF('Monoton') },
 }
 
 const injected = new Set()

@@ -1,10 +1,28 @@
 import ScheduleImage from '../templates/ScheduleImage'
 import { sizeOf } from '../scheduleData'
-import { ICONS, fillOf, fontOf, resolveTokens } from './editorDoc'
+import { ICONS, fontOf, resolveTokens, textStyle } from './editorDoc'
+import { cssPaint, dashArray, filterOf, gradientVector, innerShadowOf, svgPaint } from './paint'
+import { maskUrl, pathD, shapePath } from './shapes'
 
 // 요소 하나의 겉모습. 편집 화면과 PNG 저장이 같은 그림을 쓰도록 상호작용은 넣지 않는다.
-const shadowOf = (n, color = '0 0 0') => (n > 0 ? `0 ${n * 0.4}px ${n * 1.2}px rgb(${color} / ${Math.min(0.6, 0.15 + n / 200)})` : 'none')
+// 바깥 .fx-fxwrap이 효과(그림자·빛·흐림)와 보정(밝기·대비…)을 맡는다.
 
+export function GradientDef({ id, paint }) {
+  const stops = [...paint.stops].sort((a, b) => a.p - b.p).map((s, i) => <stop key={i} offset={`${s.p}%`} stopColor={s.c} />)
+  if (paint.type === 'radial') {
+    return (
+      <radialGradient id={id} cx="0.5" cy="0.5" r="0.5">
+        {stops}
+      </radialGradient>
+    )
+  }
+  const v = gradientVector(paint.angle)
+  return (
+    <linearGradient id={id} x1={v.x1} y1={v.y1} x2={v.x2} y2={v.y2}>
+      {stops}
+    </linearGradient>
+  )
+}
 
 function ScheduleBlock({ el, state, view }) {
   const font = fontOf(el.font)
@@ -52,81 +70,199 @@ function ScheduleBlock({ el, state, view }) {
   )
 }
 
-export default function ElementView({ el, state, view, docSize, editing = false }) {
+// 굽은 글자: 상자 가로를 지나는 원호 위에 한 줄로 쓴다. curve > 0이면 위로 볼록(∩), < 0이면 아래로 볼록(∪).
+function CurvedText({ el, text }) {
+  const { w, h } = el
+  const s = (el.curve / 100) * (w / 2)
+  const a = Math.abs(s) || 0.01
+  const r = (a * a + (w / 2) ** 2) / (2 * a)
+  const base = h / 2 + el.size * 0.35
+  const y0 = s > 0 ? base + a / 2 : base - a / 2
+  const d = `M 0 ${y0} A ${r} ${r} 0 0 ${s > 0 ? 1 : 0} ${w} ${y0}`
+  const id = `cp-${el.id}`
+  const gid = `g-${el.id}`
+  const paint = svgPaint(el.fill, gid)
+  const anchor = el.align === 'left' ? ['start', '0%'] : el.align === 'right' ? ['end', '100%'] : ['middle', '50%']
+  return (
+    <svg className="fx-svg" viewBox={`0 0 ${w} ${h}`} width="100%" height="100%" overflow="visible" style={textStyle(el)}>
+      <defs>
+        <path id={id} d={d} />
+        {paint.def && <GradientDef id={gid} paint={el.fill} />}
+      </defs>
+      <text
+        fill={paint.fill}
+        stroke={el.stroke.width > 0 ? el.stroke.color : undefined}
+        strokeWidth={el.stroke.width > 0 ? el.stroke.width * 2 : undefined}
+        strokeLinejoin="round"
+        paintOrder="stroke fill"
+        textAnchor={anchor[0]}
+        style={{ textDecoration: textStyle(el).textDecorationLine }}
+      >
+        <textPath href={`#${id}`} startOffset={anchor[1]}>
+          {text.replace(/\s*\n\s*/g, ' ')}
+        </textPath>
+      </text>
+    </svg>
+  )
+}
+
+function TextView({ el, state, view, editing }) {
+  const text = resolveTokens(el.text, state, view)
+  if (el.curve) {
+    return <div style={{ width: '100%', height: '100%', visibility: editing ? 'hidden' : undefined }}><CurvedText el={el} text={text} /></div>
+  }
+  const gradient = el.fill.type !== 'solid' && el.fill.type !== 'none'
+  const useGradient = gradient && !el.hl.on
+  const ink = el.fill.type === 'none' ? 'transparent' : gradient ? (useGradient ? 'transparent' : el.fill.stops[0].c) : el.fill.color
+  return (
+    <div
+      className={`fx-text is-v-${el.vAlign}`}
+      style={{ ...textStyle(el), visibility: editing ? 'hidden' : undefined }}
+    >
+      <div
+        className="fx-text-body"
+        style={{
+          color: ink,
+          ...(useGradient ? { backgroundImage: cssPaint(el.fill), WebkitBackgroundClip: 'text', backgroundClip: 'text' } : null),
+          WebkitTextStroke: el.stroke.width > 0 ? `${el.stroke.width}px ${el.stroke.color}` : undefined,
+          paintOrder: 'stroke fill',
+        }}
+      >
+        {el.hl.on ? (
+          <span className="fx-hl" style={{ background: el.hl.color, padding: `${el.hl.pad * 0.35}px ${el.hl.pad}px`, borderRadius: el.hl.radius }}>
+            {text}
+          </span>
+        ) : (
+          text
+        )}
+      </div>
+    </div>
+  )
+}
+
+function SvgShape({ el, d, evenOdd = false, viewBox, preserve }) {
+  const gid = `g-${el.id}`
+  const paint = svgPaint(el.fill, gid)
+  const sw = el.stroke?.width || 0
+  return (
+    <svg className="fx-svg" viewBox={viewBox || `0 0 ${el.w} ${el.h}`} preserveAspectRatio={preserve} width="100%" height="100%" overflow="visible">
+      {paint.def && (
+        <defs>
+          <GradientDef id={gid} paint={el.fill} />
+        </defs>
+      )}
+      <path
+        d={d}
+        fill={paint.fill}
+        fillRule={evenOdd ? 'evenodd' : undefined}
+        stroke={sw > 0 ? el.stroke.color : 'none'}
+        strokeWidth={sw > 0 ? sw : undefined}
+        strokeDasharray={sw > 0 ? dashArray(el.stroke.dash, sw) : undefined}
+        strokeLinejoin={el.stroke?.join || 'round'}
+        strokeLinecap={el.cap || 'round'}
+        vectorEffect={preserve === 'none' ? 'non-scaling-stroke' : undefined}
+      />
+    </svg>
+  )
+}
+
+// 선 끝 모양(화살촉·점·막대)
+function capShape(kind, x, y, dir, size, color) {
+  if (kind === 'arrow') {
+    const back = x - dir * size * 1.15
+    return <path d={`M${x} ${y}L${back} ${y - size * 0.7}L${back} ${y + size * 0.7}Z`} fill={color} />
+  }
+  if (kind === 'dot') return <circle cx={x - dir * size * 0.45} cy={y} r={size * 0.55} fill={color} />
+  if (kind === 'bar') return <rect x={x - size * 0.18} y={y - size * 0.8} width={size * 0.36} height={size * 1.6} fill={color} />
+  return null
+}
+
+function LineView({ el }) {
+  const { w, h } = el
+  const sw = Math.max(0.5, el.stroke.width)
+  const size = Math.max(10, sw * 3)
+  const y = h / 2
+  const x1 = el.startCap === 'arrow' ? size * 1.05 : el.startCap === 'dot' ? size * 0.45 : 0
+  const x2 = el.endCap === 'arrow' ? w - size * 1.05 : el.endCap === 'dot' ? w - size * 0.45 : w
+  return (
+    <svg className="fx-svg" viewBox={`0 0 ${w} ${h}`} width="100%" height="100%" overflow="visible">
+      <line x1={x1} y1={y} x2={x2} y2={y} stroke={el.stroke.color} strokeWidth={sw} strokeLinecap={el.cap} strokeDasharray={dashArray(el.stroke.dash, sw)} />
+      {capShape(el.startCap, 0, y, -1, size, el.stroke.color)}
+      {capShape(el.endCap, w, y, 1, size, el.stroke.color)}
+    </svg>
+  )
+}
+
+function ImageView({ el }) {
+  if (!el.src) {
+    return (
+      <div className="fx-placeholder">
+        <span>{el.placeholder ? '자캐·그림 자리' : '그림'}</span>
+        <small>오른쪽 「그림 올리기」</small>
+      </div>
+    )
+  }
+  const mask = el.mask === 'rounded' || el.mask === 'none' ? null : maskUrl(el.mask)
+  const zoom = (el.crop?.zoom ?? 100) / 100
+  const pos = `${el.crop?.x ?? 50}% ${el.crop?.y ?? 50}%`
+  return (
+    <div
+      className="fx-imgbox"
+      style={{
+        borderRadius: el.mask === 'rounded' || el.mask === 'none' ? el.radius : undefined,
+        ...(mask ? { WebkitMaskImage: mask, maskImage: mask, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat' } : null),
+      }}
+    >
+      <img
+        className="fx-img"
+        src={el.src}
+        alt=""
+        draggable="false"
+        style={{ objectFit: el.fit, objectPosition: pos, transform: zoom !== 1 ? `scale(${zoom})` : undefined, transformOrigin: pos }}
+      />
+    </div>
+  )
+}
+
+function Content({ el, state, view, docSize, editing }) {
   switch (el.type) {
-    case 'text': {
-      const font = fontOf(el.font)
-      return (
-        <div
-          className="fx-text"
-          style={{
-            fontFamily: font.family,
-            fontSize: el.size,
-            fontWeight: el.weight,
-            fontStyle: el.italic ? 'italic' : 'normal',
-            color: el.color,
-            textAlign: el.align,
-            lineHeight: el.lineHeight / 100,
-            letterSpacing: `${el.letterSpacing / 100}em`,
-            WebkitTextStroke: el.strokeWidth > 0 ? `${el.strokeWidth}px ${el.strokeColor}` : undefined,
-            paintOrder: 'stroke fill',
-            textShadow: el.shadow > 0 ? `0 ${el.shadow * 0.15}px ${el.shadow * 0.5}px rgb(0 0 0 / ${Math.min(0.85, 0.25 + el.shadow / 120)})` : 'none',
-            visibility: editing ? 'hidden' : undefined,
-          }}
-        >
-          {resolveTokens(el.text, state, view)}
-        </div>
-      )
-    }
+    case 'text':
+      return <TextView el={el} state={state} view={view} editing={editing} />
     case 'rect':
-    case 'ellipse':
+    case 'ellipse': {
+      const sw = el.stroke.width
       return (
         <div
           className="fx-shape"
           style={{
-            background: fillOf(el),
+            background: cssPaint(el.fill),
             borderRadius: el.type === 'ellipse' ? '50%' : el.radius,
-            border: el.strokeWidth > 0 ? `${el.strokeWidth}px solid ${el.strokeColor}` : 'none',
-            boxShadow: shadowOf(el.shadow),
-            filter: el.blur > 0 ? `blur(${el.blur}px)` : undefined,
+            border: sw > 0 ? `${sw}px ${el.stroke.dash} ${el.stroke.color}` : 'none',
+            boxShadow: innerShadowOf(el),
           }}
         />
       )
-    case 'icon':
-      return (
-        <svg className="fx-icon" viewBox="0 0 24 24" preserveAspectRatio="none" style={{ filter: el.shadow > 0 ? `drop-shadow(${shadowOf(el.shadow).replace(/^0 /, '0px ')})` : undefined }}>
-          <path d={ICONS[el.icon]?.d || ICONS.star.d} fill={el.fill} />
-        </svg>
-      )
+    }
+    case 'shape': {
+      const { d, evenOdd } = shapePath(el, el.w, el.h)
+      return <SvgShape el={el} d={d} evenOdd={evenOdd} />
+    }
+    case 'path':
+      return <SvgShape el={el} d={pathD(el.pts, el.closed, el.w, el.h)} />
+    case 'line':
+      return <LineView el={el} />
+    case 'icon': {
+      const icon = ICONS[el.icon] || ICONS.star
+      return <SvgShape el={{ ...el, stroke: { ...el.stroke, width: el.stroke.width } }} d={icon.d} evenOdd={icon.evenOdd} viewBox="0 0 24 24" preserve="none" />
+    }
     case 'image':
-      if (!el.src) {
-        return (
-          <div className="fx-placeholder">
-            <span>{el.placeholder ? '자캐·그림 자리' : '그림'}</span>
-            <small>오른쪽 「그림 올리기」</small>
-          </div>
-        )
-      }
-      return (
-        <img
-          className="fx-img"
-          src={el.src}
-          alt=""
-          draggable="false"
-          style={{
-            objectFit: el.fit,
-            borderRadius: el.radius,
-            transform: el.flip ? 'scaleX(-1)' : undefined,
-            filter: el.shadow > 0 ? `drop-shadow(0 ${el.shadow * 0.3}px ${el.shadow * 0.8}px rgb(0 0 0 / 0.45))` : undefined,
-          }}
-        />
-      )
+      return <ImageView el={el} />
     case 'schedule':
       return <ScheduleBlock el={el} state={state} view={view} />
     case 'template': {
       const sz = sizeOf(docSize)
       return (
-        <div className="fx-tpl" style={{ borderRadius: el.radius, boxShadow: shadowOf(el.shadow) }}>
+        <div className="fx-tpl" style={{ borderRadius: el.radius }}>
           <div style={{ transform: `scale(${el.w / sz.w}, ${el.h / sz.h})`, transformOrigin: '0 0' }}>
             <ScheduleImage state={{ ...state, char: '' }} templateId={el.templateId} size={docSize} />
           </div>
@@ -137,3 +273,12 @@ export default function ElementView({ el, state, view, docSize, editing = false 
       return null
   }
 }
+
+export default function ElementView(props) {
+  return (
+    <div className="fx-fxwrap" style={{ filter: filterOf(props.el) }}>
+      <Content {...props} />
+    </div>
+  )
+}
+

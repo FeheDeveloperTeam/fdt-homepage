@@ -3,6 +3,7 @@ import ScheduleImage from '../templates/ScheduleImage'
 import { getTemplate, siblingsOf } from '../templates/registry'
 import { SIZES, buildView, sizeOf } from '../scheduleData'
 import { copyImage, downloadBlob, renderPng } from '../exportImage'
+import { FREE_SAVE_DAYS, claimSave, formatKst } from '../account'
 
 // 요소 크기를 따라가며 다시 잰다.
 function useBoxSize(ref) {
@@ -21,7 +22,10 @@ function useBoxSize(ref) {
 
 const safeName = (text) => text.replace(/[\\/:*?"<>|\s]+/g, '_').replace(/_+/g, '_')
 
-export default function Stage({ state, actions }) {
+// 저장을 거절당했을 때(무료 저장을 이미 씀) 토스트 없이 이용권 창만 띄우려고 쓰는 표시
+const LIMITED = Symbol('limited')
+
+export default function Stage({ state, actions, account, onLimit, onPremium }) {
   const tpl = getTemplate(state.templateId)
   const size = sizeOf(state.size)
   const viewportRef = useRef(null)
@@ -29,6 +33,10 @@ export default function Stage({ state, actions }) {
   const box = useBoxSize(viewportRef)
   const [busy, setBusy] = useState('')
   const [toast, setToast] = useState(null)
+  const [confirm, setConfirm] = useState(null) // 무료 저장 확인 창: 'png' | 'png2' | 'copy'
+  const quota = account?.quota
+  const unlimited = Boolean(account?.active || quota?.unlimited)
+  const locked = !unlimited && quota?.canSave === false
 
   useEffect(() => {
     if (!toast) return undefined
@@ -56,24 +64,52 @@ export default function Stage({ state, actions }) {
     try {
       await task()
     } catch (error) {
+      if (error === LIMITED) return
       setToast({ error: true, text: error?.message || '이미지를 만들지 못했어요. 잠시 뒤 다시 해 주세요.' })
     } finally {
       setBusy('')
     }
   }
 
+  // 그림을 다 만든 뒤 저장 한 번을 쓴다(만들다 실패하면 횟수가 줄지 않게). 무료 저장을 이미 썼으면 이용권 창을 띄운다.
+  const claim = async () => {
+    const result = await claimSave()
+    if (result.quota) account.setQuota(result.quota)
+    if (!result.ok) {
+      onLimit?.()
+      throw LIMITED
+    }
+  }
+
   const download = (pixelRatio) =>
     run(pixelRatio > 1 ? 'png2' : 'png', async () => {
       const blob = await makeBlob(pixelRatio)
+      await claim()
       downloadBlob(blob, fileName(pixelRatio))
       setToast({ text: `PNG로 저장했어요 (${size.w * pixelRatio}×${size.h * pixelRatio})` })
     })
 
   const copy = () =>
     run('copy', async () => {
-      await copyImage(makeBlob(1))
+      await copyImage(
+        (async () => {
+          const blob = await makeBlob(1)
+          await claim()
+          return blob
+        })(),
+      )
       setToast({ text: '이미지를 복사했어요. 원하는 곳에 붙여 넣으세요.' })
     })
+
+  const perform = (kind) => (kind === 'copy' ? copy() : download(kind === 'png2' ? 2 : 1))
+
+  // 무료 계정: 저장하기 전에 이번 주 저장을 쓴다고 한 번 확인한다. 이미 썼으면 바로 이용권 창.
+  const request = (kind) => {
+    if (busy) return
+    if (locked) return onLimit?.()
+    if (unlimited) return perform(kind)
+    setConfirm(kind)
+  }
 
   const siblings = siblingsOf(tpl.id)
 
@@ -131,20 +167,86 @@ export default function Stage({ state, actions }) {
           </div>
         </div>
         <div className="sm-export" data-tour="export">
-          <button type="button" className="sm-btn sm-btn--ghost" onClick={copy} disabled={Boolean(busy)}>
+          <button type="button" className="sm-btn sm-btn--ghost" onClick={() => request('copy')} disabled={Boolean(busy)}>
+            {locked && <span aria-hidden="true">🔒 </span>}
             {busy === 'copy' ? '복사 중…' : '이미지 복사'}
           </button>
-          <button type="button" className="sm-btn sm-btn--ghost" onClick={() => download(2)} disabled={Boolean(busy)}>
+          <button type="button" className="sm-btn sm-btn--ghost" onClick={() => request('png2')} disabled={Boolean(busy)}>
+            {locked && <span aria-hidden="true">🔒 </span>}
             {busy === 'png2' ? '만드는 중…' : '2배 고화질'}
           </button>
-          <button type="button" className="sm-btn sm-btn--primary" onClick={() => download(1)} disabled={Boolean(busy)}>
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+          <button type="button" className="sm-btn sm-btn--primary" onClick={() => request('png')} disabled={Boolean(busy)}>
+            {locked ? (
+              <span aria-hidden="true">🔒</span>
+            ) : (
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
             {busy === 'png' ? '만드는 중…' : 'PNG 저장'}
           </button>
         </div>
       </div>
+      <div className="sm-save-note">
+        {unlimited ? (
+          <span className="is-unlimited">💎 이용권 · 저장 무제한</span>
+        ) : locked ? (
+          <>
+            <span>
+              이번 주 무료 저장을 썼어요 · 다음 저장 <b>{formatKst(quota.nextAt)}</b>부터 (꾸미기는 계속 돼요)
+            </span>
+            <button type="button" className="sm-save-premium" onClick={onPremium}>
+              💎 지금 무제한으로
+            </button>
+          </>
+        ) : (
+          <>
+            <span>무료 저장 1회 가능 · {FREE_SAVE_DAYS}일에 한 번 (PNG·2배·복사 중 하나)</span>
+            <button type="button" className="sm-save-premium" onClick={onPremium}>
+              💎 무제한 저장
+            </button>
+          </>
+        )}
+      </div>
+
+      {confirm && (
+        <div className="sm-confirm-back" onClick={() => setConfirm(null)}>
+          <div className="sm-confirm" role="dialog" aria-modal="true" aria-labelledby="sm-confirm-title" onClick={(e) => e.stopPropagation()}>
+            <h3 id="sm-confirm-title">이번 주 무료 저장을 쓸까요?</h3>
+            <p>
+              무료 계정은 <b>{FREE_SAVE_DAYS}일에 한 번</b> 저장할 수 있어요. 지금 {confirm === 'copy' ? '복사' : confirm === 'png2' ? '2배 고화질로 저장' : 'PNG로 저장'}하면 다음 무료 저장은{' '}
+              <b>{formatKst(new Date(Date.now() + FREE_SAVE_DAYS * 86_400_000).toISOString())}</b>부터예요. 크기·날짜·글자를 한 번 더 확인해 주세요.
+            </p>
+            <div className="sm-confirm-actions">
+              <button type="button" className="sm-btn sm-btn--ghost" onClick={() => setConfirm(null)}>
+                조금 더 고칠게요
+              </button>
+              <button
+                type="button"
+                className="sm-btn sm-btn--primary"
+                autoFocus
+                onClick={() => {
+                  const kind = confirm
+                  setConfirm(null)
+                  perform(kind)
+                }}
+              >
+                저장하기
+              </button>
+            </div>
+            <button
+              type="button"
+              className="sm-confirm-premium"
+              onClick={() => {
+                setConfirm(null)
+                onPremium?.()
+              }}
+            >
+              💎 프리미엄이면 횟수 걱정 없이 무제한으로 저장해요 →
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className={`sm-toast${toast ? ' is-on' : ''}${toast?.error ? ' is-error' : ''}`} role="status" aria-live="polite">
         {toast?.text}

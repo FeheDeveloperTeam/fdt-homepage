@@ -151,6 +151,7 @@ export function createDefaultState() {
     charX: 0,
     charY: 0,
     charFlip: false,
+    charLayer: 'auto', // auto(크기마다 정해 둔 대로) | front(일정표 앞) | behind(일정표 뒤)
     platforms: [
       { id: 'chzzk', on: true, text: '하늘이' },
       { id: 'youtube', on: true, text: '@haneul_live' },
@@ -214,10 +215,11 @@ export function normalizeState(raw) {
     bgDim: Number.isFinite(raw.bgDim) ? Math.min(90, Math.max(0, raw.bgDim)) : base.bgDim,
     char: image(raw.char),
     charSide: raw.charSide === 'left' ? 'left' : 'right',
-    charScale: num(raw.charScale, 50, 160, base.charScale),
+    charScale: num(raw.charScale, 50, 200, base.charScale),
     charX: num(raw.charX, -100, 100, 0),
     charY: num(raw.charY, -100, 100, 0),
     charFlip: raw.charFlip === true,
+    charLayer: ['front', 'behind'].includes(raw.charLayer) ? raw.charLayer : 'auto',
     platforms,
     days,
   }

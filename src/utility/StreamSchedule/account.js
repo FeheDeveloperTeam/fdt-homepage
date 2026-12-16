@@ -1,0 +1,87 @@
+import { useCallback, useEffect, useState } from 'react'
+
+// 방송 일정표 메이커 계정 상태. 메이커는 디스코드로 로그인해야 쓸 수 있고(꾸미기는 무제한),
+// 이미지 저장은 무료면 7일에 한 번, 프리미엄 이용권이 있으면 무제한이다. 프리미엄 편집기는 이용권이 있어야 열린다.
+// 서버: GET /api/auth/me?include=schedule(이용권·무료 저장 상태), POST /api/auth/me?action=schedule-save(저장 한 번 쓰기).
+export const SUPPORT_EMAIL = 'help@fehe.dev'
+export const MAKER_PATH = '/utility/stream-schedule'
+export const EDITOR_PATH = '/utility/stream-schedule/editor'
+export const FREE_SAVE_DAYS = 7
+
+// 개발 서버 전용: localStorage 'ss-dev-account'에 {"user":{...},"pass":{...}}를 넣으면 로그인 없이 화면을 확인할 수 있다.
+// 배포 빌드에서는 import.meta.env.DEV가 false라 통째로 빠진다.
+const DEV_KEY = 'ss-dev-account'
+const DEV_SAVE_KEY = 'ss-dev-last-save'
+function devAccount() {
+  if (!import.meta.env.DEV) return null
+  try {
+    const raw = JSON.parse(localStorage.getItem(DEV_KEY) || 'null')
+    if (!raw) return null
+    const pass = raw.pass || { active: false }
+    const lastAt = Number(localStorage.getItem(DEV_SAVE_KEY)) || null
+    const nextAt = lastAt ? lastAt + FREE_SAVE_DAYS * 86_400_000 : null
+    const quota = pass.active
+      ? { unlimited: true, canSave: true }
+      : { unlimited: false, canSave: !nextAt || Date.now() >= nextAt, lastAt: lastAt && new Date(lastAt).toISOString(), nextAt: nextAt && new Date(nextAt).toISOString() }
+    return { user: raw.user || null, pass, quota }
+  } catch {
+    return null
+  }
+}
+
+export function useAccount() {
+  const [account, setAccount] = useState({ loading: true, user: null, pass: null, quota: null })
+  const refresh = useCallback(() => {
+    const dev = devAccount()
+    if (dev) {
+      setAccount({ loading: false, ...dev })
+      return
+    }
+    fetch('/api/auth/me?include=schedule', { credentials: 'same-origin', cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : { user: null }))
+      .then(({ user }) => setAccount({ loading: false, user: user || null, pass: user?.schedulePass || null, quota: user?.scheduleQuota || null }))
+      .catch(() => setAccount({ loading: false, user: null, pass: null, quota: null, offline: true }))
+  }, [])
+  useEffect(() => {
+    refresh()
+  }, [refresh])
+  const setQuota = useCallback((quota) => setAccount((a) => ({ ...a, quota })), [])
+  return { ...account, active: Boolean(account.pass?.active), refresh, setQuota }
+}
+
+// 저장 한 번 쓰기. 그림을 다 만든 뒤 내려받기 직전에 부른다(만들다 실패하면 횟수가 줄지 않게).
+export async function claimSave() {
+  if (devAccount()) {
+    const dev = devAccount()
+    if (dev.quota.unlimited) return { ok: true, quota: dev.quota }
+    if (!dev.quota.canSave) return { ok: false, quota: dev.quota }
+    localStorage.setItem(DEV_SAVE_KEY, String(Date.now()))
+    return { ok: true, quota: devAccount().quota }
+  }
+  const res = await fetch('/api/auth/me?action=schedule-save', { method: 'POST', credentials: 'same-origin', cache: 'no-store' })
+  const data = await res.json().catch(() => ({}))
+  if (res.status === 401) throw new Error('로그인이 끝났어요. 다시 로그인해 주세요.')
+  if (!res.ok && res.status !== 429) throw new Error(data.error || '저장 횟수를 확인하지 못했어요. 잠시 뒤 다시 해 주세요.')
+  return data
+}
+
+export function passLabel(pass) {
+  if (!pass?.active) return '이용권 없음'
+  if (pass.owner) return '운영자 · 무제한'
+  if (pass.permanent) return '영구 이용권'
+  return `${pass.endDate}까지 (${pass.daysLeft === 0 ? '오늘까지' : `${pass.daysLeft}일 남음`})`
+}
+
+const DOW = ['일', '월', '화', '수', '목', '금', '토']
+// 다음 무료 저장 시각을 한국 시간으로(예: 12월 23일(수) 14:05)
+export function formatKst(iso) {
+  if (!iso) return ''
+  const d = new Date(new Date(iso).getTime() + 9 * 3600_000)
+  const hh = String(d.getUTCHours()).padStart(2, '0')
+  const mm = String(d.getUTCMinutes()).padStart(2, '0')
+  return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일(${DOW[d.getUTCDay()]}) ${hh}:${mm}`
+}
+
+export function userNameOf(user) {
+  return user?.global_name || user?.username || ''
+}

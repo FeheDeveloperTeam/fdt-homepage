@@ -220,7 +220,7 @@ function CharacterSection({ state, update }) {
         tall
       />
       <p className="sm-hint">
-        배경이 투명한 PNG가 가장 잘 어울려요. 넣으면 모든 템플릿에 캐릭터 자리가 생겨요(가로형은 옆에 서고, 나머지는 일정표 위로 고개를 내밀어요).
+        배경이 투명한 PNG(전신·반신 모두 좋아요)를 넣으면 모든 템플릿에서 버튜버 방송 화면처럼 캐릭터가 크게 서요. 전신 그림은 허리 아래가 화면 밖으로 자연스럽게 잘려요.
       </p>
       {state.char && (
         <>
@@ -241,7 +241,25 @@ function CharacterSection({ state, update }) {
               </button>
             ))}
           </div>
-          <Slider label="크기" value={state.charScale} min={50} max={160} unit="%" onChange={(charScale) => update({ charScale })} />
+          <div className="sm-seg sm-seg--small" role="radiogroup" aria-label="캐릭터와 일정표 겹침">
+            {[
+              ['auto', '자동'],
+              ['front', '일정표 앞에'],
+              ['behind', '일정표 뒤에'],
+            ].map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={(state.charLayer || 'auto') === value}
+                className={(state.charLayer || 'auto') === value ? 'is-on' : ''}
+                onClick={() => update({ charLayer: value })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <Slider label="크기" value={state.charScale} min={50} max={200} unit="%" onChange={(charScale) => update({ charScale })} />
           <Slider label="좌우 위치" value={state.charX} min={-100} max={100} onChange={(charX) => update({ charX })} />
           <Slider label="위아래 위치" value={state.charY} min={-100} max={100} onChange={(charY) => update({ charY })} />
           <div className="sm-row-btns">
