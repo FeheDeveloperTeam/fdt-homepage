@@ -5,6 +5,8 @@ import { isDbAdmin } from './admins.js'
 
 const SESSION_COOKIE = 'fdt_session'
 const STATE_COOKIE = 'fdt_oauth_state'
+const NEXT_COOKIE = 'fdt_login_next'
+const DEFAULT_AFTER_LOGIN = '/DiscordBot/Chiyumi'
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7 // 7일
 
 function requireEnv(name) {
@@ -125,6 +127,31 @@ export function createStateCookie(state) {
 export function readStateCookie(req) {
   const cookies = parse(req.headers.cookie || '')
   return cookies[STATE_COOKIE] || null
+}
+
+// 로그인 뒤 돌아갈 사이트 안 경로. 다른 사이트로 보내는 주소(//, 스킴)는 받지 않는다.
+export function safeNextPath(value) {
+  const path = String(value || '')
+  return /^\/(?!\/)[A-Za-z0-9/_-]{0,120}$/.test(path) ? path : null
+}
+
+export function createNextCookie(next) {
+  return serialize(NEXT_COOKIE, next, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 300,
+  })
+}
+
+export function readNextPath(req) {
+  const cookies = parse(req.headers.cookie || '')
+  return safeNextPath(cookies[NEXT_COOKIE]) || DEFAULT_AFTER_LOGIN
+}
+
+export function clearNextCookie() {
+  return serialize(NEXT_COOKIE, '', { httpOnly: true, path: '/', maxAge: 0 })
 }
 
 export function clearStateCookie() {

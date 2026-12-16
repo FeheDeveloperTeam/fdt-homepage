@@ -72,6 +72,8 @@ const PROJECTS = [
   {
     category: 'general',
     name: '수능 카운트다운',
+    photo: '/suneung-icon.svg',
+    icon: true,
     description: '수능까지 남은 시간을 한국 시간 기준으로 초 단위까지 세는 수능 D-Day 타이머입니다. 실제 시험 시간과 종소리로 연습하는 실전 타이머, 교실 화면 모드, D-Day 배경화면 만들기도 있습니다.',
     features: ['한국 시간 기준 수능 디데이', '수능 실전 타이머', '교실 화면 모드', 'D-Day 배경화면', '앞으로 10년 수능 날짜', '응원 문구 30개', '공부 백색소음 10가지', '테마 색 바꾸기'],
     link: '/utility/suneung',
@@ -79,8 +81,10 @@ const PROJECTS = [
   {
     category: 'general',
     name: '방송 일정표 메이커',
+    photo: '/stream-schedule-icon.svg',
+    icon: true,
     description: SEO_DATA['/utility/stream-schedule'].description,
-    features: ['게임 방송 테마 14가지 카테고리', '무료 템플릿 42종', '가로·정사각·세로·스토리 크기', '글자색 바꾸기', 'PNG 저장·워터마크 없음', '처음 쓰는 사람용 사용법 안내'],
+    features: ['게임 방송 테마 14가지 카테고리', '무료 템플릿 42종', '가로·정사각·세로·스토리 크기', '모든 템플릿에 자캐 넣기', '글자색 바꾸기', 'PNG 저장·워터마크 없음', '처음 쓰는 사람용 사용법 안내', '피그마식 프리미엄 편집기'],
     link: '/utility/stream-schedule',
   },
   {
@@ -145,8 +149,8 @@ function Projects() {
               {project.photo && (
                 <img
                   src={project.photo}
-                  alt={`${project.name} 프로필`}
-                  className={styles.photo}
+                  alt={project.icon ? `${project.name} 아이콘` : `${project.name} 프로필`}
+                  className={styles.photo + (project.icon ? ` ${styles.photoIcon}` : '')}
                 />
               )}
 

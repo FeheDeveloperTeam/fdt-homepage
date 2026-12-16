@@ -26,6 +26,7 @@ const AdminCoinCheckPage = lazy(() => import('./pages/AdminCoinCheckPage/AdminCo
 const AdminCoinAdjustPage = lazy(() => import('./pages/AdminCoinAdjustPage/AdminCoinAdjustPage'))
 const AdminPremiumPage = lazy(() => import('./pages/AdminPremiumPage/AdminPremiumPage'))
 const AdminPremiumProductPage = lazy(() => import('./pages/AdminPremiumPage/AdminPremiumProductPage'))
+const AdminSchedulePassPage = lazy(() => import('./pages/AdminPremiumPage/AdminSchedulePassPage'))
 const GuildLayout = lazy(() => import('./pages/GuildLayout/GuildLayout'))
 const GuildOverviewPage = lazy(() => import('./pages/GuildOverviewPage/GuildOverviewPage'))
 const GuildLogPage = lazy(() => import('./pages/GuildLogPage/GuildLogPage'))
@@ -61,6 +62,7 @@ export default function ChiyumiApp() {
               <Route path="premium" element={<AdminPremiumPage />} />
               <Route path="premium/bot-profile" element={<AdminPremiumProductPage key="봇프로필" product="봇프로필" />} />
               <Route path="premium/welcome-card" element={<AdminPremiumProductPage key="입퇴장카드" product="입퇴장카드" />} />
+              <Route path="premium/stream-schedule" element={<AdminSchedulePassPage />} />
             </Route>
             <Route path="/servers" element={<ServersPage />} />
             <Route path="/servers/:guildId" element={<GuildLayout />}>

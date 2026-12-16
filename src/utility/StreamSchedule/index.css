@@ -446,4 +446,30 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
   }
+  /* 자캐 미리보기는 세로로 긴 그림이라 칸도 세로로 */
+  .sm-image-preview.is-tall { width: 72px; height: 104px; }
+  .sm-image-preview.is-tall img { object-fit: contain; background: repeating-conic-gradient(#0000000d 0 25%, transparent 0 50%) 0 0 / 12px 12px; }
+  .sm-title-icon { width: 1.05em; height: 1.05em; vertical-align: -0.15em; margin-right: 0.15em; color: var(--accent); display: inline-block; }
+  /* 프리미엄 편집기로 가는 버튼(눈에 띄게) */
+  .sm-premium-cta {
+    position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; flex: none; padding: 12px 16px; border-radius: 16px;
+    color: #fff; text-decoration: none; isolation: isolate;
+    background: linear-gradient(110deg, #2a1a8f, #7a2bd6, #d6338f, #ff8a3d, #d6338f, #7a2bd6, #2a1a8f); background-size: 300% 100%;
+    animation: sm-premium-flow 12s linear infinite; box-shadow: 0 14px 34px -16px #d6338f;
+    transition: transform 0.2s var(--ease-out);
+  }
+  .sm-premium-cta:hover { transform: translateY(-2px); }
+  .sm-premium-shine { position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%); transform: translateX(-100%); animation: sm-premium-shine 3.4s ease-in-out infinite; }
+  .sm-premium-gem { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 22px; background: rgb(255 255 255 / 0.18); }
+  .sm-premium-text { display: flex; flex-direction: column; line-height: 1.25; }
+  .sm-premium-text small { font-size: 10px; font-weight: 900; letter-spacing: 0.22em; color: #ffe27a; }
+  .sm-premium-text b { font-size: 16px; font-weight: 900; }
+  .sm-premium-text em { font-style: normal; font-size: 12px; opacity: 0.9; }
+  .sm-premium-go { font-size: 20px; font-weight: 900; }
+  @keyframes sm-premium-flow { to { background-position: 300% 0; } }
+  @keyframes sm-premium-shine { 0%, 40% { transform: translateX(-100%); } 80%, 100% { transform: translateX(100%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .sm-premium-cta, .sm-premium-shine { animation: none; }
+  }
+  .sm-loading { padding: 40px; text-align: center; color: var(--muted); }
 }

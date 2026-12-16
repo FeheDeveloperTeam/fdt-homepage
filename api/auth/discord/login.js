@@ -1,4 +1,4 @@
-import { buildAuthorizeUrl, createStateCookie, randomState } from '../../_lib/discordAuth.js'
+import { buildAuthorizeUrl, clearNextCookie, createNextCookie, createStateCookie, randomState, safeNextPath } from '../../_lib/discordAuth.js'
 import { rateLimit } from '../../_lib/rateLimit.js'
 import { verifyTurnstileToken } from '../../_lib/turnstile.js'
 
@@ -21,7 +21,9 @@ export default async function handler(req, res) {
   }
 
   const state = randomState()
-  res.setHeader('Set-Cookie', createStateCookie(state))
+  // ?next=/utility/stream-schedule 처럼 사이트 안 경로를 주면 로그인 뒤 그리로 돌아간다(없으면 치유미 화면).
+  const next = safeNextPath(req.query?.next)
+  res.setHeader('Set-Cookie', [createStateCookie(state), next ? createNextCookie(next) : clearNextCookie()])
   res.writeHead(302, { Location: buildAuthorizeUrl(req, state) })
   res.end()
 }

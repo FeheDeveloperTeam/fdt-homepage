@@ -2,6 +2,7 @@ import { requireAdmin } from '../_lib/adminAuth.js'
 import { getCreditBalance, adjustCreditBalance } from '../_lib/sftpCredits.js'
 import { isDiscordId } from '../_lib/validate.js'
 import { handleAdminPremium } from '../_lib/adminPremium.js'
+import { handleAdminSchedulePass } from '../_lib/schedulePass.js'
 
 async function handleGet(req, res) {
   const userId = req.query?.userId
@@ -55,6 +56,8 @@ export default async function handler(req, res) {
 
   // 유료 이용권(봇 프로필) 관리 — Vercel 함수 수 제한 때문에 이 함수에 ?resource=premium으로 얹는다.
   if (req.query?.resource === 'premium') return handleAdminPremium(req, res, admin)
+  // 방송 일정표 프리미엄 편집기 이용권(사람 단위, 「일정표이용권」 탭)
+  if (req.query?.resource === 'schedule-pass') return handleAdminSchedulePass(req, res, admin)
 
   if (req.method === 'GET') return handleGet(req, res)
   if (req.method === 'POST') return handlePost(req, res)

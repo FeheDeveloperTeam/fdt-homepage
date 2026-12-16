@@ -24,20 +24,20 @@ function Field({ label, children, hint, value, max }) {
   )
 }
 
-export function ImagePicker({ value, onChange, maxSide, label, round, emptyText }) {
+export function ImagePicker({ value, onChange, maxSide, label, round, emptyText, trim = false, tall = false }) {
   const inputRef = useRef(null)
   const [error, setError] = useState('')
   const pick = async (file) => {
     setError('')
     try {
-      onChange(await readImageFile(file, maxSide))
+      onChange(await readImageFile(file, maxSide, 0.86, { trim }))
     } catch (e) {
       setError(e.message)
     }
   }
   return (
     <div className="sm-image-picker">
-      <div className={`sm-image-preview${round ? ' is-round' : ''}`}>
+      <div className={`sm-image-preview${round ? ' is-round' : ''}${tall ? ' is-tall' : ''}`}>
         {value ? <img src={value} alt="" /> : <span>{emptyText}</span>}
       </div>
       <div className="sm-image-actions">
@@ -123,6 +123,8 @@ export default function InfoPanel({ state, actions, storageFull }) {
         </label>
       </section>
 
+      <CharacterSection state={state} update={update} />
+
       <section className="sm-group">
         <h3 className="sm-group-title">프로필 사진</h3>
         <ImagePicker
@@ -186,5 +188,85 @@ export default function InfoPanel({ state, actions, storageFull }) {
         )}
       </section>
     </div>
+  )
+}
+
+function Slider({ label, value, min, max, unit = '', onChange }) {
+  return (
+    <label className="sm-field">
+      <span className="sm-field-label">
+        {label} <b>{value > 0 && min < 0 ? `+${value}` : value}{unit}</b>
+      </span>
+      <input type="range" min={min} max={max} step="1" value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </label>
+  )
+}
+
+// 자캐(캐릭터 그림). 어떤 템플릿이든 넣으면 일정표가 카드로 줄고 캐릭터 자리가 생긴다.
+function CharacterSection({ state, update }) {
+  const moved = state.charScale !== 100 || state.charX !== 0 || state.charY !== 0
+  return (
+    <section className="sm-group" data-tour="character">
+      <h3 className="sm-group-title">
+        <CharIcon /> 자캐 · 캐릭터 그림
+      </h3>
+      <ImagePicker
+        value={state.char}
+        onChange={(char) => update({ char })}
+        maxSide={1600}
+        label="캐릭터"
+        emptyText="없음"
+        trim
+        tall
+      />
+      <p className="sm-hint">
+        배경이 투명한 PNG가 가장 잘 어울려요. 넣으면 모든 템플릿에 캐릭터 자리가 생겨요(가로형은 옆에 서고, 나머지는 일정표 위로 고개를 내밀어요).
+      </p>
+      {state.char && (
+        <>
+          <div className="sm-seg sm-seg--small" role="radiogroup" aria-label="캐릭터 위치">
+            {[
+              ['left', '왼쪽에'],
+              ['right', '오른쪽에'],
+            ].map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={state.charSide === value}
+                className={state.charSide === value ? 'is-on' : ''}
+                onClick={() => update({ charSide: value })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <Slider label="크기" value={state.charScale} min={50} max={160} unit="%" onChange={(charScale) => update({ charScale })} />
+          <Slider label="좌우 위치" value={state.charX} min={-100} max={100} onChange={(charX) => update({ charX })} />
+          <Slider label="위아래 위치" value={state.charY} min={-100} max={100} onChange={(charY) => update({ charY })} />
+          <div className="sm-row-btns">
+            <label className="sm-check">
+              <input type="checkbox" checked={state.charFlip} onChange={(e) => update({ charFlip: e.target.checked })} />
+              좌우 뒤집기
+            </label>
+            {moved && (
+              <button type="button" className="sm-link-btn" onClick={() => update({ charScale: 100, charX: 0, charY: 0 })}>
+                크기·위치 처음대로
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
+
+function CharIcon() {
+  return (
+    <svg className="sm-title-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="7.5" r="4.2" fill="currentColor" />
+      <path d="M4 21c.6-4.6 3.8-7.4 8-7.4s7.4 2.8 8 7.4Z" fill="currentColor" />
+      <path d="m18.6 2.2.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6Z" fill="currentColor" />
+    </svg>
   )
 }

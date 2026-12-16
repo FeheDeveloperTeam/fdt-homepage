@@ -144,6 +144,13 @@ export function createDefaultState() {
     avatar: '',
     bg: '',
     bgDim: 55,
+    // 자캐(캐릭터 그림). 넣으면 템플릿이 카드로 줄고 남는 자리에 캐릭터가 선다(templates/ScheduleImage.jsx CHAR_FRAMES).
+    char: '',
+    charSide: 'right',
+    charScale: 100,
+    charX: 0,
+    charY: 0,
+    charFlip: false,
     platforms: [
       { id: 'chzzk', on: true, text: '하늘이' },
       { id: 'youtube', on: true, text: '@haneul_live' },
@@ -184,6 +191,7 @@ export function normalizeState(raw) {
         .map((p) => ({ id: p.id, on: Boolean(p.on), text: String(p.text ?? '').slice(0, LIMITS.platform) }))
     : base.platforms
   const image = (value) => (typeof value === 'string' && value.startsWith('data:image/') ? value : '')
+  const num = (value, min, max, fallback) => (Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : fallback)
   const hex = (value) => (/^#[0-9a-f]{6}$/i.test(value || '') ? value : '')
   return {
     v: 1,
@@ -204,6 +212,12 @@ export function normalizeState(raw) {
     avatar: image(raw.avatar),
     bg: image(raw.bg),
     bgDim: Number.isFinite(raw.bgDim) ? Math.min(90, Math.max(0, raw.bgDim)) : base.bgDim,
+    char: image(raw.char),
+    charSide: raw.charSide === 'left' ? 'left' : 'right',
+    charScale: num(raw.charScale, 50, 160, base.charScale),
+    charX: num(raw.charX, -100, 100, 0),
+    charY: num(raw.charY, -100, 100, 0),
+    charFlip: raw.charFlip === true,
     platforms,
     days,
   }
@@ -225,7 +239,7 @@ export function saveState(state) {
     return true
   } catch {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, avatar: '', bg: '' }))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, avatar: '', bg: '', char: '' }))
     } catch {
       // 저장 공간이 아예 막혀 있으면(사생활 보호 모드 등) 조용히 넘어간다.
     }
@@ -294,7 +308,8 @@ export function buildView(state) {
 }
 
 // 사진은 저장 공간과 내보내기 속도를 위해 줄여서 data URL로 갖고 있는다.
-export function readImageFile(file, maxSide, quality = 0.86) {
+// trim: 투명한 가장자리를 잘라 낸다(자캐 PNG는 보통 여백이 커서, 자르지 않으면 자리에 비해 작게 보인다).
+export function readImageFile(file, maxSide, quality = 0.86, { trim = false } = {}) {
   return new Promise((resolve, reject) => {
     if (!file || !file.type.startsWith('image/')) {
       reject(new Error('이미지 파일만 넣을 수 있어요.'))
@@ -303,13 +318,14 @@ export function readImageFile(file, maxSide, quality = 0.86) {
     const url = URL.createObjectURL(file)
     const img = new Image()
     img.onload = () => {
-      const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight))
-      const w = Math.max(1, Math.round(img.naturalWidth * scale))
-      const h = Math.max(1, Math.round(img.naturalHeight * scale))
+      const box = trim ? opaqueBox(img) : { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight }
+      const scale = Math.min(1, maxSide / Math.max(box.w, box.h))
+      const w = Math.max(1, Math.round(box.w * scale))
+      const h = Math.max(1, Math.round(box.h * scale))
       const canvas = document.createElement('canvas')
       canvas.width = w
       canvas.height = h
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h)
+      canvas.getContext('2d').drawImage(img, box.x, box.y, box.w, box.h, 0, 0, w, h)
       URL.revokeObjectURL(url)
       // 투명 배경 PNG(로고 등)는 PNG로 두고, 나머지는 JPEG로 줄인다.
       const keepAlpha = file.type === 'image/png' || file.type === 'image/webp' || file.type === 'image/gif'
@@ -321,4 +337,34 @@ export function readImageFile(file, maxSide, quality = 0.86) {
     }
     img.src = url
   })
+}
+
+// 그림에서 투명하지 않은 부분을 감싸는 상자. 큰 그림은 줄여서 훑는다.
+function opaqueBox(img) {
+  const full = { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight }
+  const k = Math.min(1, 600 / Math.max(full.w, full.h))
+  const cw = Math.max(1, Math.round(full.w * k))
+  const ch = Math.max(1, Math.round(full.h * k))
+  const canvas = document.createElement('canvas')
+  canvas.width = cw
+  canvas.height = ch
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  ctx.drawImage(img, 0, 0, cw, ch)
+  const { data } = ctx.getImageData(0, 0, cw, ch)
+  let x0 = cw, y0 = ch, x1 = -1, y1 = -1
+  for (let y = 0; y < ch; y += 1) {
+    for (let x = 0; x < cw; x += 1) {
+      if (data[(y * cw + x) * 4 + 3] > 12) {
+        if (x < x0) x0 = x
+        if (x > x1) x1 = x
+        if (y < y0) y0 = y
+        if (y > y1) y1 = y
+      }
+    }
+  }
+  if (x1 < 0) return full
+  const pad = 1 / k
+  const x = Math.max(0, Math.floor(x0 / k - pad))
+  const y = Math.max(0, Math.floor(y0 / k - pad))
+  return { x, y, w: Math.min(full.w, Math.ceil((x1 + 1) / k + pad)) - x, h: Math.min(full.h, Math.ceil((y1 + 1) / k + pad)) - y }
 }

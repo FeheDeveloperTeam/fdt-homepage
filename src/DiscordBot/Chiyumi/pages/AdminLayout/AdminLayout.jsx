@@ -29,6 +29,8 @@ const MENU = [
       { label: '유료 대시보드', to: '/DiscordBot/Chiyumi/admin/premium', end: true },
       { label: '봇 프로필 꾸미기', to: '/DiscordBot/Chiyumi/admin/premium/bot-profile' },
       { label: '입퇴장 카드 테마', to: '/DiscordBot/Chiyumi/admin/premium/welcome-card' },
+      // 방송 일정표 편집기는 사람(디스코드 계정) 단위 이용권이라 화면이 따로다(AdminSchedulePassPage, 시트 「일정표이용권」 탭)
+      { label: '방송 일정표 편집기', to: '/DiscordBot/Chiyumi/admin/premium/stream-schedule' },
     ],
   },
   {

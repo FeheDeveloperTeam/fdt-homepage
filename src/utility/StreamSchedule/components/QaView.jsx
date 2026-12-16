@@ -4,9 +4,24 @@ import { CATEGORIES, TEMPLATES, getTemplate } from '../templates/registry'
 import { LIMITS, createDefaultState, newId, sizeOf } from '../scheduleData'
 import { renderPng } from '../exportImage'
 
+const QA_CHAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 1000">
+<path d="M95 175c0-95 60-150 105-150s105 55 105 150c0 70-20 130-25 190H120c-5-60-25-120-25-190Z" fill="#3a2b5c"/>
+<ellipse cx="200" cy="185" rx="88" ry="100" fill="#ffe1cf"/>
+<path d="M108 170c10-80 50-110 92-110s82 30 92 110c-30-35-60-50-92-55-32 5-62 20-92 55Z" fill="#4b3a78"/>
+<circle cx="168" cy="200" r="11" fill="#2b2140"/><circle cx="232" cy="200" r="11" fill="#2b2140"/>
+<path d="M185 240q15 12 30 0" stroke="#c0596a" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M170 280h60l10 40h-80Z" fill="#ffe1cf"/>
+<path d="M110 330q90-30 180 0l30 330H80Z" fill="#7a5cff"/>
+<path d="M80 340q-35 120-30 290l35 5q5-150 30-270Z" fill="#7a5cff"/><path d="M320 340q35 120 30 290l-35 5q-5-150-30-270Z" fill="#7a5cff"/>
+<path d="M120 655h70l-5 320h-55Zm90 0h70l-10 320h-55Z" fill="#2f2a44"/>
+<path d="M150 420h100v30H150Z" fill="#fff" opacity=".7"/>
+</svg>`
+const QA_CHAR = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(QA_CHAR_SVG)}`
+
 // 개발 모드 전용 점검 화면(배포 빌드에는 빠진다).
 //  ?qa=<템플릿 id>&size=wide  → 그 템플릿을 실제 크기로 한 장 (&data=long 긴 글, &data=max 글자 수 제한 끝까지 + 하루 3개씩)
 //  ?qa=sheet&size=wide        → 모든 템플릿을 작게 한 화면에 (&one=1 레이아웃마다 하나, &k=0.3 배율)
+//  &char=1(&side=left)       → 점검용 캐릭터를 넣어 자캐 자리 확인
 //  ?qa=og                    → 공유 미리보기 그림(1200×630) 구성. public/og-stream-schedule.png를 만들 때 쓴다.
 //  window.__qaExport()        → 화면의 첫 그림을 PNG data URL로 (저장 결과 확인용)
 export default function QaView({ params }) {
@@ -56,6 +71,10 @@ export default function QaView({ params }) {
         })),
       })),
     })
+  }
+  // &char=1 → 점검용 캐릭터(전신 실루엣 SVG)를 넣는다. &side=left로 왼쪽 배치.
+  if (params.get('char')) {
+    Object.assign(state, { char: QA_CHAR, charSide: params.get('side') === 'left' ? 'left' : 'right' })
   }
   const sz = sizeOf(size)
 

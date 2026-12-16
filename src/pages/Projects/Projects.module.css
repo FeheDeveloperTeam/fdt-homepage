@@ -129,6 +129,13 @@
   box-shadow: 0 10px 28px rgb(0 0 0 / 0.24);
 }
 
+/* 서비스 아이콘(SVG)은 둥근 사각형 그대로 보여 준다. */
+.photoIcon {
+  border-radius: 22px;
+  border: none;
+  object-fit: contain;
+}
+
 .content {
   flex: 1;
   min-width: 0;
@@ -229,6 +236,10 @@
     width: 72px;
     height: 72px;
     border-radius: 50%;
+  }
+
+  .photoIcon {
+    border-radius: 17px;
   }
 
   .actions > * {

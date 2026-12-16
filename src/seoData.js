@@ -118,6 +118,14 @@ export const SEO_DATA = {
     imageHeight: 630,
     imageAlt: '방송 일정표 메이커 — 게임 스트리머용 주간 방송 일정표 템플릿',
   },
+  '/utility/stream-schedule/editor': {
+    title: '방송 일정표 프리미엄 편집기 · 자유 배치 디자인 툴',
+    description: '글자·도형·스티커·자캐·주간 일정 블록을 캔버스에 자유롭게 놓고 꾸미는 방송 일정표 편집기. 레이어·정렬·스냅·되돌리기를 지원하며 누구나 무료로 체험하고, 이용권이 있으면 PNG로 저장할 수 있습니다.',
+    image: `${SITE_URL}/og-stream-schedule.png`,
+    imageWidth: 1200,
+    imageHeight: 630,
+    imageAlt: '방송 일정표 프리미엄 편집기',
+  },
   '/wiki/minecraft': {
     title: '마인크래프트 위키',
     description: '마인크래프트 자바 에디션의 모드팩, 서버 소프트웨어, 명령어, 게임모드를 정리합니다.',

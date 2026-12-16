@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import Seo from '../../../components/Seo/Seo'
 import { SEO_DATA, SITE_URL } from '../../../seoData'
@@ -96,6 +97,20 @@ export default function MakerPage() {
             <b>0</b>원 · 워터마크 없음
           </li>
         </ul>
+        <Link className="sm-premium-cta" to={`${SCHEDULE_PATH}/editor`} data-tour="premium">
+          <span className="sm-premium-shine" aria-hidden="true" />
+          <span className="sm-premium-gem" aria-hidden="true">
+            💎
+          </span>
+          <span className="sm-premium-text">
+            <small>PREMIUM</small>
+            <b>프리미엄 편집기</b>
+            <em>피그마처럼 자유롭게 · 체험은 무료</em>
+          </span>
+          <span className="sm-premium-go" aria-hidden="true">
+            →
+          </span>
+        </Link>
       </section>
 
       <div className="sm-workspace">

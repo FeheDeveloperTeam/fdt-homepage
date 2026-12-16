@@ -4,6 +4,8 @@ import {
   createSessionCookie,
   readStateCookie,
   clearStateCookie,
+  clearNextCookie,
+  readNextPath,
 } from '../../_lib/discordAuth.js'
 import { rateLimit } from '../../_lib/rateLimit.js'
 
@@ -16,25 +18,29 @@ export default async function handler(req, res) {
   if (!rateLimit(req, res, 'discord-callback', { windowMs: 5 * 60_000, max: 20 })) return
 
   const { code, state, error } = req.query || {}
+  const next = readNextPath(req)
 
   if (error) {
-    redirectTo(res, '/DiscordBot/Chiyumi?login=cancelled')
+    res.setHeader('Set-Cookie', clearNextCookie())
+    redirectTo(res, `${next}?login=cancelled`)
     return
   }
 
   const expectedState = readStateCookie(req)
   if (!code || !state || state !== expectedState) {
-    redirectTo(res, '/DiscordBot/Chiyumi?login=error')
+    res.setHeader('Set-Cookie', clearNextCookie())
+    redirectTo(res, `${next}?login=error`)
     return
   }
 
   try {
     const { access_token: accessToken } = await exchangeCodeForToken(req, code)
     const user = await fetchDiscordUser(accessToken)
-    res.setHeader('Set-Cookie', [createSessionCookie({ ...user, accessToken }), clearStateCookie()])
-    redirectTo(res, '/DiscordBot/Chiyumi?login=success')
+    res.setHeader('Set-Cookie', [createSessionCookie({ ...user, accessToken }), clearStateCookie(), clearNextCookie()])
+    redirectTo(res, `${next}?login=success`)
   } catch (err) {
     console.error('[discord-auth] callback failed:', err)
-    redirectTo(res, '/DiscordBot/Chiyumi?login=error')
+    res.setHeader('Set-Cookie', clearNextCookie())
+    redirectTo(res, `${next}?login=error`)
   }
 }

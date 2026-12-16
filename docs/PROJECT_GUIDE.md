@@ -14,7 +14,7 @@
 | Chiyumi | Discord 봇 소개, 관리자 도구, 길드 설정 | `src/DiscordBot/Chiyumi/ChiyumiApp.jsx` |
 | 네트워크 테스트 | IP, 왕복 지연, 다운로드 처리량 진단 | `src/utility/NetworkTest/NetworkTestApp.jsx` |
 | 수능 카운트다운 | 한국 시간 기준 수능 D-day, 앞으로 10년·원하는 학년도의 수능 날짜, 시험 당일 시간표 | `src/utility/Suneung/SuneungApp.jsx` |
-| 방송 일정표 메이커 | 게임 스트리머용 주간 방송 일정표를 14가지 카테고리·42가지 무료 템플릿으로 만들어 PNG로 저장 | `src/utility/StreamSchedule/StreamScheduleApp.jsx` |
+| 방송 일정표 메이커 | 게임 스트리머용 주간 방송 일정표를 14가지 카테고리·42가지 무료 템플릿(모두 자캐 자리 있음)으로 만들어 PNG로 저장, 이용권으로 여는 자유 배치 프리미엄 편집기 | `src/utility/StreamSchedule/StreamScheduleApp.jsx` |
 | Minecraft 위키 | Java 문서, Bedrock 준비 페이지 | `src/wiki/Minecraft/MinecraftWikiApp.jsx` |
 | API | 인증, 관리자, 길드, 네트워크 진단 | `api/` |
 | 로컬·독립 서버 | API 핸들러 연결, Vite 미들웨어 또는 `dist` 제공 | `server/index.js` |
@@ -96,6 +96,7 @@ npm run build
 | `/admin/sheets` | 허용된 Google Sheet 조회(`api/admin/sheet.js`의 `ALLOWED_SHEETS`와 화면 `SHEETS`를 같이 고친다. 봇 백업 탭 + 키우기·이용제한·약관동의 + 유료이용권·봇프로필) |
 | `/admin/coins/check`, `/admin/coins/adjust` | 코인 조회·조정 |
 | `/admin/premium` | 사이드바 「💎 유료 이용권」 묶음의 하위 메뉴 3개(`pages/AdminPremiumPage/`, 공용 값·훅 `premiumAdmin.js`, 양식·목록 `PremiumParts.jsx`): **유료 대시보드**(`/admin/premium`, 상품별 이용 중·영구·기간제·곧 끝남(7일 이내)·만료 카드, 「⚡ 한 번에 주기」 — 서버 하나에 여러 상품을 같은 기간으로 차례로 줌(이미 영구인 상품에 기간제를 고르면 건너뜀, 중간에 실패하면 거기서 멈추고 준 것·못 준 것을 알림), 곧 끝나는 이용권과 지금 이용 중 목록), **봇 프로필 꾸미기**(`/admin/premium/bot-profile`)·**입퇴장 카드 테마**(`/admin/premium/welcome-card`)(상품 하나 고정 주기 양식 — 영구인 서버에 기간제를 주면 경고 후 그대로 바꿈 — + 이용 중·곧 끝남·만료·전체 필터 목록, `?guild=서버ID`로 서버 미리 선택). 새 유료 상품은 `premiumAdmin.js` `PRODUCT_PAGES`·`AdminLayout` 메뉴·`ChiyumiApp` 라우트에 함께 추가한다. 상품 「봇 프로필 꾸미기」(`봇프로필`) · 「입퇴장 카드 테마」(`입퇴장카드`): 치유미가 있는 서버를 골라 **기간제**(1·3·6·12개월 또는 만료일 직접) 또는 **영구**로 주고, 목록에서 +1개월·영구로·해지. 이용 중인 기간제에 기간을 더하면 남은 기간 뒤로 이어 붙인다. 해지는 만료일을 어제로 바꾸고, 봇프로필이면 적용 중인 커스텀 프로필을 바로 되돌린다(입퇴장카드는 되돌릴 것 없이 봇이 크림 테마로 그림). API는 함수 수 제한 때문에 `/api/admin/coins?resource=premium`(`api/_lib/adminPremium.js`) |
+| `/admin/premium/stream-schedule` | 「💎 유료 이용권」 묶음의 **방송 일정표 편집기**(`pages/AdminPremiumPage/AdminSchedulePassPage.jsx`). 서버가 아니라 Discord 사용자 ID 단위 이용권이라 `PRODUCT_PAGES`와 따로 둔다. 사용자 ID·기간제(1·3·6·12개월 또는 만료일 직접)/영구·메모로 주고, 이용 중·곧 끝남·만료·전체 필터 목록에서 +1개월·영구로·해지. 이용 중인 기간제에 더하면 남은 기간 뒤로 이어 붙이고, 해지는 만료일을 어제로 바꾼다. API는 `/api/admin/coins?resource=schedule-pass`(`api/_lib/schedulePass.js`) |
 | `/terms`, `/privacy`, `/errors` | 약관, 개인정보 처리방침, 오류 코드 안내 |
 | `/terms/en`, `/privacy/en` | 약관·개인정보 처리방침 영어판(`TermsPageEn.jsx`, `PrivacyPageEn.jsx`). Riot 심사 등 해외 검토용 번역이며 내용이 다르면 한국어판이 우선한다고 밝힌다. 두 언어판 위쪽의 `DocLangSwitch`로 서로 오가고, 한국어판을 고치면 영어판도 같은 내용·날짜로 함께 고친다 |
 | `/valorant` | 발로란트 전적검색 시연(Riot VALORANT Production 키 심사용, 영어 위주). 심사 담당자는 디스코드에 들어올 수 없어 봇 메시지(`Chiyumi/src/utils/valorantStats.js`·`statsUi.js`)를 같은 문구·배치로 다시 그리고, 승인 후 바꿀 RSO 계정 연결 흐름을 설명한다. 예시 이름은 가상. 봇 화면이 바뀌면 함께 고친다 |
@@ -111,6 +112,7 @@ npm run build
 | `/utility/network-test` | 네트워크 진단 |
 | `/utility/suneung` | 수능 카운트다운 (`?year=<학년도>`로 볼 수능 지정, 없으면 가장 가까운 수능) |
 | `/utility/stream-schedule` | 방송 일정표 메이커 |
+| `/utility/stream-schedule/editor` | 방송 일정표 프리미엄 편집기(지연 로딩, 체험 무료·PNG 저장은 이용권) |
 | `/wiki/minecraft` | 위키 홈 |
 | `/wiki/minecraft/java` | Java 문서 목록 |
 | `/wiki/minecraft/java/:slug` | Java 문서 상세 |
@@ -137,10 +139,13 @@ npm run build
 - 검색 노출: 노출이 많은 검색어(수능 디데이·수능 D-Day·수능 타이머·수능 카운트다운·「2027 수능」처럼 연도가 붙은 검색어·수능 시간표·수능 응원 문구)를 제목·설명·본문 제목에 자연스럽게 넣습니다. 문장은 `suneungSeo.js` 한 곳에서 만들고, `src/seoData.js`의 이 경로 항목은 getter라 서버 렌더도 요청 시점의 가장 가까운 수능 연도로 제목·설명을 씁니다(수능이 끝나면 다음 해로 자동 전환). 화면에는 연도별 질문이 들어간 FAQ(`components/Faq/`)를 「더 먼 수능 찾기」와 나란히 두고(넓은 화면에서 `.sn-grid--paired`의 subgrid로 두 칸의 제목 줄·본문 시작선을 맞춤), 같은 내용을 `FAQPage`와 `WebApplication` 구조화 데이터(JSON-LD, Helmet)로 넣습니다. 브라우저 탭 제목은 「수능 D-1 타이머 · 2027 수능 디데이」처럼 남은 날을 보여 줍니다.
 - 목록은 올해부터 10년 뒤 해까지 치르는 수능이고, 「더 먼 수능 찾기」는 학년도 또는 출생연도(학년도 − 19, 제때 입학 기준)로 올해 + 100학년도까지 고를 수 있습니다. 학년은 3월에 바뀌는 것으로 계산합니다.
 
-방송 일정표 메이커는 `src/utility/StreamSchedule/`이 담당하는 분리 페이지(자체 Header/Footer, `.schedule-app` 스코프)이고 백엔드 없이 브라우저에서만 동작합니다. 주 대상은 게임 스트리머라 기본 템플릿(`esports-champion`), 예시 일정, 태그(랭크·시참·대회·신작 등)를 게임 방송에 맞춰 두었습니다. 공유 미리보기 그림은 `public/og-stream-schedule.png`(1200×630, `src/seoData.js`에 연결)입니다.
+방송 일정표 메이커는 `src/utility/StreamSchedule/`이 담당하는 분리 페이지(자체 Header/Footer, `.schedule-app` 스코프)이고 메이커는 백엔드 없이 브라우저에서만 동작합니다(프리미엄 편집기의 로그인·이용권 확인만 서버를 씀). 주 대상은 게임 스트리머라 기본 템플릿(`esports-champion`), 예시 일정, 태그(랭크·시참·대회·신작 등)를 게임 방송에 맞춰 두었습니다. 공유 미리보기 그림은 `public/og-stream-schedule.png`(1200×630, `src/seoData.js`에 연결)입니다. 아이콘은 `public/stream-schedule-icon.svg`(보라 바탕 달력 + 빨간 라이브 점)이고, 서브앱에 들어오면 `StreamScheduleApp`이 탭 아이콘을 이것으로 바꾸고 나갈 때 되돌립니다(수능 카운트다운과 같은 방식). `/projects`의 프로젝트 카드도 수능 카운트다운(`/suneung-icon.svg`)과 함께 이 아이콘을 씁니다(`Projects.jsx`의 `photo` + `icon: true` → `.photoIcon`, 둥근 모서리·테두리 없음).
 
 - 화면: 왼쪽 탭(템플릿·일정·정보·꾸미기)에서 고르고 적으면 오른쪽 미리보기(`components/Stage.jsx`)에 바로 그려지고, 「PNG 저장」「2배 고화질」「이미지 복사」로 내보냅니다. 워터마크는 넣지 않습니다. 작업 내용은 `localStorage`의 `stream-schedule:v1`에 저장하고(용량이 넘치면 사진만 빼고 저장), 꾸미기 탭에서 JSON으로 내보내고 불러올 수 있습니다.
-- 사용법 안내: 처음 들어오면(`localStorage`의 `stream-schedule:tour-done`이 없으면) `components/Tour.jsx`가 8단계 안내(카테고리 → 크기 → 일정 → 정보 → 글자색 → 저장 → 다시 보기)를 띄웁니다. 안내할 자리는 `data-tour` 속성으로 찾고, 단계마다 해당 탭으로 옮겨 그 부분만 밝힙니다. 「건너뛰기」·Esc·마지막 단계에서 본 것으로 기록하고(`tourStore.js`), 위쪽 「사용법」 버튼으로 다시 볼 수 있습니다.
+- 사용법 안내: 처음 들어오면(`localStorage`의 `stream-schedule:tour-done`이 없으면) `components/Tour.jsx`가 10단계 안내(카테고리 → 크기 → 일정 → 정보 → 자캐 → 글자색 → 저장 → 프리미엄 편집기 → 다시 보기)를 띄웁니다. 안내할 자리는 `data-tour` 속성으로 찾고, 단계마다 해당 탭으로 옮겨 그 부분만 밝힙니다. 「건너뛰기」·Esc·마지막 단계에서 본 것으로 기록하고(`tourStore.js`), 위쪽 「사용법」 버튼으로 다시 볼 수 있습니다.
+- 자캐(캐릭터 그림): 「정보」 탭 「자캐 · 캐릭터 그림」(`InfoPanel.jsx`의 `CharacterSection`)에 그림을 올리면 `readImageFile(..., { trim: true })`가 투명한 여백을 잘라(알파 > 12 범위) 최대 1600px로 `state.char`에 넣습니다. 상태는 `charSide`(left·right), `charScale`(50~160%), `charX`·`charY`(캔버스의 ±30%), `charFlip`. `char`가 있으면 `ScheduleImage.jsx`가 바깥에 실제 크기 틀(`.st.st-frame`, `data-frame`=실제 크기)을 두고 안쪽 템플릿은 이미 검증된 다른 크기(`data-size`)로 그려 `.st-card`에 줄여 넣은 뒤 남는 자리에 캐릭터를 둡니다(`CHAR_FRAMES`: 가로는 정사각 카드 + 오른쪽 캐릭터가 카드 앞, 정사각·세로는 정사각 카드, 스토리는 세로 4:5 카드이고 캐릭터는 카드 뒤에서 머리가 위로 나옴. 왼쪽을 고르면 좌우가 뒤집힘). 그래서 어떤 템플릿이든 새 레이아웃 없이 자캐 자리가 생깁니다. 저장 공간이 넘치면 사진과 함께 `char`도 빼고 저장합니다. 개발 서버의 `?qa=sheet&char=1`(`&side=left`)로 모든 템플릿에 예시 실루엣을 넣어 볼 수 있습니다.
+- 프리미엄 편집기(`pages/EditorPage.jsx`, `editor/`): 메이커 소개 아래 반짝이는 `.sm-premium-cta`로 들어가는 피그마식 자유 배치 캔버스입니다. 요소는 글자·사각형·원·스티커(`ICONS`)·그림·자캐·주간 일정 블록(메이커에 적은 일정을 그대로 그림)·템플릿 그림(`ScheduleImage`를 줄여 넣음)이고, 글자에는 `{제목} {이름} {아이디} {기간} {공지} {채널}`을 쓰면 메이커 값으로 바뀝니다(`editorDoc.js`의 `resolveTokens`). 글꼴은 메이커와 같은 OFL 글꼴 10가지(`EDITOR_FONTS`). `editor/Canvas.jsx`가 드래그 이동(캔버스·다른 요소 가장자리·가운데로 스냅, Alt는 스냅 끔, Shift는 한 방향), 8방향 크기 조절, 회전(Shift는 15°), 드래그 범위 선택, 두 번 눌러 글 고치기를 맡고, `Inspector.jsx`가 속성(색·그라데이션·테두리·그림자·투명도·정렬·간격 맞추기), `Panels.jsx`가 도구함과 레이어(끌어서 순서, 숨기기·잠그기)를 맡습니다. 단축키: Ctrl+Z/Ctrl+Shift+Z/Ctrl+Y, Ctrl+D 복제, Ctrl+C/V, Ctrl+A, Ctrl+]/[ 한 칸 앞·뒤(Shift를 더하면 맨 앞·맨 뒤), Delete, Esc, Enter 글 고치기, 방향키(Shift는 10px). 실행 취소 기록은 80개이고 700ms 안의 연속 변경은 하나로 묶습니다. 작업은 IndexedDB(`stream-schedule-editor` › `docs` › `current`)에만 0.5초 뒤 자동 저장하고 서버로 보내지 않습니다. 시작 화면은 빈 캔버스·템플릿에서·네온·카드 네 가지(`PRESETS`)와 크기 4종이고, 크기를 바꾸면 `resizeDoc`이 비율대로 옮깁니다. 저장할 때는 `.fx-page`만 `renderPng`로 찍고(선택 테두리·손잡이는 페이지 밖에 그림) `.is-exporting` 동안 빈 자리 안내(`.fx-placeholder`)를 숨깁니다. 클래스 접두어는 `fx-`(편집기)·`pm-`(이용권 창)입니다 — 템플릿 Editorial이 `ed-`를 쓰기 때문입니다. 개발 서버에서만 `window.__fxExport()`로 저장 결과를 확인할 수 있습니다. 1100px보다 좁으면 패널을 위아래로 쌓고 큰 화면 권장 안내를 보입니다.
+- 프리미엄 이용권: 누구나 편집기를 쓸 수 있고 「PNG 저장」만 이용권이 있어야 합니다(없으면 🔒와 함께 이용권 창 `editor/Premium.jsx`의 `PremiumModal`이 뜸). 이 확인은 화면에서 하는 것이라 기술적으로 우회할 수 있다는 점을 알고 둡니다. 이용권은 Discord 사용자 ID 단위로 치유미 데이터 시트의 「일정표이용권」 탭에 두고(6장 참고), `editor/account.js`의 `useAccount()`가 `/api/auth/me?include=schedule-pass`로 로그인·이용권 상태를 받습니다. 로그인은 치유미와 같은 Turnstile + Discord 로그인이고 `next=/utility/stream-schedule/editor`로 편집기로 돌아옵니다. 결제는 사이트에서 받지 않고 이용권 창의 「결제 · 이용권 문의」(Discord 서포트 서버 `PREMIUM_APPLY_URL`, `help@fehe.dev` 메일 — 제목·본문에 Discord ID가 미리 채워짐)로 문의받은 뒤 관리자가 `/DiscordBot/Chiyumi/admin/premium/stream-schedule`에서 줍니다.
 - 글자 수 제한: `scheduleData.js`의 `LIMITS`(제목 16, 이름 10, 아이디 20, 공지 60, 시간 6, 일정 제목 20, 태그 4, 휴방 문구 4, 시간대 5, 채널 이름 20자)를 입력칸 `maxLength`·글자 수 표시와 `normalizeState`(불러온 파일·예전 저장분 자르기)가 함께 씁니다. 제한을 바꾸면 `?qa=sheet&data=max`로 네 크기를 모두 다시 확인합니다. `buildView`의 `dense`(0·1·2, 일정이 많은 정도)와 `data-title-long`(제목 10자 초과)이 루트 속성으로 붙어 템플릿이 글자를 줄입니다.
 - 글자색: 꾸미기 탭에서 `titleColor`(제목·이름, 공통 클래스 `st-headline`·`st-name`에 `--title-ink`로 덮어씀)와 `textColor`(`--ink`를 바꾸고 `--muted`는 그 색 68%)를 따로 고릅니다. 비워 두면 템플릿 색을 씁니다.
 - 데이터: `scheduleData.js`(크기 4종·태그·플랫폼·날짜 계산·`buildView`)와 `useScheduleState.js`. 날짜는 `YYYY-MM-DD` 문자열을 UTC로 계산하고 기본 주는 한국 시간 기준 이번 주 월요일입니다. 월/일 시작을 바꾸면 요일별 일정이 그대로 따라갑니다.
@@ -177,14 +182,14 @@ Fehe의 배경 화면은 `src/member/fehe/components/BgDeco/`가 그리는 밤�
 
 | 엔드포인트 | 메서드 | 역할 |
 | --- | --- | --- |
-| `/api/auth/discord/login` | GET | Turnstile 검증 후 Discord OAuth 시작 |
+| `/api/auth/discord/login` | GET | Turnstile 검증 후 Discord OAuth 시작. `next=/경로`(같은 사이트 경로만, `safeNextPath`)를 주면 로그인 뒤 그곳으로 돌아옴 |
 | `/api/auth/discord/callback` | GET | OAuth 콜백, 세션 쿠키 발급 |
-| `/api/auth/me` | GET | 현재 사용자와 관리자 여부 반환 |
+| `/api/auth/me` | GET | 현재 사용자와 관리자 여부 반환. `?include=schedule-pass`면 방송 일정표 편집기 이용권(`schedulePass`)도 함께 |
 | `/api/auth/logout` | GET | 세션 쿠키 제거 후 Chiyumi 홈으로 이동 |
 | `/api/admin/stats` | GET | 서버·멤버·제한·코인 통계 |
 | `/api/admin/admins` | GET, POST, DELETE | 웹 관리자 조회·추가·삭제 |
 | `/api/admin/restrictions` | GET, POST, DELETE | 사용자 이용 제한 조회·추가·해제 |
-| `/api/admin/coins` | GET, POST | 코인 잔액 조회·조정 |
+| `/api/admin/coins` | GET, POST | 코인 잔액 조회·조정. `?resource=premium`은 치유미 유료 이용권, `?resource=schedule-pass`는 방송 일정표 편집기 이용권(목록·`grant`·`revoke`) |
 | `/api/admin/sheet` | GET | 허용 목록의 Google Sheet 읽기 |
 | `/api/guild` | GET, POST | `resource` 값에 따른 길드 관리 API |
 | `/api/network-test` | GET | `type=ip`, `ping`, `download` 진단 응답 |
@@ -201,7 +206,7 @@ Fehe의 배경 화면은 `src/member/fehe/components/BgDeco/`가 그리는 밤�
 
 1. 로그인 버튼이 Cloudflare Turnstile 토큰을 `/api/auth/discord/login`에 전달합니다. 확인 창(`DiscordLoginButton`)은 `createPortal`로 버튼이 속한 `.chiyumi-app` 루트에 띄웁니다. 헤더처럼 `backdrop-filter`가 걸린 조상 안에 두면 `position: fixed`가 그 조상 기준이 되어 창이 화면 위쪽에 붙기 때문입니다.
 2. 서버가 Discord OAuth의 `identify guilds` 범위로 인증하고 사용자 정보와 access token을 JWT에 담습니다.
-3. JWT는 `fdt_session`이라는 HTTP-only, SameSite=Lax 쿠키로 최대 7일 보관되며 프로덕션에서는 Secure가 적용됩니다.
+3. JWT는 `fdt_session`이라는 HTTP-only, SameSite=Lax 쿠키로 최대 7일 보관되며 프로덕션에서는 Secure가 적용됩니다. 로그인 시작 때 `next`가 있으면 5분짜리 `fdt_login_next` 쿠키에 담았다가 콜백이 그 경로(`?login=…` 붙임)로 보내고 지웁니다. 없으면 치유미 홈(`/DiscordBot/Chiyumi`)으로 갑니다.
 4. 관리자 API는 세션 사용자 ID가 `ADMIN_DISCORD_IDS` 또는 SFTP의 웹 관리자 목록에 있는지 확인합니다.
 5. 길드 API는 로그인 사용자가 Discord에서 필요한 권한을 가졌고 Chiyumi 봇이 해당 길드에 참가했는지 확인합니다. 일반 설정은 `MANAGE_GUILD`, 차단·추방은 각각 해당 Discord 권한이 필요합니다.
 
@@ -234,6 +239,7 @@ Chiyumi 관리 데이터는 별도 봇 서버의 JSON 파일을 SFTP로 읽고 �
 - Discord REST API: 사용자·길드·채널·역할 조회와 관리 동작
 - Google Sheets API: 서비스 계정으로 관리자용 Sheet 읽기(`googleSheets.js`, 읽기 전용). 유료 기능(봇 프로필·입퇴장 카드 테마)은 같은 시트를 DB로 쓰며 `premiumSheets.js`가 쓰기 권한으로 따로 접근한다.
   - 「유료이용권」 탭: `서버ID | 서버이름 | 상품 | 시작일 | 만료일 | 메모`. 개발자 관리자 화면 `/admin/premium`에서 주면 서버·상품마다 한 줄로 정리해 적고(같은 서버·상품의 다른 줄은 지움, 메모에 지급·연장·해지한 관리자 이름과 날짜를 덧붙여 400자까지 보관), 시트에서 직접 적어도 된다. 만료일 칸에 `영구`라고 적으면 기간 없는 이용권이다. 상품은 `봇프로필`(빈 칸도 봇프로필)과 `입퇴장카드`(입퇴장 카드의 벚꽃 핑크·밤하늘·민트 테마)이고 상품마다 따로 센다. 만료일 당일(KST)까지 유효, 같은 서버·상품 행이 여럿이면 영구 > 가장 늦은 만료일 순으로 쓴다. 날짜는 `2026-12-24`·`2026. 12. 24` 모두 읽는다. 탭을 처음 만들 때 A열(서버ID)을 텍스트 서식으로 두므로 18~19자리 ID가 지수 표기로 깨지지 않는다.
+  - 「일정표이용권」 탭(`api/_lib/schedulePass.js`): `디스코드ID | 디스코드 이름 | 시작일 | 만료일 | 메모`. 방송 일정표 프리미엄 편집기 이용권으로 서버가 아니라 사용자 단위입니다. 관리자 화면 `/admin/premium/stream-schedule`에서 주면 사용자마다 한 줄로 정리해 적고(이름은 Discord에서 조회, 메모에 관리자 이름·날짜를 덧붙임), 탭이 없으면 처음 쓸 때 만듭니다. 만료일 `영구`·날짜 읽기·만료일 당일(KST)까지 유효 규칙은 「유료이용권」 탭과 같습니다(`premiumSheets.js`의 함수를 같이 씀).
   - 입퇴장카드 이용권: 웹 `GET /api/guild?resource=premium`이 `{ welcomeCard }` 이용권 상태를 내려 주고(입퇴장 카드 꾸미기 화면의 테마 잠금·이용권 표시, 입퇴장 화면 배너), `welcome.card` 저장은 기본 테마 4가지(크림·벚꽃 핑크·밤하늘·민트, `api/guild.js` `FREE_CARD_THEMES`)가 아닌 테마(GIF 템플릿)면 이용권을 확인해 없으면 403(WELCOME-003). 봇은 카드를 그릴 때 이용권(서버별 5분 기억, 시트 오류 땐 막지 않음)이 없으면 저장된 GIF 템플릿 대신 크림으로 그리고, /입퇴장 「카드 꾸미기」에서도 같은 규칙으로 막는다. 저장된 테마는 남겨 다시 이용하면 돌아온다.
   - 「봇프로필」 탭: `서버ID | 서버이름 | 별명 | 소개글 | 프로필 사진 | 배너 | 상태 | 마지막 변경자ID | 마지막 변경 일시`. 설정 화면이 적용할 때마다 적고(상태 `적용중`·`기본으로 되돌림`), 봇이 30분마다 이용권이 끝난 `적용중` 서버를 기본 프로필로 되돌린 뒤 `만료로 해제`로 바꾼다. 이미지는 저장하지 않고 설정 여부만 적는다.
   - 실제 적용은 `api/_lib/botProfile.js`가 디스코드 `PATCH /guilds/{id}/members/@me`(nick·avatar·banner·bio, null이면 기본값)로 한다. 이미지는 브라우저에서 프로필 사진 512×512 PNG, 배너 960×384 JPEG로 잘라 줄이고, 움직이는 GIF는 3MB까지 그대로 보낸다(서버도 3MB·PNG/JPEG/GIF만 허용, 로컬 `express.json` 한도 4.5mb). 이름은 32자, 소개글은 190자까지이고 discord·디스코드·clyde·@everyone·@here가 든 이름은 막는다. 탭 이름·컬럼 순서를 바꾸면 봇 `src/utils/premium.js`도 함께 고친다.
@@ -334,6 +340,7 @@ Fehe 오늘 방문자 수(`src/member/fehe/components/VisitorCount/`)는 Supabas
 - SFTP 접근 공통부: `api/_lib/sftpClient.js`
 - 네트워크 진단 계산: `src/utility/NetworkTest/networkDiagnostics.js`
 - 수능 시행일·성적 통지일·시간표: `src/utility/Suneung/suneungDates.js`의 `CONFIRMED` (화면 부품은 `components/`의 `CountdownHero`·`Timetable`·`UpcomingList`·`ExamFinder`. 디자인은 시험지·수험표의 종이색과 OMR 붉은 잉크, 어두운 모드(기기 설정 또는 화면 설정)에서는 어두운 톤, 강조색은 화면 설정에서 바꿀 수 있음)
+- 방송 일정표 템플릿·자캐 자리: `src/utility/StreamSchedule/templates/registry.js`, `templates/ScheduleImage.jsx`의 `CHAR_FRAMES` / 프리미엄 편집기: `pages/EditorPage.jsx`, `editor/` / 이용권: `api/_lib/schedulePass.js`
 - Minecraft Java 문서: `src/wiki/Minecraft/javaWikiData.js`
 - Fehe 음악 재생 목록: `src/member/fehe/components/MusicPlayer/MusicPlayer.jsx`의 `TRACKS` (YouTube IFrame Player로 영상을 그대로 재생하므로 항목에는 영상 ID와 표시용 제목·아티스트만 둔다. **등록한 최신 순으로 정렬하므로 새 곡은 배열 맨 위에 넣고**, 목록 첫 곡이 처음 재생된다. 곡이 끝나면 다음 곡으로 넘어가고 마지막 곡 뒤에는 처음으로 돌아간다. 재생바 아래 가운데의 반복 버튼을 켜면 지금 곡만 반복한다. 칸을 넘치는 제목은 `ScrollingText`가 실제 넘치는 길이를 재서 천천히 왕복하며 끝까지 보여 주고, 마우스를 올리면 멈추며, 움직임 줄이기 설정에서는 말줄임표와 툴팁으로 대신한다. 볼륨 슬라이더는 상시 노출하지 않고, 상단 볼륨 버튼을 누르면 그 버튼 바로 위에 세로 슬라이더가 뜬다(`absolute`라 카드 높이를 밀지 않고 위로 열려 진행바를 가리지 않는다. 바깥 클릭이나 ESC로 닫힌다). 720px 이하에서는 카드가 화면을 크게 가려서 원형 버튼으로 접어 두고 눌러야 펼쳐진다 — 카드는 `hidden` 속성 대신 조건부 렌더링으로 감춘다. `.music-card`의 `display: flex`가 UA 스타일시트의 `[hidden]`을 이기기 때문이다. YouTube 플레이어 컨테이너는 카드 밖에 있어 접어도 재생이 끊기지 않는다)
 - Fehe 배경 화면(설산·눈보라): `src/member/fehe/components/BgDeco/` (산맥 실루엣은 `RIDGES`의 SVG path, 눈을 뺀 풍경은 `Scenery`로 꺼내 인트로와 함께 씀)
