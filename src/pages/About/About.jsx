@@ -4,9 +4,10 @@ import RevealItem from '../../components/RevealItem/RevealItem'
 import feheProfile from '../../assets/images/team/fehe.png'
 import yukihaProfile from '../../assets/images/team/yukiha.png'
 import { SEO_DATA } from '../../seoData'
-import { YUKIHA_PROFILE_URL } from '../../externalLinks'
+import { YUKIHA_PROFILE_URL, NATSUMI_CLOUD_URL } from '../../externalLinks'
 import styles from './About.module.css'
 
+// links: 카드 아래에 위에서부터 차례로 붙는 링크. http(s)로 시작하면 외부 사이트라 새 탭으로 연다.
 const MEMBERS = [
   {
     name: '페헤',
@@ -14,7 +15,7 @@ const MEMBERS = [
     role: '총괄 및 개발',
     email: 'fehe@fehe.dev',
     photo: feheProfile,
-    profileUrl: '/member/fehe',
+    links: [{ label: '자기소개 보러가기', url: '/member/fehe' }],
   },
   {
     name: '유키하',
@@ -22,8 +23,12 @@ const MEMBERS = [
     role: '아이디어 제공 및 개발 피드백',
     email: 'yukiha@fehe.dev',
     photo: yukihaProfile,
-    // 유키하가 직접 운영하는 외부 자기소개 사이트(새 탭으로 열림)
-    profileUrl: YUKIHA_PROFILE_URL,
+    links: [
+      // 유키하가 직접 운영하는 외부 자기소개 사이트
+      { label: '자기소개 보러가기', url: YUKIHA_PROFILE_URL },
+      // 유키하가 만든 게임 팬 허브
+      { label: '나츠미 클라우드 보러가기', url: NATSUMI_CLOUD_URL },
+    ],
   },
 ]
 
@@ -64,21 +69,23 @@ function About() {
               <a href={`mailto:${member.email}`} className={styles.email}>
                 {member.email}
               </a>
-              {member.profileUrl &&
-                (/^https?:\/\//.test(member.profileUrl) ? (
+              {member.links?.map((link) =>
+                /^https?:\/\//.test(link.url) ? (
                   <a
-                    href={member.profileUrl}
+                    key={link.url}
+                    href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={styles.profileButton}
                   >
-                    자기소개 보러가기
+                    {link.label}
                   </a>
                 ) : (
-                  <Link to={member.profileUrl} className={styles.profileButton}>
-                    자기소개 보러가기
+                  <Link key={link.url} to={link.url} className={styles.profileButton}>
+                    {link.label}
                   </Link>
-                ))}
+                ),
+              )}
             </RevealItem>
           ))}
         </div>
