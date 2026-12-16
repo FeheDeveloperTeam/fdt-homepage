@@ -77,6 +77,13 @@ const PROJECTS = [
     link: '/utility/suneung',
   },
   {
+    category: 'general',
+    name: '방송 일정표 메이커',
+    description: SEO_DATA['/utility/stream-schedule'].description,
+    features: ['무료 템플릿 42종', '가로·정사각·세로·스토리 크기', 'PNG 저장·이미지 복사', '워터마크 없음', '휴방·합방 태그', '프로필·배경 사진'],
+    link: '/utility/stream-schedule',
+  },
+  {
     category: 'wiki',
     name: '마인크래프트 위키',
     description: SEO_DATA['/wiki/minecraft'].description,

@@ -1,0 +1,147 @@
+import { useMemo, useState } from 'react'
+import { Helmet } from 'react-helmet-async'
+import Seo from '../../../components/Seo/Seo'
+import { SEO_DATA, SITE_URL } from '../../../seoData'
+import Stage from '../components/Stage'
+import TemplatePanel from '../components/TemplatePanel'
+import SchedulePanel from '../components/SchedulePanel'
+import InfoPanel from '../components/InfoPanel'
+import StylePanel from '../components/StylePanel'
+import { useScheduleState } from '../useScheduleState'
+import { LAYOUT_COUNT, TEMPLATES } from '../templates/registry'
+import { SCHEDULE_FAQ, SCHEDULE_NAME, SCHEDULE_PATH } from '../scheduleMeta'
+
+const TABS = [
+  { id: 'template', label: '템플릿', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
+  { id: 'schedule', label: '일정', icon: 'M4 7h16M4 7v12a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7M4 7V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v1M8 3v4M16 3v4M8 12h3M8 16h6' },
+  { id: 'info', label: '정보', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20c1.4-3.5 4.4-5 8-5s6.6 1.5 8 5' },
+  { id: 'style', label: '꾸미기', icon: 'M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.6-1.3-.6-2.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3ZM7.5 11.5h.01M10 7.5h.01M15 7.5h.01' },
+]
+
+const STEPS = [
+  { t: '템플릿 고르기', d: `${LAYOUT_COUNT}가지 디자인에 색 조합까지 ${TEMPLATES.length}종. 썸네일에는 내가 적은 일정이 그대로 들어가 있어서 바로 비교할 수 있어요.` },
+  { t: '일정 적기', d: '요일마다 방송 시간·제목·분류를 적고, 쉬는 날은 「휴방」만 켜면 돼요. 다음 주에는 버튼 한 번으로 날짜만 넘어가요.' },
+  { t: 'PNG로 저장', d: '가로·정사각·세로·스토리 네 가지 크기로, 워터마크 없이 저장하거나 바로 복사해 붙여 넣을 수 있어요.' },
+]
+
+export default function MakerPage() {
+  const { state, actions, storageFull } = useScheduleState()
+  const [tab, setTab] = useState('template')
+  const seo = SEO_DATA[SCHEDULE_PATH]
+
+  const structuredData = useMemo(
+    () =>
+      JSON.stringify([
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: SCHEDULE_NAME,
+          alternateName: ['방송 스케줄표 만들기', '스트리머 방송 일정표', '방송 시간표 템플릿'],
+          url: `${SITE_URL}${SCHEDULE_PATH}`,
+          applicationCategory: 'DesignApplication',
+          operatingSystem: 'Web',
+          inLanguage: 'ko-KR',
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+          publisher: { '@type': 'Organization', name: 'FeheDeveloperTeam', url: SITE_URL },
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: SCHEDULE_FAQ.map((item) => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: { '@type': 'Answer', text: item.a },
+          })),
+        },
+      ]),
+    [],
+  )
+
+  return (
+    <>
+      <Seo title={seo.title} description={seo.description} path={SCHEDULE_PATH} />
+      <Helmet>
+        <script type="application/ld+json">{structuredData}</script>
+      </Helmet>
+
+      <section className="sm-intro">
+        <div>
+          <h1>
+            방송 일정표 <span>메이커</span>
+          </h1>
+          <p>
+            치지직·SOOP·유튜브·트위치 방송 스케줄표를 무료 템플릿 {TEMPLATES.length}종으로 바로 만들어요. 적은 일정이 모든 템플릿에
+            그대로 들어가니 고르기만 하면 돼요.
+          </p>
+        </div>
+        <ul className="sm-intro-stats" aria-label="한눈에 보기">
+          <li>
+            <b>{TEMPLATES.length}</b>템플릿
+          </li>
+          <li>
+            <b>4</b>가지 크기
+          </li>
+          <li>
+            <b>0</b>원 · 워터마크 없음
+          </li>
+        </ul>
+      </section>
+
+      <div className="sm-workspace">
+        <aside className="sm-side" aria-label="일정표 편집">
+          <div className="sm-tabs" role="tablist" aria-label="편집 메뉴">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                id={`sm-tab-${t.id}`}
+                aria-selected={tab === t.id}
+                aria-controls="sm-tabpanel"
+                className={tab === t.id ? 'is-on' : ''}
+                onClick={() => setTab(t.id)}
+              >
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <path d={t.icon} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <div className="sm-tabpanel" id="sm-tabpanel" role="tabpanel" aria-labelledby={`sm-tab-${tab}`}>
+            {tab === 'template' && <TemplatePanel state={state} actions={actions} />}
+            {tab === 'schedule' && <SchedulePanel state={state} actions={actions} />}
+            {tab === 'info' && <InfoPanel state={state} actions={actions} storageFull={storageFull} />}
+            {tab === 'style' && <StylePanel state={state} actions={actions} />}
+          </div>
+        </aside>
+        <Stage state={state} actions={actions} />
+      </div>
+
+      <section className="sm-section" aria-labelledby="sm-how">
+        <h2 id="sm-how">세 단계면 끝나요</h2>
+        <ol className="sm-steps">
+          {STEPS.map((s, i) => (
+            <li key={s.t}>
+              <span className="sm-step-no">{i + 1}</span>
+              <h3>{s.t}</h3>
+              <p>{s.d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="sm-section" aria-labelledby="sm-faq">
+        <h2 id="sm-faq">자주 묻는 질문</h2>
+        <div className="sm-faq">
+          {SCHEDULE_FAQ.map((item) => (
+            <details key={item.q}>
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </>
+  )
+}

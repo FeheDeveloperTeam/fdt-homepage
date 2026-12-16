@@ -14,6 +14,7 @@
 | Chiyumi | Discord 봇 소개, 관리자 도구, 길드 설정 | `src/DiscordBot/Chiyumi/ChiyumiApp.jsx` |
 | 네트워크 테스트 | IP, 왕복 지연, 다운로드 처리량 진단 | `src/utility/NetworkTest/NetworkTestApp.jsx` |
 | 수능 카운트다운 | 한국 시간 기준 수능 D-day, 앞으로 10년·원하는 학년도의 수능 날짜, 시험 당일 시간표 | `src/utility/Suneung/SuneungApp.jsx` |
+| 방송 일정표 메이커 | 스트리머용 주간 방송 일정표를 무료 템플릿 42종으로 만들어 PNG로 저장 | `src/utility/StreamSchedule/StreamScheduleApp.jsx` |
 | Minecraft 위키 | Java 문서, Bedrock 준비 페이지 | `src/wiki/Minecraft/MinecraftWikiApp.jsx` |
 | API | 인증, 관리자, 길드, 네트워크 진단 | `api/` |
 | 로컬·독립 서버 | API 핸들러 연결, Vite 미들웨어 또는 `dist` 제공 | `server/index.js` |
@@ -109,6 +110,7 @@ npm run build
 | --- | --- |
 | `/utility/network-test` | 네트워크 진단 |
 | `/utility/suneung` | 수능 카운트다운 (`?year=<학년도>`로 볼 수능 지정, 없으면 가장 가까운 수능) |
+| `/utility/stream-schedule` | 방송 일정표 메이커 |
 | `/wiki/minecraft` | 위키 홈 |
 | `/wiki/minecraft/java` | Java 문서 목록 |
 | `/wiki/minecraft/java/:slug` | Java 문서 상세 |
@@ -135,6 +137,15 @@ npm run build
 - 검색 노출: 노출이 많은 검색어(수능 디데이·수능 D-Day·수능 타이머·수능 카운트다운·「2027 수능」처럼 연도가 붙은 검색어·수능 시간표·수능 응원 문구)를 제목·설명·본문 제목에 자연스럽게 넣습니다. 문장은 `suneungSeo.js` 한 곳에서 만들고, `src/seoData.js`의 이 경로 항목은 getter라 서버 렌더도 요청 시점의 가장 가까운 수능 연도로 제목·설명을 씁니다(수능이 끝나면 다음 해로 자동 전환). 화면에는 연도별 질문이 들어간 FAQ(`components/Faq/`)를 「더 먼 수능 찾기」와 나란히 두고(넓은 화면에서 `.sn-grid--paired`의 subgrid로 두 칸의 제목 줄·본문 시작선을 맞춤), 같은 내용을 `FAQPage`와 `WebApplication` 구조화 데이터(JSON-LD, Helmet)로 넣습니다. 브라우저 탭 제목은 「수능 D-1 타이머 · 2027 수능 디데이」처럼 남은 날을 보여 줍니다.
 - 목록은 올해부터 10년 뒤 해까지 치르는 수능이고, 「더 먼 수능 찾기」는 학년도 또는 출생연도(학년도 − 19, 제때 입학 기준)로 올해 + 100학년도까지 고를 수 있습니다. 학년은 3월에 바뀌는 것으로 계산합니다.
 
+방송 일정표 메이커는 `src/utility/StreamSchedule/`이 담당하는 분리 페이지(자체 Header/Footer, `.schedule-app` 스코프)이고 백엔드 없이 브라우저에서만 동작합니다.
+
+- 화면: 왼쪽 탭(템플릿·일정·정보·꾸미기)에서 고르고 적으면 오른쪽 미리보기(`components/Stage.jsx`)에 바로 그려지고, 「PNG 저장」「2배 고화질」「이미지 복사」로 내보냅니다. 워터마크는 넣지 않습니다. 작업 내용은 `localStorage`의 `stream-schedule:v1`에 저장하고(용량이 넘치면 사진만 빼고 저장), 꾸미기 탭에서 JSON으로 내보내고 불러올 수 있습니다.
+- 데이터: `scheduleData.js`(크기 4종·태그·플랫폼·날짜 계산·`buildView`)와 `useScheduleState.js`. 날짜는 `YYYY-MM-DD` 문자열을 UTC로 계산하고 기본 주는 한국 시간 기준 이번 주 월요일입니다. 월/일 시작을 바꾸면 요일별 일정이 그대로 따라갑니다.
+- 템플릿: `templates/registry.js`에 레이아웃 14종 × 색 3가지 = 42종. 레이아웃마다 `Xxx.jsx`와 `xxx.css` 한 쌍이고, 색은 CSS 변수 묶음입니다. 템플릿은 늘 실제 크기(가로 1920×1080, 정사각 1080×1080, 세로 1080×1350, 스토리 1080×1920)로 그리고 미리보기·썸네일은 바깥에서 `transform`으로 줄입니다. 글자 크기는 루트 `--fs`(크기별 22·19·22·29px)에 맞춘 `em` 값이라 크기를 바꿔도 비율이 유지됩니다. 템플릿 루트 규칙은 `.st.st-레이아웃`으로 써야 `base.css`의 `.st` 바탕색을 이깁니다. 공통 부품 `Events`·`Platforms`(`templates/parts.jsx`)가 `접두어-events/-ev/-time/-what/-title/-tag`, `-platforms/-pf/-pf-name/-pf-text` 클래스를 쓰므로 템플릿 자체 클래스와 이름이 겹치지 않게 합니다(제목은 `-headline`).
+- 새 템플릿: 레이아웃 컴포넌트와 CSS를 만들고 `registry.js`에 색 묶음(`vars`, `TAGS_*`)·쓰는 글꼴(`fonts`)·분위기(`moods`)와 함께 등록합니다. 개발 서버에서만 `?qa=<템플릿 id>&size=wide|square|portrait|story`(실제 크기 한 장, `&data=long`은 긴 글 시험), `?qa=sheet&size=...&one=1&k=0.3`(한 화면에 모아 보기), `window.__qaExport()`(저장 결과 PNG)로 확인할 수 있고, 이 화면(`components/QaView.jsx`)은 배포 번들에 들어가지 않습니다.
+- 글꼴: `fonts.js`가 Google Fonts·Pretendard(jsDelivr 동적 서브셋)·직접 둔 갈무리(`public/fonts/galmuri/`, OFL)를 필요할 때 `<link>`로 붙입니다. 저장할 때는 그림에 실제로 나오는 글자가 든 unicode-range 조각만 data URL로 넣습니다(압축 CSS 끝에 `;`가 없어 직접 붙여 줌). 새 글꼴은 OFL 등 상업 이용이 되는 것만 쓰고 푸터와 FAQ의 글꼴 목록도 함께 고칩니다.
+- 저장(`exportImage.js`, html-to-image 1.11.13 고정): html-to-image는 계산된 스타일을 하나씩 옮기며 글자 크기를 「정수로 내림 − 0.1px」로 바꾸고, 너비·간격은 소수 셋째 자리에서 반올림된 값으로 옮겨 미리보기와 줄바꿈이 달라집니다. 그래서 저장하는 동안만 `getComputedStyle`을 감싸 `cssText`를 그대로 넘기고, 길이 값은 Chrome 배치 단위(1/64px)로 되돌리고, 화면에서 한 줄이던 글·칩 줄은 `nowrap`으로 묶습니다. Safari는 글꼴을 첫 그리기에서 놓쳐 두 번 그립니다. 라이브러리를 올리면 저장 결과를 꼭 다시 비교합니다.
+
 Java 문서 데이터와 상세 SEO 항목은 `src/wiki/Minecraft/javaWikiData.js`와 `src/seoData.js`에서 연결됩니다.
 
 ## 4. 스타일 구조
@@ -143,7 +154,7 @@ FDT 메인은 CSS Modules를 주로 사용하고 공통 토큰은 `src/styles/va
 
 `--color-status-ok` · `--color-status-warning` · `--color-status-critical`은 상태 표시 전용입니다. 계열(series) 색으로 재사용하지 않고, 색만으로 뜻을 전달하지 않도록 항상 글자 라벨과 함께 씁니다. 어두운 표면 기준 대비 3:1 이상, 정상 시야 인접 구분 ΔE 18.2를 확인한 값입니다.
 
-Fehe, Chiyumi, 네트워크 테스트, 수능 카운트다운, Minecraft 위키는 서로 다른 디자인 시스템입니다. 각 서브앱의 `index.css`와 `styles/variables.css`가 `.fehe-app`, `.chiyumi-app`, `.nettest-app`, `.suneung-app`, `.mcwiki-app` 루트 아래에서 `@scope`로 리셋과 토큰을 제한합니다. 서브앱 스타일을 수정할 때 이 경계를 벗어나는 전역 선택자를 추가하지 않아야 다른 영역과 충돌하지 않습니다.
+Fehe, Chiyumi, 네트워크 테스트, 수능 카운트다운, 방송 일정표 메이커, Minecraft 위키는 서로 다른 디자인 시스템입니다. 각 서브앱의 `index.css`와 `styles/variables.css`가 `.fehe-app`, `.chiyumi-app`, `.nettest-app`, `.suneung-app`, `.schedule-app`, `.mcwiki-app` 루트 아래에서 `@scope`로 리셋과 토큰을 제한합니다. 서브앱 스타일을 수정할 때 이 경계를 벗어나는 전역 선택자를 추가하지 않아야 다른 영역과 충돌하지 않습니다.
 
 반응형 변경에는 기존 미디어 쿼리와 `prefers-reduced-motion` 처리를 유지하고, 재사용 값은 해당 영역의 변수 파일에 먼저 추가합니다.
 
@@ -327,7 +338,7 @@ Fehe 오늘 방문자 수(`src/member/fehe/components/VisitorCount/`)는 Supabas
 - 유키하 자기소개 외부 주소: `src/externalLinks.js`의 `YUKIHA_PROFILE_URL` + `vercel.json`의 `redirects`, 나츠미 클라우드 링크는 같은 파일의 `NATSUMI_CLOUD_URL` (팀 소개 카드 링크 목록은 `src/pages/About/About.jsx`의 `links`) (예전 페이지 파일 `src/member/yukiha/`는 라우트에서 끊긴 채 보관)
 - Fehe 자기소개·경력·기술 데이터: `src/member/fehe/pages/HomePage/HomePage.jsx` (경력 항목의 `note`는 본문 아래 코드 주석(`// …`)처럼 작게 붙는 안내로, 전문대학교 항목은 학교·학과 이름을 졸업 후 공개한다는 안내에 쓰고 본문에는 「컴퓨터 계열 학과」로만 적는다. `duties`는 「라벨 + 설명」 한 줄씩, `works`는 분야별로 묶은 작업 목록이다. 라함 국가근로장학생(`2025년 3월 ~ 2027년 1월`)은 `works`로 인프라·웹 서비스(진행 중인 라함 ERP 시스템 개발과 다인아이앤씨의 다인 ERP 개발 포함)·자동화 세 분야에 작업 7개를 두고, 각 작업은 `title`과 선택 항목 `org`(작업한 곳·대상)로 표시한다. 넓은 화면에서는 분야가 왼쪽 열, 540px 이하에서는 작업 위로 올라간다. `SKILLS`(기술 스택)는 종류별 10분야(언어·프레임워크·라이브러리·DB·클라우드·서버 / OS·AI·도구·하드웨어·IDE / 에디터)로 나누고, React처럼 라이브러리는 「라이브러리」, Next.js·Spring Boot처럼 프레임워크는 「프레임워크」에 둔다. 배지에는 괄호 설명 없이 이름만 짧게 적는다(예: Ubuntu는 `Ubuntu 26.04` 하나). 분야마다 `cls`로 `HomePage.css`의 `.skill-badge.<cls>` 색을 고르며, 새 분야를 만들면 색 클래스도 함께 추가한다. `youtube`(`href`, `label`)는 카드 아래에 빨간 YouTube 바로가기 버튼을 붙이며, 2026. 11. 10부터 운영하는 AI 동물 쇼츠 채널 「물음표 동물원」(`@mureumpyo_zoo`) 항목에 쓴다)
 - 배포 설정: `vercel.json`
-- 페헤 3D 캐릭터 작업 파일: `3d-work/` (Blender 스크립트와 렌더, 임시 파일. `.gitignore`로 제외해 배포되지 않고, 결과물은 Google Drive에서 관리한다)
+- 페헤 3D 캐릭터 작업 파일: 저장소 밖 `E:\Cording\React\fdt-homepage-보관\3d-work\`로 옮겼다(2026-12-16, 예전 Vercel CLI 연결 정보 `.vercel/`도 같은 곳). 저장소 폴더는 GitHub과 같은 내용만 두고(`.claude/`, `.env`, `node_modules/`는 예외), 결과물은 Google Drive에서 관리한다. `.gitignore`의 `/3d-work/`·`.vercel` 줄은 다시 생겨도 올라가지 않게 남겨 둔다.
 
 ## 10. 문서 유지 체크리스트
 

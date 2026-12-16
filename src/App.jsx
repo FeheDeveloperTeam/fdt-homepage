@@ -18,6 +18,7 @@ const FeheApp = lazy(() => import('./member/fehe/FeheApp'))
 const ChiyumiApp = lazy(() => import('./DiscordBot/Chiyumi/ChiyumiApp'))
 const NetworkTestApp = lazy(() => import('./utility/NetworkTest/NetworkTestApp'))
 const SuneungApp = lazy(() => import('./utility/Suneung/SuneungApp'))
+const StreamScheduleApp = lazy(() => import('./utility/StreamSchedule/StreamScheduleApp'))
 const MinecraftWikiApp = lazy(() => import('./wiki/Minecraft/MinecraftWikiApp'))
 
 // 예전 /fehe 경로로 들어오는 북마크/링크를 새 /member/fehe 경로로 보내준다.
@@ -95,6 +96,14 @@ function App() {
           element={
             <Suspense fallback={null}>
               <SuneungApp />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/utility/stream-schedule/*"
+          element={
+            <Suspense fallback={null}>
+              <StreamScheduleApp />
             </Suspense>
           }
         />

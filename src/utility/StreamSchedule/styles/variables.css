@@ -1,0 +1,62 @@
+/*
+  방송 일정표 메이커 화면(도구 부분) 디자인 토큰. 템플릿 그림의 색은 templates/registry.js 팔레트가 따로 정한다.
+  밝은 화면은 디자인 툴처럼 연회색 작업대 위 흰 패널, 어두운 화면은 기기 설정을 따른다.
+  글자 대비는 본문·보조 글자 모두 바탕 대비 4.5:1 이상.
+*/
+@scope (.schedule-app) {
+  :scope {
+    --bg: #f3f3f7;
+    --panel: #ffffff;
+    --panel-2: #f6f6fa;
+    --ink: #17171f;
+    --ink-soft: #3b3b48;
+    --muted: #63636f;
+    --line: #e4e4ec;
+    --line-strong: #cfcfdb;
+    --accent: #6a4cff;
+    --accent-ink: #ffffff;
+    --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+    --logo-top: #4a2fe0;
+    --stage: #e8e8f0;
+    --stage-dot: rgba(23, 23, 31, 0.08);
+    --danger: #d6334a;
+    --focus: #2f6bff;
+    --shadow-sm: 0 1px 2px rgba(20, 20, 40, 0.06);
+    --shadow-md: 0 12px 32px -16px rgba(20, 20, 60, 0.28);
+    --shadow-lg: 0 30px 70px -30px rgba(20, 20, 60, 0.45);
+
+    --font-sans: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --header-h: 58px;
+    --side-w: 420px;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :scope {
+      --bg: #0f0f14;
+      --panel: #17171f;
+      --panel-2: #1d1d27;
+      --ink: #ededf3;
+      --ink-soft: #cfcfda;
+      --muted: #a0a0b0;
+      --line: #272733;
+      --line-strong: #383846;
+      --accent: #8d78ff;
+      --accent-ink: #120c2e;
+      --logo-top: #6a4cff;
+      --stage: #0a0a0e;
+      --stage-dot: rgba(255, 255, 255, 0.07);
+      --danger: #ff6b7f;
+      --focus: #7aa2ff;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+      --shadow-lg: 0 30px 70px -30px rgba(0, 0, 0, 0.85);
+      color-scheme: dark;
+    }
+  }
+}

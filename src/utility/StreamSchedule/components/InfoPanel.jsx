@@ -1,0 +1,176 @@
+import { useRef, useState } from 'react'
+import { PLATFORMS, readImageFile } from '../scheduleData'
+
+function Field({ label, children, hint }) {
+  return (
+    <label className="sm-field">
+      <span className="sm-field-label">{label}</span>
+      {children}
+      {hint && <span className="sm-hint">{hint}</span>}
+    </label>
+  )
+}
+
+export function ImagePicker({ value, onChange, maxSide, label, round, emptyText }) {
+  const inputRef = useRef(null)
+  const [error, setError] = useState('')
+  const pick = async (file) => {
+    setError('')
+    try {
+      onChange(await readImageFile(file, maxSide))
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+  return (
+    <div className="sm-image-picker">
+      <div className={`sm-image-preview${round ? ' is-round' : ''}`}>
+        {value ? <img src={value} alt="" /> : <span>{emptyText}</span>}
+      </div>
+      <div className="sm-image-actions">
+        <button type="button" className="sm-btn sm-btn--soft" onClick={() => inputRef.current?.click()}>
+          {value ? '바꾸기' : `${label} 올리기`}
+        </button>
+        {value && (
+          <button type="button" className="sm-link-btn" onClick={() => onChange('')}>
+            지우기
+          </button>
+        )}
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => {
+            pick(e.target.files?.[0])
+            e.target.value = ''
+          }}
+        />
+      </div>
+      {error && <p className="sm-error">{error}</p>}
+    </div>
+  )
+}
+
+export default function InfoPanel({ state, actions, storageFull }) {
+  const { update } = actions
+  const unused = PLATFORMS.filter((p) => !state.platforms.some((x) => x.id === p.id))
+
+  const setPlatform = (id, patch) =>
+    update((s) => ({ platforms: s.platforms.map((p) => (p.id === id ? { ...p, ...patch } : p)) }))
+
+  return (
+    <div className="sm-panel-body">
+      <section className="sm-group">
+        <h3 className="sm-group-title">일정표 글자</h3>
+        <Field label="제목">
+          <input className="sm-input" value={state.title} maxLength={40} onChange={(e) => update({ title: e.target.value })} />
+        </Field>
+        <div className="sm-field-row">
+          <Field label="방송인 이름">
+            <input className="sm-input" value={state.name} maxLength={24} onChange={(e) => update({ name: e.target.value })} />
+          </Field>
+          <Field label="아이디·한 줄 소개">
+            <input
+              className="sm-input"
+              value={state.handle}
+              maxLength={40}
+              placeholder="@아이디"
+              onChange={(e) => update({ handle: e.target.value })}
+            />
+          </Field>
+        </div>
+        <Field label="공지 문구" hint="일정표 아래쪽에 작게 들어가요. 비워 두면 빠져요.">
+          <textarea
+            className="sm-input sm-textarea"
+            rows={2}
+            value={state.notice}
+            maxLength={120}
+            onChange={(e) => update({ notice: e.target.value })}
+          />
+        </Field>
+        <div className="sm-field-row">
+          <Field label="휴방 표시">
+            <input className="sm-input" value={state.offLabel} maxLength={12} onChange={(e) => update({ offLabel: e.target.value })} />
+          </Field>
+          <Field label="시간 기준">
+            <input
+              className="sm-input"
+              value={state.timezone}
+              maxLength={12}
+              placeholder="KST"
+              onChange={(e) => update({ timezone: e.target.value })}
+            />
+          </Field>
+        </div>
+        <label className="sm-check">
+          <input type="checkbox" checked={state.showDates} onChange={(e) => update({ showDates: e.target.checked })} />
+          요일 옆에 날짜 보이기
+        </label>
+      </section>
+
+      <section className="sm-group">
+        <h3 className="sm-group-title">프로필 사진</h3>
+        <ImagePicker
+          value={state.avatar}
+          onChange={(avatar) => update({ avatar })}
+          maxSide={480}
+          label="사진"
+          round
+          emptyText={state.name.slice(0, 1) || '?'}
+        />
+        <p className="sm-hint">없으면 이름 첫 글자로 그려요. 사진은 이 브라우저 안에만 저장돼요.</p>
+        {storageFull && <p className="sm-error">사진이 커서 브라우저에 다 저장하지 못했어요. 새로고침하면 사진만 빠질 수 있어요.</p>}
+      </section>
+
+      <section className="sm-group">
+        <h3 className="sm-group-title">방송 채널</h3>
+        <ul className="sm-platforms">
+          {state.platforms.map((p) => {
+            const meta = PLATFORMS.find((x) => x.id === p.id)
+            return (
+              <li key={p.id} className={`sm-platform${p.on ? '' : ' is-off'}`}>
+                <label className="sm-check">
+                  <input type="checkbox" checked={p.on} onChange={(e) => setPlatform(p.id, { on: e.target.checked })} />
+                  {meta.label}
+                </label>
+                <input
+                  className="sm-input"
+                  value={p.text}
+                  maxLength={40}
+                  placeholder="채널 이름 또는 주소"
+                  aria-label={`${meta.label} 채널 이름`}
+                  onChange={(e) => setPlatform(p.id, { text: e.target.value })}
+                />
+                <button
+                  type="button"
+                  className="sm-icon-btn"
+                  aria-label={`${meta.label} 빼기`}
+                  onClick={() => update((s) => ({ platforms: s.platforms.filter((x) => x.id !== p.id) }))}
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                  </svg>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        {unused.length > 0 && (
+          <div className="sm-chips sm-chips--add">
+            {unused.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className="sm-chip"
+                onClick={() => update((s) => ({ platforms: [...s.platforms, { id: p.id, on: true, text: '' }] }))}
+              >
+                + {p.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}

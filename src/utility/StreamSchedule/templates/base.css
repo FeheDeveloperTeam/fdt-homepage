@@ -1,0 +1,54 @@
+/*
+  모든 일정표 템플릿의 공통 바탕.
+  .st 노드는 늘 실제 출력 크기(예: 1920×1080 px)로 그려지고, 미리보기·썸네일은 바깥에서 transform으로 줄인다.
+  PNG로 저장할 때는 계산된 스타일이 그대로 복사되므로 여기 값이 곧 결과물이다.
+*/
+@scope (.schedule-app) {
+  .st {
+    position: relative;
+    flex: none;
+    overflow: hidden;
+    isolation: isolate;
+    font-size: var(--fs);
+    line-height: 1.3;
+    text-align: left;
+    color: var(--ink);
+    background: var(--bg);
+    font-family: var(--font-body, 'Pretendard Variable', Pretendard, sans-serif);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-variant-numeric: tabular-nums;
+  }
+  .st *, .st *::before, .st *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  .st ul, .st ol { list-style: none; }
+  .st img { display: block; max-width: none; height: auto; }
+  .st svg { display: block; flex: none; }
+
+  .st[data-size='wide'] { --fs: 22px; }
+  .st[data-size='square'] { --fs: 19px; }
+  .st[data-size='portrait'] { --fs: 22px; }
+  .st[data-size='story'] { --fs: 29px; }
+
+  /* 직접 올린 배경 사진. 템플릿 바탕색을 덮어 글자가 잘 읽히게 한다. */
+  .st-photo { position: absolute; inset: 0; z-index: 0; background-size: cover; background-position: center; }
+  .st-photo::after { content: ''; position: absolute; inset: 0; background: var(--photo-tint, var(--bg)); opacity: var(--dim, 0.55); }
+  .st-layer { position: relative; z-index: 1; width: 100%; height: 100%; }
+
+  /* 방송 분류 색. 팔레트가 --tag-* 값을 정한다. */
+  .st [data-tag] { --tag: var(--accent); }
+  .st [data-tag='talk'] { --tag: var(--tag-talk, var(--accent)); }
+  .st [data-tag='game'] { --tag: var(--tag-game, var(--accent)); }
+  .st [data-tag='music'] { --tag: var(--tag-music, var(--accent)); }
+  .st [data-tag='collab'] { --tag: var(--tag-collab, var(--accent)); }
+  .st [data-tag='content'] { --tag: var(--tag-content, var(--accent)); }
+  .st [data-tag='special'] { --tag: var(--tag-special, var(--accent)); }
+  .st [data-tag='art'] { --tag: var(--tag-art, var(--accent)); }
+  .st [data-tag='watch'] { --tag: var(--tag-watch, var(--accent)); }
+  .st [data-tag='custom'] { --tag: var(--accent); }
+
+  .st .clamp1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .st .clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}

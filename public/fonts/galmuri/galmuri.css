@@ -1,0 +1,19 @@
+/*
+ * Galmuri11 — Copyright (c) 2019–2025 Lee Minseo (quiple@quiple.dev),
+ * with Reserved Font Name "Galmuri". SIL Open Font License 1.1 (OFL.txt).
+ * 방송 일정표 메이커의 픽셀 RPG 템플릿용. galmuri@2.40.3 배포본의 woff2를 그대로 옮겼다.
+ */
+@font-face {
+  font-family: Galmuri11;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./Galmuri11.woff2') format('woff2');
+}
+@font-face {
+  font-family: Galmuri11;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./Galmuri11-Bold.woff2') format('woff2');
+}

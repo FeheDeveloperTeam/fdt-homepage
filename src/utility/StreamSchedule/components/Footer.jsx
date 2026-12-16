@@ -1,0 +1,19 @@
+import { Link } from 'react-router-dom'
+
+export default function Footer() {
+  return (
+    <footer className="sm-footer">
+      <div className="sm-footer-inner">
+        <p>
+          템플릿 글꼴: Pretendard, 갈무리(Galmuri), 검은고딕, 도현, 주아, 개구, 나눔손글씨 펜, 고운바탕, 나눔명조, 오르빗,
+          송명, 구기 — 모두 SIL Open Font License.
+        </p>
+        <p className="sm-footer-row">
+          <span>© {new Date().getFullYear()} FeheDeveloperTeam</span>
+          <Link to="/privacy">개인정보 처리방침</Link>
+          <Link to="/projects/general">다른 도구 보기</Link>
+        </p>
+      </div>
+    </footer>
+  )
+}

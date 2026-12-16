@@ -97,7 +97,9 @@ p:where(:not(.fehe-app, .fehe-app *)) {
       .nettest-app,
       .nettest-app *,
       .suneung-app,
-      .suneung-app *
+      .suneung-app *,
+      .schedule-app,
+      .schedule-app *
     )
   ):focus-visible {
   outline: 3px solid var(--color-focus);
