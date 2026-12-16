@@ -81,13 +81,6 @@
   }
   .st-neon .n-day:nth-child(even) { --c: var(--accent2); }
   .st-neon .n-day { position: relative; }
-  .st-neon .n-day > :not(.n-big) { position: relative; z-index: 1; }
-  .st-neon .n-big {
-    position: absolute; right: 0.15em; bottom: -0.12em;
-    font-family: var(--display); font-size: 5em; line-height: 1;
-    color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--c) 45%, transparent);
-  }
-  .st-neon[data-mode='rows'] .n-big { font-size: 3em; bottom: -0.05em; right: 0.3em; }
   .st-neon .n-dayhead { display: flex; flex-direction: column; gap: 0.2em; }
   .st-neon .n-dow { font-size: 1.7em; font-weight: 850; letter-spacing: 0.1em; color: var(--c); text-shadow: 0 0 0.45em var(--c); line-height: 1.05; }
   .st-neon .n-dowko { display: flex; gap: 0.5em; font-size: 0.86em; font-weight: 700; color: var(--muted); }
@@ -115,7 +108,7 @@
   .st-neon[data-mode='rows'] .n-dow { font-size: 1.4em; }
   .st-neon[data-mode='rows'] .n-events { flex: 1; min-width: 0; gap: 0.35em; }
   .st-neon[data-mode='rows'] .n-ev { flex-direction: row; align-items: center; gap: 0.85em; }
-  .st-neon[data-mode='rows'] .n-time { flex: none; width: 3.4em; font-size: 1.15em; }
+  .st-neon[data-mode='rows'] .n-time { flex: none; min-width: 3.4em; font-size: 1.15em; }
   .st-neon[data-mode='rows'] .n-what { flex: 1; min-width: 0; }
   .st-neon[data-mode='rows'] .n-title { -webkit-line-clamp: 1; }
   .st-neon[data-mode='rows'] .n-tag { flex: none; }
@@ -129,4 +122,11 @@
   .st-neon .n-pf-text { font-weight: 700; }
   .st-neon:not([data-size='wide']) .n-foot { flex-direction: column; align-items: stretch; gap: 0.8em; }
   .st-neon:not([data-size='wide']) .n-platforms { justify-content: flex-start; max-width: none; }
+}
+@scope (.schedule-app) {
+  /* 세로형에서 제목이 길면 글자를 줄이고, 하루 3개인 줄은 촘촘하게 */
+  .st-neon[data-title-long]:not([data-size='wide']) .n-headline { font-size: 2.5em; }
+  .st-neon[data-mode='rows'] .n-events[data-count='3'] { gap: 0.05em; }
+  .st-neon[data-mode='rows'] .n-events[data-count='3'] .n-time { font-size: 0.95em; }
+  .st-neon[data-mode='rows'] .n-events[data-count='3'] .n-title { font-size: 0.9em; line-height: 1.2; }
 }

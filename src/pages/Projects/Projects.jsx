@@ -80,7 +80,7 @@ const PROJECTS = [
     category: 'general',
     name: '방송 일정표 메이커',
     description: SEO_DATA['/utility/stream-schedule'].description,
-    features: ['무료 템플릿 42종', '가로·정사각·세로·스토리 크기', 'PNG 저장·이미지 복사', '워터마크 없음', '휴방·합방 태그', '프로필·배경 사진'],
+    features: ['게임 방송 테마 14가지 카테고리', '무료 템플릿 42종', '가로·정사각·세로·스토리 크기', '글자색 바꾸기', 'PNG 저장·워터마크 없음', '처음 쓰는 사람용 사용법 안내'],
     link: '/utility/stream-schedule',
   },
   {

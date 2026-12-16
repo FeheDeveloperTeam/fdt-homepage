@@ -63,9 +63,6 @@
   .st-pixel[data-mode='rows'] .px-days { grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 1.05em; }
   .st-pixel[data-size='square'] .px-days { gap: 0.95em; }
   .st-pixel .px-day { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
-  .st-pixel .px-day > :not(.px-big) { position: relative; z-index: 1; }
-  .st-pixel .px-big { position: absolute; right: 0.25em; bottom: 0.1em; font-size: 4.2em; font-weight: 700; line-height: 1; color: var(--ink); opacity: 0.08; }
-  .st-pixel[data-mode='rows'] .px-big { font-size: 2.6em; }
   .st-pixel .px-dayhead {
     display: flex; align-items: baseline; gap: 0.45em; padding: 0.5em 0.75em;
     background: var(--frame); color: var(--panel);
@@ -95,7 +92,7 @@
   .st-pixel[data-mode='rows'] .px-date { margin-left: 0; }
   .st-pixel[data-mode='rows'] .px-events { flex: 1; min-width: 0; justify-content: center; gap: 0.3em; padding: 0.3em 1em; }
   .st-pixel[data-mode='rows'] .px-ev { flex-direction: row; align-items: center; gap: 0.8em; }
-  .st-pixel[data-mode='rows'] .px-time { flex: none; width: 4.6em; }
+  .st-pixel[data-mode='rows'] .px-time { flex: none; min-width: 4.6em; }
   .st-pixel[data-mode='rows'] .px-what { flex: 1; min-width: 0; }
   .st-pixel[data-mode='rows'] .px-title { -webkit-line-clamp: 1; }
   .st-pixel[data-mode='rows'] .px-tag { align-self: center; flex: none; }
@@ -114,4 +111,11 @@
   .st-pixel:not([data-size='wide']) .px-foot { flex-direction: column; align-items: stretch; gap: 1.2em; }
   .st-pixel:not([data-size='wide']) .px-platforms { justify-content: flex-start; max-width: none; }
   .st-pixel[data-size='wide'] .px-platforms { flex-wrap: nowrap; }
+}
+@scope (.schedule-app) {
+  /* 하루 3개인 줄 배치: 간격과 글자를 줄여 칸 안에 넣는다 */
+  .st-pixel[data-mode='rows'] .px-events[data-count='3'] { gap: 0; padding-top: 0.15em; padding-bottom: 0.15em; }
+  .st-pixel[data-mode='rows'] .px-events[data-count='3'] .px-time { font-size: 0.9em; }
+  .st-pixel[data-mode='rows'] .px-events[data-count='3'] .px-title { font-size: 0.88em; line-height: 1.2; }
+  .st-pixel[data-mode='rows'] .px-events[data-count='3'] .px-tag { font-size: 0.66em; }
 }

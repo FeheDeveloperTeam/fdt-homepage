@@ -13,7 +13,7 @@ export default function Editorial({ state, view }) {
             VOL.{view.week} · {view.year}
           </span>
         </div>
-        <div className="ed-headline">{state.title}</div>
+        <div className="ed-headline st-headline">{state.title}</div>
         <div className="ed-deck">
           {view.range}
           {state.timezone && <> · {state.timezone} 기준</>}
@@ -22,7 +22,7 @@ export default function Editorial({ state, view }) {
         <figure className="ed-figure">
           <Avatar state={state} view={view} className="ed-avatar" />
           <figcaption>
-            <b>{state.name}</b>
+            <b className="st-name">{state.name}</b>
             {state.handle && <span>{state.handle}</span>}
           </figcaption>
         </figure>
@@ -33,7 +33,7 @@ export default function Editorial({ state, view }) {
       </header>
 
       <section className="ed-table">
-        <ol className="ed-days">
+        <ol className="ed-days st-days">
           {view.days.map((day) => (
             <li key={day.key} className={dayClass('ed', day)}>
               <div className="ed-dayhead">

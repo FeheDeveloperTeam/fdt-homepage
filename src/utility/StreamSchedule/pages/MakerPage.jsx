@@ -7,6 +7,8 @@ import TemplatePanel from '../components/TemplatePanel'
 import SchedulePanel from '../components/SchedulePanel'
 import InfoPanel from '../components/InfoPanel'
 import StylePanel from '../components/StylePanel'
+import Tour from '../components/Tour'
+import { tourSeen } from '../tourStore'
 import { useScheduleState } from '../useScheduleState'
 import { LAYOUT_COUNT, TEMPLATES } from '../templates/registry'
 import { SCHEDULE_FAQ, SCHEDULE_NAME, SCHEDULE_PATH } from '../scheduleMeta'
@@ -19,14 +21,16 @@ const TABS = [
 ]
 
 const STEPS = [
-  { t: '템플릿 고르기', d: `${LAYOUT_COUNT}가지 디자인에 색 조합까지 ${TEMPLATES.length}종. 썸네일에는 내가 적은 일정이 그대로 들어가 있어서 바로 비교할 수 있어요.` },
-  { t: '일정 적기', d: '요일마다 방송 시간·제목·분류를 적고, 쉬는 날은 「휴방」만 켜면 돼요. 다음 주에는 버튼 한 번으로 날짜만 넘어가요.' },
+  { t: '디자인 고르기', d: `이스포츠·택티컬 HUD·인벤토리처럼 게임 감성 디자인 ${LAYOUT_COUNT}가지 카테고리, 색 조합까지 ${TEMPLATES.length}종. 썸네일에는 내가 적은 일정이 그대로 들어가 있어요.` },
+  { t: '일정 적기', d: '요일마다 방송 시간·제목·분류(랭크·시참·대회·합방 등)를 적고, 쉬는 날은 「휴방」만 켜면 돼요. 다음 주에는 버튼 한 번으로 날짜만 넘어가요.' },
   { t: 'PNG로 저장', d: '가로·정사각·세로·스토리 네 가지 크기로, 워터마크 없이 저장하거나 바로 복사해 붙여 넣을 수 있어요.' },
 ]
 
 export default function MakerPage() {
   const { state, actions, storageFull } = useScheduleState()
   const [tab, setTab] = useState('template')
+  // 처음 들어온 사람에게는 사용법 안내를 꼭 띄운다(건너뛰기 가능). 「사용법」 버튼으로 다시 볼 수 있다.
+  const [touring, setTouring] = useState(() => !tourSeen())
   const seo = SEO_DATA[SCHEDULE_PATH]
 
   const structuredData = useMemo(
@@ -70,16 +74,23 @@ export default function MakerPage() {
             방송 일정표 <span>메이커</span>
           </h1>
           <p>
-            치지직·SOOP·유튜브·트위치 방송 스케줄표를 무료 템플릿 {TEMPLATES.length}종으로 바로 만들어요. 적은 일정이 모든 템플릿에
-            그대로 들어가니 고르기만 하면 돼요.
+            게임 방송 스트리머를 위한 주간 방송 스케줄표. 이스포츠 중계 그래픽, 작전 브리핑 HUD, 아이템 인벤토리, 아케이드 점수판 같은
+            디자인 {LAYOUT_COUNT}가지 카테고리 · {TEMPLATES.length}종을 무료로 써요.
           </p>
+          <button type="button" className="sm-help-btn" data-tour="help" onClick={() => setTouring(true)}>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" strokeWidth="1.9" />
+              <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+            </svg>
+            사용법
+          </button>
         </div>
         <ul className="sm-intro-stats" aria-label="한눈에 보기">
           <li>
-            <b>{TEMPLATES.length}</b>템플릿
+            <b>{LAYOUT_COUNT}</b>카테고리
           </li>
           <li>
-            <b>4</b>가지 크기
+            <b>{TEMPLATES.length}</b>템플릿
           </li>
           <li>
             <b>0</b>원 · 워터마크 없음
@@ -117,6 +128,8 @@ export default function MakerPage() {
         </aside>
         <Stage state={state} actions={actions} />
       </div>
+
+      {touring && <Tour onClose={() => setTouring(false)} setTab={setTab} />}
 
       <section className="sm-section" aria-labelledby="sm-how">
         <h2 id="sm-how">세 단계면 끝나요</h2>

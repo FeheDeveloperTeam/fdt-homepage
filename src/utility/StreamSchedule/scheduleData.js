@@ -4,6 +4,21 @@
 export const STORAGE_KEY = 'stream-schedule:v1'
 export const MAX_EVENTS = 3
 
+// 글자 수 제한. 모든 템플릿·모든 크기에서 가장 넓은 한글로 꽉 채워도 칸이 넘치거나 겹치지 않는 길이로 맞췄다.
+// 늘리려면 ?qa=sheet&data=max 점검 화면에서 모든 크기를 다시 확인한다.
+export const LIMITS = {
+  title: 16,
+  name: 10,
+  handle: 20,
+  notice: 60,
+  time: 6,
+  eventTitle: 20,
+  tagText: 4,
+  offLabel: 4,
+  timezone: 5,
+  platform: 20,
+}
+
 // 결과 이미지 크기. 가로 16:9는 열(column) 배치, 나머지는 줄(row) 배치가 기본이다.
 export const SIZES = [
   { id: 'wide', label: '가로 16:9', w: 1920, h: 1080, hint: 'X(트위터)·유튜브 커뮤니티·디스코드 공지' },
@@ -15,10 +30,14 @@ export const sizeOf = (id) => SIZES.find((s) => s.id === id) || SIZES[0]
 
 // 방송 분류. 템플릿마다 색을 다르게 입히고, 「없음」은 표시하지 않는다.
 export const TAGS = [
-  { id: 'talk', label: '소통' },
   { id: 'game', label: '게임' },
-  { id: 'music', label: '노래' },
+  { id: 'rank', label: '랭크' },
+  { id: 'scrim', label: '시참' },
+  { id: 'tourney', label: '대회' },
+  { id: 'newgame', label: '신작' },
   { id: 'collab', label: '합방' },
+  { id: 'talk', label: '소통' },
+  { id: 'music', label: '노래' },
   { id: 'content', label: '콘텐츠' },
   { id: 'special', label: '특집' },
   { id: 'art', label: '그림' },
@@ -91,13 +110,13 @@ const ev = (time, title, tag = 'none', tagText = '') => ({ id: newId(), time, ti
 // 처음 열었을 때 보이는 예시. 모든 템플릿이 이 정도 분량에서 보기 좋게 맞춰져 있다.
 export function sampleDays() {
   return [
-    { off: false, events: [ev('20:00', '월요일엔 저스트 채팅', 'talk')] },
-    { off: false, events: [ev('21:00', '신작 공포게임 정주행', 'game')] },
+    { off: false, events: [ev('20:00', '랭크 승급전 도전', 'rank')] },
+    { off: false, events: [ev('21:00', '신작 공포게임 정주행', 'newgame')] },
     { off: true, events: [] },
-    { off: false, events: [ev('20:00', '신청곡 노래 방송', 'music')] },
-    { off: false, events: [ev('22:00', '시청자 참여 내전', 'game'), ev('24:00', '심야 라디오', 'talk')] },
-    { off: false, events: [ev('14:00', '낮방 · 팬아트 그리기', 'art'), ev('21:00', '친구들과 합방', 'collab')] },
-    { off: false, events: [ev('19:00', '주간 정산 토크', 'special')] },
+    { off: false, events: [ev('20:00', '레트로 게임 1회차', 'game')] },
+    { off: false, events: [ev('22:00', '시청자 참여 내전', 'scrim'), ev('24:00', '심야 잡담', 'talk')] },
+    { off: false, events: [ev('14:00', '스트리머 대회 본선', 'tourney'), ev('21:00', '친구들과 합방', 'collab')] },
+    { off: false, events: [ev('19:00', '주간 하이라이트 보기', 'watch')] },
   ]
 }
 
@@ -108,9 +127,11 @@ export function emptyDays() {
 export function createDefaultState() {
   return {
     v: 1,
-    templateId: 'clean-sky',
+    templateId: 'esports-champion',
     size: 'wide',
     accent: '',
+    titleColor: '',
+    textColor: '',
     title: '이번 주 방송 일정',
     name: '하늘이',
     handle: '@haneul_live',
@@ -137,10 +158,10 @@ function sanitizeEvent(raw) {
   const tag = TAGS.some((t) => t.id === e.tag) ? e.tag : 'none'
   return {
     id: typeof e.id === 'string' ? e.id : newId(),
-    time: String(e.time ?? '').slice(0, 20),
-    title: String(e.title ?? '').slice(0, 60),
+    time: String(e.time ?? '').slice(0, LIMITS.time),
+    title: String(e.title ?? '').slice(0, LIMITS.eventTitle),
     tag,
-    tagText: String(e.tagText ?? '').slice(0, 10),
+    tagText: String(e.tagText ?? '').slice(0, LIMITS.tagText),
   }
 }
 
@@ -160,23 +181,26 @@ export function normalizeState(raw) {
     ? raw.platforms
         .filter((p) => p && PLATFORMS.some((x) => x.id === p.id))
         .slice(0, PLATFORMS.length)
-        .map((p) => ({ id: p.id, on: Boolean(p.on), text: String(p.text ?? '').slice(0, 40) }))
+        .map((p) => ({ id: p.id, on: Boolean(p.on), text: String(p.text ?? '').slice(0, LIMITS.platform) }))
     : base.platforms
   const image = (value) => (typeof value === 'string' && value.startsWith('data:image/') ? value : '')
+  const hex = (value) => (/^#[0-9a-f]{6}$/i.test(value || '') ? value : '')
   return {
     v: 1,
     templateId: text(raw.templateId, base.templateId, 40),
     size: SIZES.some((s) => s.id === raw.size) ? raw.size : base.size,
-    accent: /^#[0-9a-f]{6}$/i.test(raw.accent || '') ? raw.accent : '',
-    title: text(raw.title, base.title, 40),
-    name: text(raw.name, base.name, 24),
-    handle: text(raw.handle, base.handle, 40),
+    accent: hex(raw.accent),
+    titleColor: hex(raw.titleColor),
+    textColor: hex(raw.textColor),
+    title: text(raw.title, base.title, LIMITS.title),
+    name: text(raw.name, base.name, LIMITS.name),
+    handle: text(raw.handle, base.handle, LIMITS.handle),
     start: parseYmd(raw.start) ? raw.start : base.start,
     weekStartsOn: raw.weekStartsOn === 0 ? 0 : 1,
     showDates: raw.showDates !== false,
-    offLabel: text(raw.offLabel, base.offLabel, 12),
-    timezone: text(raw.timezone, base.timezone, 12),
-    notice: text(raw.notice, base.notice, 120),
+    offLabel: text(raw.offLabel, base.offLabel, LIMITS.offLabel),
+    timezone: text(raw.timezone, base.timezone, LIMITS.timezone),
+    notice: text(raw.notice, base.notice, LIMITS.notice),
     avatar: image(raw.avatar),
     bg: image(raw.bg),
     bgDim: Number.isFinite(raw.bgDim) ? Math.min(90, Math.max(0, raw.bgDim)) : base.bgDim,
@@ -246,11 +270,17 @@ export function buildView(state) {
       events,
     }
   })
+  // 일정이 많은 주는 요일 칸 글자를 조금 줄여서 칸 밖으로 넘치지 않게 한다(0 보통, 1 조금, 2 많이).
+  const counts = days.map((d) => d.events.length)
+  const total = counts.reduce((a, b) => a + b, 0)
+  const full = counts.filter((n) => n >= 3).length
+  const dense = full >= 3 || total >= 15 ? 2 : full >= 1 || total >= 11 ? 1 : 0
   const first = days[0]
   const last = days[6]
   const startDate = parseYmd(state.start)
   return {
     days,
+    dense,
     range: `${first.m}.${first.dd} — ${last.m}.${last.dd}`,
     rangeShort: `${first.md} - ${last.md}`,
     year: startDate.getUTCFullYear(),

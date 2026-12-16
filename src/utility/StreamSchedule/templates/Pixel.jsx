@@ -14,7 +14,7 @@ export default function Pixel({ state, view }) {
           </div>
           <div className="px-stats">
             <div className="px-name">
-              {state.name} <span>LV.{view.week}</span>
+              <span className="st-name">{state.name}</span> <span>LV.{view.week}</span>
             </div>
             {state.handle && <div className="px-handle">{state.handle}</div>}
             <div className="px-bar">
@@ -28,11 +28,11 @@ export default function Pixel({ state, view }) {
         </div>
         <div className="px-box px-quest">
           <div className="px-label">QUEST LOG · {view.range}</div>
-          <div className="px-headline">{state.title}</div>
+          <div className="px-headline st-headline">{state.title}</div>
         </div>
       </header>
 
-      <ol className="px-days">
+      <ol className="px-days st-days">
         {view.days.map((day) => (
           <li key={day.key} className={`px-box ${dayClass('px', day)}`}>
             <div className="px-dayhead">
@@ -53,7 +53,6 @@ export default function Pixel({ state, view }) {
             ) : (
               <Events day={day} p="px" />
             )}
-            {state.showDates && <span className="px-big" aria-hidden="true">{day.dd}</span>}
           </li>
         ))}
       </ol>

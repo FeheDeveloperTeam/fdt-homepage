@@ -1,0 +1,119 @@
+@scope (.schedule-app) {
+  .st.st-patch {
+    --tech: 'Chakra Petch', 'Pretendard Variable', sans-serif;
+    background:
+      radial-gradient(60% 60% at 100% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+      var(--bg);
+  }
+  .st-patch .pt-wrap { display: grid; grid-template-columns: 29em minmax(0, 1fr); gap: 2.4em; padding: 2.6em 3.2em; }
+  .st-patch:not([data-size='wide']) .pt-wrap { display: flex; flex-direction: column; gap: 1.4em; padding: 2.4em 2.5em 2.2em; }
+  .st-patch[data-size='story'] .pt-wrap { padding: 4em 2.1em 3.2em; gap: 1.5em; }
+
+  /* 왼쪽 배너 */
+  .st-patch .pt-hero {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: 1.1em; min-width: 0;
+    padding: 2em 2em 1.8em; border-radius: 1.2em; color: var(--on-accent);
+    background: linear-gradient(160deg, var(--accent), var(--accent-deep));
+  }
+  .st-patch .pt-hero-art {
+    position: absolute; inset: 0; z-index: -1;
+    background:
+      radial-gradient(circle at 110% 35%, transparent 0 7em, color-mix(in srgb, var(--on-accent) 14%, transparent) 7em 7.15em, transparent 7.15em 10em, color-mix(in srgb, var(--on-accent) 10%, transparent) 10em 10.12em, transparent 10.12em),
+      repeating-linear-gradient(-55deg, color-mix(in srgb, var(--on-accent) 7%, transparent) 0 0.1em, transparent 0.1em 1.1em);
+  }
+  .st-patch .pt-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 1em; white-space: nowrap; }
+  .st-patch .pt-pill { padding: 0.25em 0.8em; font-family: var(--tech); font-weight: 700; font-size: 0.85em; letter-spacing: 0.14em; color: var(--accent-deep); background: var(--on-accent); border-radius: 999px; }
+  .st-patch .pt-range { font-family: var(--tech); font-weight: 700; font-size: 0.9em; letter-spacing: 0.06em; opacity: 0.85; }
+  .st-patch .pt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6em; margin-top: 0.8em; }
+  .st-patch .pt-stats div { padding: 0.7em 0.9em; border-radius: 0.6em; background: color-mix(in srgb, var(--on-accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--on-accent) 22%, transparent); }
+  .st-patch .pt-stats dt { font-size: 0.72em; font-weight: 800; opacity: 0.8; }
+  .st-patch .pt-stats dd { font-family: var(--tech); font-weight: 700; font-size: 2em; line-height: 1.1; }
+  .st-patch .pt-version { margin-top: auto; font-family: var(--tech); font-weight: 700; font-size: 5.6em; line-height: 0.95; letter-spacing: -0.02em; white-space: nowrap; }
+  .st-patch .pt-version small { display: block; font-size: 0.2em; letter-spacing: 0.3em; opacity: 0.75; }
+  .st-patch .pt-headline { font-size: 2.5em; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; color: var(--on-accent); }
+  .st-patch .pt-dev { display: flex; align-items: center; gap: 0.9em; margin-top: 0.6em; padding-top: 1.1em; border-top: 1px solid color-mix(in srgb, var(--on-accent) 25%, transparent); min-width: 0; }
+  .st-patch .pt-avatar { width: 3.6em; height: 3.6em; flex: none; object-fit: cover; border-radius: 50%; border: 0.15em solid var(--on-accent); }
+  .st-patch .pt-avatar.is-mono { display: grid; place-items: center; color: var(--accent-deep); background: var(--on-accent); }
+  .st-patch .pt-avatar.is-mono span { font-size: 1.6em; font-weight: 900; }
+  .st-patch .pt-dev div { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+  .st-patch .pt-dev span { font-size: 0.75em; font-weight: 700; opacity: 0.75; }
+  .st-patch .pt-dev b { font-size: 1.3em; font-weight: 900; white-space: nowrap; }
+  .st-patch .pt-dev em { font-style: normal; font-size: 0.82em; font-weight: 600; opacity: 0.8; white-space: nowrap; }
+
+  .st-patch:not([data-size='wide']) .pt-hero {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'top top' 'title ver' 'dev ver';
+    gap: 0.9em 1.6em; padding: 1.6em 1.8em;
+  }
+  .st-patch:not([data-size='wide']) .pt-hero-top { grid-area: top; }
+  .st-patch:not([data-size='wide']) .pt-headline { grid-area: title; font-size: 2.3em; align-self: end; }
+  .st-patch:not([data-size='wide']) .pt-version { grid-area: ver; margin: 0; align-self: end; font-size: 4.2em; text-align: right; }
+  .st-patch:not([data-size='wide']) .pt-dev { grid-area: dev; margin: 0; padding-top: 0.8em; }
+  .st-patch[data-size='story'] .pt-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'top' 'ver' 'title' 'dev'; }
+  .st-patch[data-size='story'] .pt-version { text-align: left; font-size: 3.6em; }
+
+  /* 변경 사항 */
+  .st-patch .pt-log { display: flex; flex-direction: column; gap: 1.1em; min-width: 0; min-height: 0; }
+  .st-patch:not([data-size='wide']) .pt-log { flex: 1; }
+  .st-patch .pt-log-head { display: flex; align-items: center; gap: 1em; }
+  .st-patch .pt-log-head b { font-size: 1.35em; font-weight: 900; color: var(--ink); white-space: nowrap; }
+  .st-patch .pt-log-head i { flex: 1; height: 1px; background: var(--line); }
+  .st-patch .pt-days { flex: 1; min-height: 0; display: grid; gap: 0.8em; grid-template-rows: repeat(7, minmax(0, 1fr)); }
+  .st-patch[data-size='wide'] .pt-days { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); grid-auto-flow: column; gap: 0.9em 1.1em; }
+  .st-patch .pt-day,
+  .st-patch .pt-extra {
+    display: flex; flex-direction: column; gap: 0.6em; min-width: 0; min-height: 0; overflow: hidden;
+    padding: 0.95em 1.2em; background: var(--panel); border: 1px solid var(--line); border-radius: 0.8em;
+  }
+  .st-patch .pt-dayhead { display: flex; align-items: baseline; gap: 0.6em; white-space: nowrap; }
+  .st-patch .pt-dayhead b { font-size: 1.12em; font-weight: 900; color: var(--ink); }
+  .st-patch .pt-dayhead span { font-family: var(--tech); font-weight: 700; font-size: 0.85em; color: var(--muted); }
+  .st-patch .pt-dayhead::before { content: ''; align-self: center; width: 0.5em; height: 0.5em; border-radius: 0.12em; background: var(--accent); }
+  .st-patch .pt-day.is-off .pt-dayhead::before,
+  .st-patch .pt-day.is-empty .pt-dayhead::before { background: var(--muted); }
+
+  .st-patch .pt-events { display: flex; flex-direction: column; gap: 0.4em; min-width: 0; }
+  .st-patch .pt-ev { display: flex; align-items: baseline; gap: 0.65em; min-width: 0; }
+  .st-patch .pt-tag {
+    flex: none; min-width: 3.2em; padding: 0.12em 0.5em; text-align: center; font-size: 0.74em; font-weight: 900; white-space: nowrap;
+    color: var(--tag); background: color-mix(in srgb, var(--tag) 16%, transparent); border-radius: 0.3em;
+  }
+  .st-patch .pt-time { flex: none; font-family: var(--tech); font-weight: 700; font-size: 1.05em; color: var(--ink); white-space: nowrap; }
+  .st-patch .pt-title { flex: 1; min-width: 0; font-size: 1.02em; font-weight: 650; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-patch .pt-events:not([data-count='3']) .pt-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+  .st-patch .pt-ev--off .pt-tag { color: var(--muted); background: color-mix(in srgb, var(--muted) 16%, transparent); }
+  .st-patch .pt-ev--off .pt-title { color: var(--muted); }
+
+  .st-patch:not([data-size='wide']) .pt-day { flex-direction: row; align-items: center; gap: 1.2em; padding: 0.5em 1.2em; }
+  .st-patch:not([data-size='wide']) .pt-dayhead { flex: none; width: 6.6em; flex-direction: column; align-items: flex-start; gap: 0; }
+  .st-patch:not([data-size='wide']) .pt-dayhead::before { display: none; }
+  .st-patch:not([data-size='wide']) .pt-day { border-left: 0.3em solid var(--accent); }
+  .st-patch:not([data-size='wide']) .pt-day.is-off,
+  .st-patch:not([data-size='wide']) .pt-day.is-empty { border-left-color: var(--line); }
+  .st-patch:not([data-size='wide']) .pt-events { flex: 1; gap: 0.25em; }
+  .st-patch[data-size='story'] .pt-dayhead { width: 4.6em; }
+
+  /* 알려진 문제 · 접속 경로 */
+  .st-patch .pt-extra { gap: 0.9em; background: transparent; border-style: dashed; }
+  .st-patch .pt-known b,
+  .st-patch .pt-where b { display: block; margin-bottom: 0.3em; font-size: 0.85em; font-weight: 900; color: var(--accent2); }
+  .st-patch .pt-known p { font-size: 0.88em; font-weight: 600; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .st-patch .pt-where ul { display: flex; flex-wrap: wrap; gap: 0.2em 1.1em; }
+  .st-patch .pt-where li { display: flex; gap: 0.45em; align-items: baseline; font-size: 0.92em; font-weight: 750; color: var(--ink); white-space: nowrap; }
+  .st-patch .pt-where li span { font-size: 0.82em; color: var(--muted); }
+  .st-patch .pt-foot { display: flex; flex-direction: column; gap: 0.8em; }
+  /* 가로형 카드는 칸이 넉넉해서 글자를 키우고 왼쪽에 색 띠를 둔다 */
+  .st-patch[data-size='wide'] .pt-day { border-left: 0.3em solid var(--accent); padding-left: 1.3em; }
+  .st-patch[data-size='wide'] .pt-day.is-off,
+  .st-patch[data-size='wide'] .pt-day.is-empty { border-left-color: var(--line); }
+  .st-patch[data-size='wide'] .pt-dayhead::before { display: none; }
+  .st-patch[data-size='wide'] .pt-events:not([data-count='3']) { font-size: 1.12em; gap: 0.55em; }
+}
+@scope (.schedule-app) {
+  /* 세로형에서 하루 3개: 줄 간격과 글자를 줄인다 */
+  .st-patch:not([data-size='wide']) .pt-events[data-count='3'] { gap: 0.05em; }
+  .st-patch:not([data-size='wide']) .pt-events[data-count='3'] .pt-tag { font-size: 0.62em; padding: 0 0.4em; min-width: 2.8em; }
+  .st-patch:not([data-size='wide']) .pt-events[data-count='3'] .pt-time,
+  .st-patch:not([data-size='wide']) .pt-events[data-count='3'] .pt-title { font-size: 0.9em; line-height: 1.25; }
+  .st-patch:not([data-size='wide'])[data-dense='2'] .pt-day { padding-top: 0.25em; padding-bottom: 0.25em; }
+  .st-patch:not([data-size='wide'])[data-dense='2'] .pt-hero { padding: 1.2em 1.6em; gap: 0.6em 1.4em; }
+}

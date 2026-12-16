@@ -82,7 +82,7 @@
 
   .st-editorial .ed-events { display: flex; flex-direction: column; gap: 0.3em; min-width: 0; }
   .st-editorial .ed-ev { display: flex; align-items: baseline; gap: 0.9em; min-width: 0; }
-  .st-editorial .ed-time { flex: none; width: 3.6em; font-weight: 700; font-size: 1.05em; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .st-editorial .ed-time { flex: none; min-width: 3.6em; font-weight: 700; font-size: 1.05em; color: var(--accent); font-variant-numeric: tabular-nums; }
   .st-editorial .ed-what { flex: 1; min-width: 0; }
   .st-editorial .ed-title { font-family: var(--serif); font-weight: 800; font-size: 1.2em; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
   .st-editorial .ed-tag { flex: none; font-family: var(--sans); font-size: 0.72em; font-weight: 800; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
@@ -96,4 +96,6 @@
   .st-editorial .ed-pf-text { font-weight: 700; color: var(--ink); }
   .st-editorial[data-size='square'] .ed-foot, .st-editorial[data-size='portrait'] .ed-foot { flex-direction: column; gap: 0.5em; }
   .st-editorial[data-size='square'] .ed-platforms, .st-editorial[data-size='portrait'] .ed-platforms { justify-content: flex-start; max-width: none; }
+  .st-editorial .ed-events[data-count='3'] { gap: 0.1em; }
+  .st-editorial .ed-events[data-count='3'] .ed-title { font-size: 1.02em; }
 }

@@ -8,12 +8,12 @@ export default function Ticket({ state, view }) {
     <div className="st-layer tk-wrap">
       <header className="tk-head">
         <span className="tk-kicker">NOW SHOWING</span>
-        <div className="tk-headline">{state.title}</div>
+        <div className="tk-headline st-headline">{state.title}</div>
         <div className="tk-range">{view.range}</div>
         <div className="tk-profile">
           <Avatar state={state} view={view} className="tk-avatar" />
           <div>
-            <div className="tk-name">{state.name}</div>
+            <div className="tk-name st-name">{state.name}</div>
             {state.handle && <div className="tk-handle">{state.handle}</div>}
           </div>
         </div>
@@ -21,7 +21,7 @@ export default function Ticket({ state, view }) {
         <Platforms view={view} p="tk" />
       </header>
 
-      <ol className="tk-days">
+      <ol className="tk-days st-days">
         {view.days.map((day) => (
           <li key={day.key} className={dayClass('tk', day)}>
             <div className="tk-stub">

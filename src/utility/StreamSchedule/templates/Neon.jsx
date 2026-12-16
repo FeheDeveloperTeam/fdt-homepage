@@ -13,7 +13,7 @@ export default function Neon({ state, view }) {
             <i aria-hidden="true" />
             ON AIR
           </span>
-          <div className="n-headline">{state.title}</div>
+          <div className="n-headline st-headline">{state.title}</div>
           <div className="n-range">
             {view.range}
             {state.timezone && <span> · {state.timezone}</span>}
@@ -22,13 +22,13 @@ export default function Neon({ state, view }) {
         <div className="n-profile">
           <Avatar state={state} view={view} className="n-avatar" />
           <div>
-            <div className="n-name">{state.name}</div>
+            <div className="n-name st-name">{state.name}</div>
             {state.handle && <div className="n-handle">{state.handle}</div>}
           </div>
         </div>
       </header>
 
-      <ol className="n-days">
+      <ol className="n-days st-days">
         {view.days.map((day) => (
           <li key={day.key} className={dayClass('n', day)}>
             <div className="n-dayhead">
@@ -51,7 +51,6 @@ export default function Neon({ state, view }) {
             ) : (
               <Events day={day} p="n" />
             )}
-            {state.showDates && <span className="n-big" aria-hidden="true">{day.dd}</span>}
           </li>
         ))}
       </ol>

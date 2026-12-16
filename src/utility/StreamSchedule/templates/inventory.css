@@ -1,0 +1,131 @@
+@scope (.schedule-app) {
+  .st.st-inventory {
+    --serif: 'Nanum Myeongjo', 'Pretendard Variable', serif;
+    background:
+      radial-gradient(80% 60% at 50% 0%, color-mix(in srgb, var(--frame) 14%, transparent), transparent 70%),
+      radial-gradient(60% 50% at 50% 110%, color-mix(in srgb, var(--frame) 10%, transparent), transparent 70%),
+      var(--bg);
+  }
+  .st-inventory .iv-wrap { display: flex; flex-direction: column; gap: 1.7em; padding: 2.8em 3.4em 2.6em; }
+  .st-inventory[data-size='square'] .iv-wrap { padding: 2.4em 2.5em 2.2em; gap: 1.3em; }
+  .st-inventory[data-size='portrait'] .iv-wrap { padding: 2.8em 2.6em 2.4em; gap: 1.4em; }
+  .st-inventory[data-size='story'] .iv-wrap { padding: 4.2em 2.2em 3.4em; gap: 1.5em; }
+
+  /* 등급 색 */
+  .st-inventory .iv-day { --g: color-mix(in srgb, var(--ink) 30%, transparent); }
+  .st-inventory .iv-day[data-grade='common'] { --g: var(--r-common); }
+  .st-inventory .iv-day[data-grade='uncommon'] { --g: var(--r-uncommon); }
+  .st-inventory .iv-day[data-grade='rare'] { --g: var(--r-rare); }
+  .st-inventory .iv-day[data-grade='epic'] { --g: var(--r-epic); }
+  .st-inventory .iv-day[data-grade='legendary'] { --g: var(--r-legendary); }
+
+  /* 머리 */
+  .st-inventory .iv-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 2em; }
+  .st-inventory .iv-titles { min-width: 0; }
+  .st-inventory .iv-kicker { display: flex; align-items: center; gap: 0.8em; font-size: 0.85em; font-weight: 800; letter-spacing: 0.16em; color: var(--frame); white-space: nowrap; }
+  .st-inventory .iv-kicker i { width: 2.6em; height: 1px; background: linear-gradient(90deg, transparent, var(--frame)); }
+  .st-inventory .iv-kicker i:last-child { background: linear-gradient(90deg, var(--frame), transparent); }
+  .st-inventory .iv-headline {
+    margin-top: 0.3em; font-family: var(--serif); font-weight: 800; font-size: 3.8em; line-height: 1.12; letter-spacing: -0.02em;
+    color: var(--ink); text-shadow: 0 0.06em 0.3em color-mix(in srgb, var(--frame) 35%, transparent);
+  }
+  .st-inventory[data-size='square'] .iv-headline,
+  .st-inventory[data-size='portrait'] .iv-headline { font-size: 3.1em; }
+  .st-inventory[data-size='story'] .iv-headline { font-size: 2.8em; }
+
+  .st-inventory .iv-char { display: flex; align-items: center; gap: 1em; flex: none; }
+  .st-inventory .iv-portrait {
+    width: 5.6em; height: 5.6em; padding: 0.3em; flex: none;
+    background: linear-gradient(145deg, var(--frame), color-mix(in srgb, var(--frame) 40%, var(--bg)));
+    border-radius: 0.4em; box-shadow: 0 0 1.2em color-mix(in srgb, var(--frame) 35%, transparent);
+  }
+  .st-inventory .iv-avatar { width: 100%; height: 100%; object-fit: cover; border-radius: 0.2em; background: var(--card); }
+  .st-inventory .iv-avatar.is-mono { display: grid; place-items: center; color: var(--frame); }
+  .st-inventory .iv-avatar.is-mono span { font-family: var(--serif); font-weight: 800; font-size: 2.3em; }
+  .st-inventory .iv-char-info { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+  .st-inventory .iv-char-info b { font-family: var(--serif); font-weight: 800; font-size: 1.6em; color: var(--ink); white-space: nowrap; }
+  .st-inventory .iv-char-info span { font-size: 0.85em; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .st-inventory .iv-char-info em { margin-top: 0.2em; font-style: normal; font-size: 0.8em; font-weight: 800; color: var(--frame); white-space: nowrap; }
+  .st-inventory[data-size='story'] .iv-head,
+  .st-inventory[data-size='portrait'] .iv-head { flex-direction: column-reverse; align-items: flex-start; gap: 1.2em; }
+
+  /* 아이템 툴팁 */
+  .st-inventory .iv-days { flex: 1; min-height: 0; display: grid; gap: 1em; }
+  .st-inventory[data-mode='cols'] .iv-days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .st-inventory[data-mode='rows'] .iv-days { grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 0.7em; }
+  .st-inventory .iv-day {
+    position: relative; display: flex; flex-direction: column; gap: 0.9em; min-width: 0; min-height: 0; overflow: hidden;
+    padding: 1em 0.95em;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--g) 22%, transparent), transparent 5.5em),
+      var(--card);
+    border: 1px solid color-mix(in srgb, var(--g) 70%, transparent);
+    border-radius: 0.35em;
+    box-shadow: inset 0 0 0 0.22em var(--card), inset 0 0 0 0.28em color-mix(in srgb, var(--g) 30%, transparent), 0 0.5em 1.4em -0.6em color-mix(in srgb, var(--g) 50%, transparent);
+  }
+  .st-inventory .iv-top { display: flex; flex-direction: column; gap: 0.7em; }
+  .st-inventory .iv-slot {
+    position: relative; display: grid; place-items: center; width: 3.9em; height: 3.9em; flex: none;
+    background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--g) 35%, transparent), color-mix(in srgb, var(--g) 8%, var(--card)) 70%);
+    border: 1px solid color-mix(in srgb, var(--g) 80%, transparent); border-radius: 0.25em;
+  }
+  .st-inventory .iv-slot span { font-family: var(--serif); font-weight: 800; font-size: 1.8em; line-height: 1; color: var(--ink); text-shadow: 0 0 0.4em var(--g); }
+  .st-inventory .iv-slot small { position: absolute; right: 0.25em; bottom: 0.1em; font-size: 0.62em; font-weight: 800; color: var(--ink); opacity: 0.8; }
+  .st-inventory .iv-item { display: flex; flex-direction: column; gap: 0.2em; min-width: 0; }
+  .st-inventory .iv-item-name { font-family: var(--serif); font-weight: 800; font-size: 1.08em; line-height: 1.2; color: var(--g); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-inventory .iv-grade { font-size: 0.7em; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); white-space: nowrap; }
+
+  .st-inventory .iv-events { display: flex; flex-direction: column; gap: 0.8em; padding-top: 0.85em; border-top: 1px solid color-mix(in srgb, var(--g) 30%, transparent); min-width: 0; }
+  .st-inventory .iv-ev { display: flex; flex-direction: column; gap: 0.2em; min-width: 0; }
+  .st-inventory .iv-time { font-size: 1.25em; font-weight: 850; line-height: 1.1; color: var(--ink); white-space: nowrap; }
+  .st-inventory .iv-title { font-size: 0.98em; font-weight: 650; line-height: 1.3; color: var(--ink); opacity: 0.88; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .st-inventory .iv-tag { font-size: 0.8em; font-weight: 800; color: var(--r-uncommon); white-space: nowrap; }
+
+  .st-inventory .iv-flavor { margin-top: auto; display: flex; flex-direction: column; gap: 0.5em; padding-top: 0.8em; border-top: 1px solid color-mix(in srgb, var(--g) 22%, transparent); }
+  .st-inventory .iv-flavor p { font-family: var(--serif); font-size: 0.82em; font-weight: 700; line-height: 1.45; color: var(--frame); opacity: 0.85; }
+  .st-inventory .iv-flavor span { font-size: 0.68em; font-weight: 700; color: var(--muted); }
+  .st-inventory[data-mode='rows'] .iv-flavor,
+  .st-inventory[data-dense='2'] .iv-flavor { display: none; }
+  .st-inventory .iv-day.is-off .iv-off,
+  .st-inventory .iv-day.is-empty .iv-off { flex: 0 1 auto; padding-top: 0.85em; place-items: start; }
+  .st-inventory .iv-off { flex: 1; display: grid; place-items: center; font-size: 1.05em; font-weight: 700; color: var(--muted); }
+  .st-inventory .iv-day.is-off,
+  .st-inventory .iv-day.is-empty {
+    background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--ink) 4%, transparent) 0 0.5em, transparent 0.5em 1em), color-mix(in srgb, var(--card) 55%, transparent);
+    border-style: dashed; box-shadow: none;
+  }
+  .st-inventory .iv-day.is-off .iv-item-name,
+  .st-inventory .iv-day.is-empty .iv-item-name { color: var(--muted); }
+  .st-inventory .iv-day.is-off .iv-slot span,
+  .st-inventory .iv-day.is-empty .iv-slot span { opacity: 0.5; text-shadow: none; }
+
+  /* 줄 배치 */
+  .st-inventory[data-mode='rows'] .iv-day { flex-direction: row; align-items: center; gap: 1.1em; padding: 0.6em 1.1em 0.6em 0.7em; }
+  .st-inventory[data-mode='rows'] .iv-day { background: linear-gradient(90deg, color-mix(in srgb, var(--g) 20%, transparent), transparent 12em), var(--card); }
+  .st-inventory[data-mode='rows'] .iv-top { flex-direction: row; align-items: center; gap: 0.8em; flex: none; width: 11.6em; }
+  .st-inventory[data-mode='rows'] .iv-slot { width: 3.3em; height: 3.3em; }
+  .st-inventory[data-mode='rows'] .iv-slot span { font-size: 1.5em; }
+  .st-inventory[data-mode='rows'] .iv-events { flex: 1; gap: 0.25em; padding: 0 0 0 1.1em; border-top: 0; border-left: 1px solid color-mix(in srgb, var(--g) 30%, transparent); align-self: stretch; justify-content: center; }
+  .st-inventory[data-mode='rows'] .iv-ev { flex-direction: row; align-items: baseline; gap: 0.8em; }
+  .st-inventory[data-mode='rows'] .iv-time { flex: none; min-width: 3.2em; font-size: 1.1em; }
+  .st-inventory[data-mode='rows'] .iv-title { flex: 1; min-width: 0; -webkit-line-clamp: 1; }
+  .st-inventory[data-mode='rows'] .iv-events:not([data-count='3']) .iv-title { -webkit-line-clamp: 2; line-height: 1.2; }
+  .st-inventory[data-mode='rows'] .iv-tag { flex: none; }
+  .st-inventory[data-mode='rows'] .iv-off { flex: 1; place-items: center start; padding-left: 1.1em; }
+  .st-inventory[data-size='story'] .iv-top { width: 4em; }
+  .st-inventory[data-size='story'] .iv-item { display: none; }
+
+  /* 아래 */
+  .st-inventory .iv-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 2em; }
+  .st-inventory .iv-notice,
+  .st-inventory .iv-where { display: flex; align-items: baseline; gap: 0.9em; min-width: 0; font-size: 0.9em; }
+  .st-inventory .iv-notice b,
+  .st-inventory .iv-where b { flex: none; font-family: var(--serif); font-weight: 800; color: var(--frame); }
+  .st-inventory .iv-notice span { font-weight: 600; font-style: italic; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .st-inventory .iv-where { flex: none; }
+  .st-inventory .iv-where ul { display: flex; flex-wrap: wrap; gap: 0.3em 1.1em; }
+  .st-inventory .iv-where li { display: flex; gap: 0.45em; align-items: baseline; font-weight: 750; color: var(--ink); white-space: nowrap; }
+  .st-inventory .iv-where li span { font-size: 0.82em; color: var(--r-rare); }
+  .st-inventory:not([data-size='wide']) .iv-foot { flex-direction: column; gap: 0.8em; }
+  .st-inventory:not([data-size='wide']) .iv-where { flex: 1 1 auto; }
+}

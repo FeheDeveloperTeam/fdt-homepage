@@ -80,7 +80,7 @@ export default function Stage({ state, actions }) {
   return (
     <section className="sm-stage" aria-label="일정표 미리보기와 저장">
       <div className="sm-stage-top">
-        <div className="sm-seg" role="radiogroup" aria-label="이미지 크기">
+        <div className="sm-seg" role="radiogroup" aria-label="이미지 크기" data-tour="size">
           {SIZES.map((s) => (
             <button
               key={s.id}
@@ -130,7 +130,7 @@ export default function Stage({ state, actions }) {
             ))}
           </div>
         </div>
-        <div className="sm-export">
+        <div className="sm-export" data-tour="export">
           <button type="button" className="sm-btn sm-btn--ghost" onClick={copy} disabled={Boolean(busy)}>
             {busy === 'copy' ? '복사 중…' : '이미지 복사'}
           </button>

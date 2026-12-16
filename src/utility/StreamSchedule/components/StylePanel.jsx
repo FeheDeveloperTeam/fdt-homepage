@@ -4,6 +4,41 @@ import { ImagePicker } from './InfoPanel'
 import { downloadBlob } from '../exportImage'
 
 const ACCENTS = ['#ff4d6d', '#ff8a3d', '#f5c518', '#2fbf71', '#14b8c4', '#3d7bff', '#7c5cff', '#e056c1', '#1f1f24']
+const INKS = ['#ffffff', '#111111', '#fff3b0', '#ffd1e0', '#c9f2ff', '#ff5c7a', '#ffcf3d', '#4de1ff', '#3b2a1a']
+
+// 글자색 한 줄: 추천 색 + 직접 고르기 + 템플릿 색으로 되돌리기
+function InkPicker({ label, value, fallback, onChange }) {
+  return (
+    <div className="sm-ink">
+      <div className="sm-group-head">
+        <span className="sm-field-label">{label}</span>
+        {value && (
+          <button type="button" className="sm-link-btn" onClick={() => onChange('')}>
+            템플릿 색으로
+          </button>
+        )}
+      </div>
+      <div className="sm-accents">
+        {INKS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            className={`sm-accent sm-accent--ink${value === c ? ' is-on' : ''}`}
+            style={{ background: c }}
+            aria-label={`${label} ${c}`}
+            onClick={() => onChange(c)}
+          />
+        ))}
+        <label className="sm-accent sm-accent--custom" title="직접 고르기">
+          <input type="color" value={value || fallback} onChange={(e) => onChange(e.target.value)} aria-label={`${label} 직접 고르기`} />
+        </label>
+      </div>
+    </div>
+  )
+}
+
+// 팔레트 값 중 #rrggbb만 색 고르기 칸의 시작값으로 쓸 수 있다.
+const hexOr = (value, fallback) => (/^#[0-9a-f]{6}$/i.test(value || '') ? value : fallback)
 
 export default function StylePanel({ state, actions }) {
   const { update } = actions
@@ -79,6 +114,25 @@ export default function StylePanel({ state, actions }) {
           </label>
         </div>
         <p className="sm-hint">시간·포인트에 들어가는 색이에요. 템플릿마다 쓰이는 곳이 조금씩 달라요.</p>
+      </section>
+
+      <section className="sm-group" data-tour="style">
+        <h3 className="sm-group-title">글자색</h3>
+        <InkPicker
+          label="제목·이름"
+          value={state.titleColor}
+          fallback={hexOr(tpl.vars['--ink'], '#ffffff')}
+          onChange={(titleColor) => update({ titleColor })}
+        />
+        <InkPicker
+          label="일정 글자"
+          value={state.textColor}
+          fallback={hexOr(tpl.vars['--ink'], '#ffffff')}
+          onChange={(textColor) => update({ textColor })}
+        />
+        <p className="sm-hint">
+          「일정 글자」는 시간·제목·요일 같은 본문 글자색을 바꿔요. 바탕과 비슷한 색이면 잘 안 보이니 미리보기로 확인해 주세요.
+        </p>
       </section>
 
       <section className="sm-group">

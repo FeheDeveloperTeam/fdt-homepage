@@ -11,13 +11,13 @@ export default function Timeline({ state, view }) {
           <span className="tl-kicker">
             WEEK {view.week} <i /> {view.year}
           </span>
-          <div className="tl-headline">{state.title}</div>
+          <div className="tl-headline st-headline">{state.title}</div>
         </div>
         <div className="tl-side">
           <div className="tl-profile">
             <Avatar state={state} view={view} className="tl-avatar" />
             <div>
-              <div className="tl-name">{state.name}</div>
+              <div className="tl-name st-name">{state.name}</div>
               {state.handle && <div className="tl-handle">{state.handle}</div>}
             </div>
           </div>
@@ -28,7 +28,7 @@ export default function Timeline({ state, view }) {
         </div>
       </header>
 
-      <ol className="tl-days">
+      <ol className="tl-days st-days">
         {view.days.map((day) => (
           <li key={day.key} className={dayClass('tl', day)}>
             <div className="tl-top">

@@ -1,10 +1,23 @@
 import { useRef, useState } from 'react'
-import { PLATFORMS, readImageFile } from '../scheduleData'
+import { LIMITS, PLATFORMS, readImageFile } from '../scheduleData'
 
-function Field({ label, children, hint }) {
+// 칸 이름 옆에 「지금 글자 수 / 최대」를 보여 준다. 최대는 모든 템플릿·크기에서 글씨가 넘치지 않는 길이다.
+export function Counter({ value, max }) {
+  const n = [...(value || '')].length
+  return (
+    <em className={`sm-count${n >= max ? ' is-full' : ''}`} aria-label={`${max}자 중 ${n}자`}>
+      {n}/{max}
+    </em>
+  )
+}
+
+function Field({ label, children, hint, value, max }) {
   return (
     <label className="sm-field">
-      <span className="sm-field-label">{label}</span>
+      <span className="sm-field-label">
+        {label}
+        {max && <Counter value={value} max={max} />}
+      </span>
       {children}
       {hint && <span className="sm-hint">{hint}</span>}
     </label>
@@ -61,43 +74,44 @@ export default function InfoPanel({ state, actions, storageFull }) {
 
   return (
     <div className="sm-panel-body">
-      <section className="sm-group">
+      <section className="sm-group" data-tour="info">
         <h3 className="sm-group-title">일정표 글자</h3>
-        <Field label="제목">
-          <input className="sm-input" value={state.title} maxLength={40} onChange={(e) => update({ title: e.target.value })} />
+        <p className="sm-hint">칸마다 글자 수 제한이 있어서, 어떤 템플릿·크기로 바꿔도 글씨가 칸 밖으로 넘치지 않아요.</p>
+        <Field label="제목" value={state.title} max={LIMITS.title}>
+          <input className="sm-input" value={state.title} maxLength={LIMITS.title} onChange={(e) => update({ title: e.target.value })} />
         </Field>
         <div className="sm-field-row">
-          <Field label="방송인 이름">
-            <input className="sm-input" value={state.name} maxLength={24} onChange={(e) => update({ name: e.target.value })} />
+          <Field label="방송인 이름" value={state.name} max={LIMITS.name}>
+            <input className="sm-input" value={state.name} maxLength={LIMITS.name} onChange={(e) => update({ name: e.target.value })} />
           </Field>
-          <Field label="아이디·한 줄 소개">
+          <Field label="아이디" value={state.handle} max={LIMITS.handle}>
             <input
               className="sm-input"
               value={state.handle}
-              maxLength={40}
+              maxLength={LIMITS.handle}
               placeholder="@아이디"
               onChange={(e) => update({ handle: e.target.value })}
             />
           </Field>
         </div>
-        <Field label="공지 문구" hint="일정표 아래쪽에 작게 들어가요. 비워 두면 빠져요.">
+        <Field label="공지 문구" hint="일정표 아래쪽에 작게 들어가요. 비워 두면 빠져요." value={state.notice} max={LIMITS.notice}>
           <textarea
             className="sm-input sm-textarea"
             rows={2}
             value={state.notice}
-            maxLength={120}
+            maxLength={LIMITS.notice}
             onChange={(e) => update({ notice: e.target.value })}
           />
         </Field>
         <div className="sm-field-row">
-          <Field label="휴방 표시">
-            <input className="sm-input" value={state.offLabel} maxLength={12} onChange={(e) => update({ offLabel: e.target.value })} />
+          <Field label="휴방 표시" value={state.offLabel} max={LIMITS.offLabel}>
+            <input className="sm-input" value={state.offLabel} maxLength={LIMITS.offLabel} onChange={(e) => update({ offLabel: e.target.value })} />
           </Field>
-          <Field label="시간 기준">
+          <Field label="시간 기준" value={state.timezone} max={LIMITS.timezone}>
             <input
               className="sm-input"
               value={state.timezone}
-              maxLength={12}
+              maxLength={LIMITS.timezone}
               placeholder="KST"
               onChange={(e) => update({ timezone: e.target.value })}
             />
@@ -137,7 +151,7 @@ export default function InfoPanel({ state, actions, storageFull }) {
                 <input
                   className="sm-input"
                   value={p.text}
-                  maxLength={40}
+                  maxLength={LIMITS.platform}
                   placeholder="채널 이름 또는 주소"
                   aria-label={`${meta.label} 채널 이름`}
                   onChange={(e) => setPlatform(p.id, { text: e.target.value })}

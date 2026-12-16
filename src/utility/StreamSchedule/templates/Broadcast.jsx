@@ -12,9 +12,9 @@ export default function Broadcast({ state, view }) {
             <i aria-hidden="true" />
             ON AIR
           </span>
-          <div className="bc-headline">{state.title}</div>
+          <div className="bc-headline st-headline">{state.title}</div>
           <div className="bc-sub">
-            <b>CH.</b> {state.name}
+            <b>CH.</b> <span className="st-name">{state.name}</span>
             {state.handle && <span>{state.handle}</span>}
           </div>
         </div>
@@ -37,7 +37,7 @@ export default function Broadcast({ state, view }) {
           <span>프로그램</span>
           <span>분류</span>
         </div>
-        <ol className="bc-days">
+        <ol className="bc-days st-days">
           {view.days.map((day) => (
             <li key={day.key} className={dayClass('bc', day)}>
               <div className="bc-daycell">

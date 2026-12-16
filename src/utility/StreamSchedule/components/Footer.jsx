@@ -5,8 +5,8 @@ export default function Footer() {
     <footer className="sm-footer">
       <div className="sm-footer-inner">
         <p>
-          템플릿 글꼴: Pretendard, 갈무리(Galmuri), 검은고딕, 도현, 주아, 개구, 나눔손글씨 펜, 고운바탕, 나눔명조, 오르빗,
-          송명, 구기 — 모두 SIL Open Font License.
+          템플릿 글꼴: Pretendard, 갈무리(Galmuri), 검은고딕, 도현, 개구, 나눔손글씨 펜, 고운바탕, 나눔명조, 오르빗,
+          Chakra Petch — 모두 SIL Open Font License.
         </p>
         <p className="sm-footer-row">
           <span>© {new Date().getFullYear()} FeheDeveloperTeam</span>

@@ -326,6 +326,67 @@
   .sm-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
   .sm-toast.is-error { background: #b3243a; }
 
+
+  /* ── 카테고리 갤러리 ── */
+  .sm-cat-head { display: flex; align-items: flex-start; gap: 12px; padding: 2px 2px 4px; }
+  .sm-cat-back {
+    display: inline-flex; align-items: center; gap: 2px; flex: none; height: 34px; padding: 0 12px 0 6px;
+    font-size: 13px; font-weight: 800; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+  }
+  .sm-cat-back:hover { border-color: var(--line-strong); }
+  .sm-cat-title { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.25; }
+  .sm-thumb-dots { display: flex; margin-left: auto; }
+  .sm-thumb-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--panel); margin-left: -4px; box-shadow: 0 0 0 1px var(--line); }
+  .sm-thumb-go { margin-left: auto; color: var(--muted); align-self: center; }
+  .sm-thumb:hover .sm-thumb-go { color: var(--accent); }
+
+  /* ── 글자 수 ── */
+  .sm-count { font-style: normal; font-size: 11.5px; font-weight: 750; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sm-count.is-full { color: var(--danger); }
+  .sm-ev-titlebox { position: relative; min-width: 0; }
+  .sm-ev-titlebox .sm-input { width: 100%; }
+  .sm-ev-titlebox .sm-count { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); padding-left: 4px; background: var(--panel); pointer-events: none; }
+  .sm-ev-titlebox:has(.sm-count) .sm-input { padding-right: 46px; }
+
+  /* ── 글자색 ── */
+  .sm-ink { display: flex; flex-direction: column; gap: 8px; }
+  .sm-accent--ink { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent); }
+  .sm-accent--ink.is-on { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent), 0 0 0 2px var(--panel), 0 0 0 4px var(--ink); }
+
+  /* ── 사용법 버튼 · 안내 ── */
+  .sm-help-btn {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; height: 34px; padding: 0 14px;
+    font-size: 13.5px; font-weight: 800; color: var(--accent); background: var(--accent-soft); border-radius: 999px;
+  }
+  .sm-help-btn:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .sm-tour { position: fixed; inset: 0; z-index: 1000; }
+  .sm-tour-dim { position: absolute; inset: 0; background: rgba(8, 8, 16, 0.62); }
+  .sm-tour-hole {
+    position: fixed; border-radius: 14px; pointer-events: none;
+    box-shadow: 0 0 0 3px var(--accent), 0 0 0 9999px rgba(8, 8, 16, 0.62);
+    transition: top 0.28s var(--ease-out), left 0.28s var(--ease-out), width 0.28s var(--ease-out), height 0.28s var(--ease-out);
+  }
+  .sm-tour-card {
+    position: fixed; width: min(380px, calc(100vw - 24px)); padding: 20px 20px 16px;
+    background: var(--panel); color: var(--ink); border-radius: 18px; box-shadow: var(--shadow-lg), 0 0 0 1px var(--line);
+    transition: left 0.28s var(--ease-out), top 0.28s var(--ease-out);
+  }
+  .sm-tour-card:focus { outline: none; }
+  .sm-tour-card.is-center { width: min(440px, calc(100vw - 24px)); padding: 26px 26px 20px; }
+  .sm-tour-card.is-mobile { width: calc(100vw - 24px); }
+  .sm-tour-progress { display: flex; gap: 5px; margin-bottom: 14px; }
+  .sm-tour-progress i { height: 5px; flex: 1; border-radius: 999px; background: var(--line); }
+  .sm-tour-progress i.is-done { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .sm-tour-progress i.is-on { background: var(--accent); }
+  .sm-tour-card h2 { font-size: 18px; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .sm-tour-card.is-center h2 { font-size: 21px; }
+  .sm-tour-card p { font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+  .sm-tour-actions { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
+  .sm-tour-spacer { flex: 1; }
+  .sm-tour-skip { font-size: 13px; font-weight: 750; color: var(--muted); padding: 6px 4px; }
+  .sm-tour-skip:hover { color: var(--ink); text-decoration: underline; }
+  .sm-tour-actions .sm-btn { height: 38px; padding: 0 16px; }
+
   /* ── 아래 설명 ── */
   .sm-section { margin-top: 56px; }
   .sm-section h2 { font-size: clamp(21px, 2.2vw, 26px); font-weight: 900; letter-spacing: -0.03em; margin-bottom: 16px; }

@@ -1,4 +1,4 @@
-import { MAX_EVENTS, TAGS, buildView } from '../scheduleData'
+import { LIMITS, MAX_EVENTS, TAGS, buildView } from '../scheduleData'
 
 function Switch({ checked, onChange, label }) {
   return (
@@ -19,17 +19,24 @@ function EventRow({ dayIndex, event, order, actions, canRemove }) {
         value={event.time}
         onChange={(e) => edit({ time: e.target.value })}
         placeholder="20:00"
-        maxLength={20}
+        maxLength={LIMITS.time}
         aria-label={`${order}번째 방송 시간`}
       />
-      <input
-        className="sm-input sm-ev-title"
-        value={event.title}
-        onChange={(e) => edit({ title: e.target.value })}
-        placeholder="방송 제목"
-        maxLength={60}
-        aria-label={`${order}번째 방송 제목`}
-      />
+      <span className="sm-ev-titlebox">
+        <input
+          className="sm-input sm-ev-title"
+          value={event.title}
+          onChange={(e) => edit({ title: e.target.value })}
+          placeholder="방송 제목"
+          maxLength={LIMITS.eventTitle}
+          aria-label={`${order}번째 방송 제목 (${LIMITS.eventTitle}자까지)`}
+        />
+        {[...event.title].length >= LIMITS.eventTitle - 5 && (
+          <em className={`sm-count${[...event.title].length >= LIMITS.eventTitle ? ' is-full' : ''}`} aria-hidden="true">
+            {[...event.title].length}/{LIMITS.eventTitle}
+          </em>
+        )}
+      </span>
       <select
         className="sm-input sm-ev-tag"
         value={event.tag}
@@ -58,8 +65,8 @@ function EventRow({ dayIndex, event, order, actions, canRemove }) {
           className="sm-input sm-ev-custom"
           value={event.tagText}
           onChange={(e) => edit({ tagText: e.target.value })}
-          placeholder="분류 이름 (예: 컨텐츠, 대회)"
-          maxLength={10}
+          placeholder={`분류 이름 (${LIMITS.tagText}자까지, 예: 공략)`}
+          maxLength={LIMITS.tagText}
           aria-label={`${order}번째 방송 분류 이름`}
         />
       )}
@@ -111,7 +118,7 @@ export default function SchedulePanel({ state, actions }) {
         </div>
       </section>
 
-      <section className="sm-group">
+      <section className="sm-group" data-tour="schedule">
         <div className="sm-group-head">
           <h3 className="sm-group-title">요일별 방송</h3>
           <div className="sm-group-tools">
@@ -160,7 +167,7 @@ export default function SchedulePanel({ state, actions }) {
             )
           })}
         </ol>
-        <p className="sm-hint">하루에 방송을 {MAX_EVENTS}개까지 넣을 수 있어요. 휴방이 아닌데 비워 두면 「미정」으로 나와요.</p>
+        <p className="sm-hint">하루에 방송을 {MAX_EVENTS}개까지 넣을 수 있어요. 시간은 {LIMITS.time}자, 제목은 {LIMITS.eventTitle}자까지예요. 휴방이 아닌데 비워 두면 「미정」으로 나와요.</p>
       </section>
     </div>
   )

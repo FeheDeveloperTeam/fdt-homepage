@@ -19,6 +19,9 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
     height: sz.h,
     ...tpl.vars,
     ...(state.accent ? { '--accent': state.accent } : null),
+    // 일정 글자색: 본문 글자(--ink)를 바꾸고, 보조 글자(--muted)는 그 색을 옅게 해서 따라가게 한다.
+    ...(state.textColor ? { '--ink': state.textColor, '--muted': `color-mix(in srgb, ${state.textColor} 68%, transparent)` } : null),
+    ...(state.titleColor ? { '--title-ink': state.titleColor } : null),
     '--dim': state.bgDim / 100,
   }
   const Layout = tpl.component
@@ -31,6 +34,9 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
       data-size={sz.id}
       data-mode={mode}
       data-tone={tpl.dark ? 'dark' : 'light'}
+      data-dense={view.dense}
+      data-title-long={[...state.title].length > 10 ? '' : undefined}
+      data-title-ink={state.titleColor ? '' : undefined}
       style={style}
     >
       {state.bg && <div className="st-photo" style={{ backgroundImage: `url(${state.bg})` }} aria-hidden="true" />}

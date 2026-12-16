@@ -1,85 +1,135 @@
-import Clean from './Clean'
 import Neon from './Neon'
 import Planner from './Planner'
 import Pixel from './Pixel'
 import Editorial from './Editorial'
-import Bubble from './Bubble'
 import Timeline from './Timeline'
 import Pop from './Pop'
-import Aurora from './Aurora'
 import Ticket from './Ticket'
-import Nyang from './Nyang'
-import Space from './Space'
-import Hanji from './Hanji'
 import Broadcast from './Broadcast'
+import Esports from './Esports'
+import Hud from './Hud'
+import Inventory from './Inventory'
+import Quest from './Quest'
+import Arcade from './Arcade'
+import Patch from './Patch'
 
-// 템플릿 = 레이아웃(그리는 방식) × 팔레트(색 조합). 갤러리에는 조합 하나하나가 템플릿으로 보인다.
-// 새 템플릿을 넣을 때: 레이아웃 컴포넌트와 CSS를 만들고 LAYOUTS에 팔레트와 함께 추가한다.
+// 카테고리 = 디자인 틀(레이아웃 컴포넌트 하나), 템플릿 = 카테고리 × 색 조합(팔레트).
+// 갤러리는 카테고리를 먼저 보여 주고, 고른 카테고리 안에서 색 조합을 고른다.
+// 새 카테고리를 넣을 때: 레이아웃 컴포넌트와 CSS를 만들고 LAYOUTS에 팔레트와 함께 넣은 뒤 ORDER에 자리를 정한다.
 
 export const MOODS = [
   { id: 'all', label: '전체' },
+  { id: 'game', label: '게임 UI' },
+  { id: 'retro', label: '레트로' },
+  { id: 'bold', label: '강렬' },
   { id: 'clean', label: '깔끔' },
   { id: 'cute', label: '귀여움' },
-  { id: 'mood', label: '감성' },
-  { id: 'game', label: '게임' },
-  { id: 'bold', label: '강렬' },
-  { id: 'dark', label: '어두운 색' },
 ]
 
 // 방송 분류 색 묶음. 밝은 바탕·어두운 바탕·파스텔·먹색
 const TAGS_VIVID = {
   '--tag-talk': '#2f7ae5', '--tag-game': '#7048e8', '--tag-music': '#e64980', '--tag-collab': '#f76707',
   '--tag-content': '#0ca678', '--tag-special': '#e03131', '--tag-art': '#e8a10a', '--tag-watch': '#1098ad',
+  '--tag-rank': '#364fc7', '--tag-scrim': '#2b8a3e', '--tag-tourney': '#c2255c', '--tag-newgame': '#5c940d',
 }
 const TAGS_NEON = {
   '--tag-talk': '#5cc8ff', '--tag-game': '#b197fc', '--tag-music': '#ff7ac6', '--tag-collab': '#ffb057',
   '--tag-content': '#5effb5', '--tag-special': '#ff6b6b', '--tag-art': '#ffe066', '--tag-watch': '#66f0e4',
+  '--tag-rank': '#748ffc', '--tag-scrim': '#8ce99a', '--tag-tourney': '#ff8fab', '--tag-newgame': '#c0eb75',
 }
 const TAGS_PASTEL = {
   '--tag-talk': '#5b9cf5', '--tag-game': '#9a7cf2', '--tag-music': '#f2779f', '--tag-collab': '#f59b4f',
   '--tag-content': '#3fbf95', '--tag-special': '#ef6262', '--tag-art': '#e2ac2c', '--tag-watch': '#3cb3c2',
+  '--tag-rank': '#6f86e8', '--tag-scrim': '#5fbf6f', '--tag-tourney': '#e8638f', '--tag-newgame': '#8fbf3a',
 }
 
 const LAYOUTS = [
   {
-    layout: 'clean',
-    name: '클린 카드',
-    desc: '둥근 카드 일곱 장, 어디에 올려도 무난한 기본형',
-    mood: ['clean'],
-    fonts: ['pretendard'],
-    component: Clean,
+    layout: 'patch',
+    name: '패치 노트',
+    desc: '게임 런처 업데이트 소식처럼, 휴방은 「서버 점검」으로',
+    mood: ['game', 'clean'],
+    fonts: ['chakraPetch', 'pretendard'],
+    component: Patch,
+    modes: { wide: 'rows' },
     palettes: [
-      {
-        id: 'sky', name: '스카이', swatch: ['#eef3fb', '#2f6bff', '#111a2e'],
-        vars: {
-          '--bg': '#eef3fb', '--surface': '#ffffff', '--ink': '#111a2e', '--muted': '#5d6b85', '--line': '#e2e8f3',
-          '--line-strong': '#c5d1e4', '--accent': '#2f6bff', '--on-accent': '#ffffff', '--shadow': 'rgba(30, 60, 120, 0.35)',
-          '--sun': '#e5484d', '--sat': '#2f6bff', ...TAGS_VIVID,
-        },
-      },
-      {
-        id: 'peach', name: '피치', swatch: ['#fbf0e8', '#f0573a', '#33190f'],
-        vars: {
-          '--bg': '#fbf0e8', '--surface': '#fffaf6', '--ink': '#33190f', '--muted': '#8b6556', '--line': '#f1e0d4',
-          '--line-strong': '#e2c6b4', '--accent': '#f0573a', '--on-accent': '#ffffff', '--shadow': 'rgba(120, 60, 30, 0.3)',
-          '--sun': '#e0413a', '--sat': '#3b6fd8', ...TAGS_VIVID,
-        },
-      },
-      {
-        id: 'midnight', name: '미드나잇', dark: true, swatch: ['#0c1222', '#f3c35b', '#f1f4ff'],
-        vars: {
-          '--bg': '#0c1222', '--surface': '#151d33', '--ink': '#f1f4ff', '--muted': '#95a2c3', '--line': '#222c47',
-          '--line-strong': '#34405f', '--accent': '#f3c35b', '--on-accent': '#1a1405', '--shadow': 'rgba(0, 0, 0, 0.6)',
-          '--sun': '#ff7b7b', '--sat': '#8fb3ff', ...TAGS_NEON,
-        },
-      },
+      { id: 'launcher', name: '런처', dark: true, swatch: ['#0d1015', '#14c9a8', '#ffd166'], vars: { '--bg': '#0d1015', '--panel': '#151a22', '--line': '#252c38', '--ink': '#eef2f8', '--muted': '#8f99aa', '--accent': '#14b89a', '--accent-deep': '#0a5f63', '--accent2': '#ffd166', '--on-accent': '#ffffff', ...TAGS_NEON } },
+      { id: 'daylight', name: '데이라이트', swatch: ['#f3f4f8', '#6a4cff', '#151826'], vars: { '--bg': '#f1f2f7', '--panel': '#ffffff', '--line': '#e1e3ec', '--ink': '#151826', '--muted': '#5d6275', '--accent': '#6a4cff', '--accent-deep': '#3b23b8', '--accent2': '#d9480f', '--on-accent': '#ffffff', ...TAGS_VIVID } },
+      { id: 'crimson', name: '크림슨', dark: true, swatch: ['#110a0d', '#ff4f6d', '#ffb347'], vars: { '--bg': '#110a0d', '--panel': '#1b1216', '--line': '#2f2127', '--ink': '#f8eef1', '--muted': '#b09aa1', '--accent': '#e8395a', '--accent-deep': '#7d1733', '--accent2': '#ffb347', '--on-accent': '#ffffff', ...TAGS_NEON } },
+    ],
+  },
+  {
+    layout: 'arcade',
+    name: '아케이드 하이스코어',
+    desc: '브라운관 속 점수판, 줄마다 다른 색과 직접 찍은 도트 그림',
+    mood: ['retro', 'game'],
+    fonts: ['galmuri'],
+    component: Arcade,
+    modes: { wide: 'rows' },
+    palettes: [
+      { id: 'rainbow', name: '오락실', dark: true, swatch: ['#05040a', '#ff3b5c', '#ffe04d'], vars: { '--bg': '#2a2530', '--screen': '#05040a', '--screen2': '#151029', '--ink': '#f5f5ff', '--muted': '#a29ebf', '--accent': '#ff3b5c', '--accent2': '#ffe04d', '--c1': '#ff5470', '--c2': '#ff9f1a', '--c3': '#ffe04d', '--c4': '#4dff88', '--c5': '#4de1ff', '--c6': '#8c9bff', '--c7': '#ff66f2' } },
+      { id: 'amber', name: '앰버 모니터', dark: true, swatch: ['#0d0700', '#ffb000', '#ffd36b'], vars: { '--bg': '#2b2218', '--screen': '#0d0700', '--screen2': '#211304', '--ink': '#ffd58a', '--muted': '#b9842e', '--accent': '#ff9d00', '--accent2': '#ffd36b', '--c1': '#ffb000', '--c2': '#ffc845', '--c3': '#ffb000', '--c4': '#ffc845', '--c5': '#ffb000', '--c6': '#ffc845', '--c7': '#ffb000' } },
+      { id: 'phosphor', name: '그린 터미널', dark: true, swatch: ['#010a04', '#33ff66', '#c6ff7a'], vars: { '--bg': '#1d2621', '--screen': '#010a04', '--screen2': '#062410', '--ink': '#c4ffd4', '--muted': '#46b56b', '--accent': '#33ff66', '--accent2': '#c6ff7a', '--c1': '#33ff66', '--c2': '#86ffa6', '--c3': '#33ff66', '--c4': '#86ffa6', '--c5': '#33ff66', '--c6': '#86ffa6', '--c7': '#33ff66' } },
+    ],
+  },
+  {
+    layout: 'quest',
+    name: '의뢰 게시판',
+    desc: '나무 판자에 압정으로 꽂은 양피지 의뢰서, 판타지 RPG 길드',
+    mood: ['game'],
+    fonts: ['nanumMyeongjo', 'gowunBatang'],
+    component: Quest,
+    palettes: [
+      { id: 'oak', name: '참나무', dark: true, swatch: ['#6b4423', '#f3e3bf', '#b3261e'], vars: { '--bg': '#5a3519', '--wood1': '#7a4b26', '--wood2': '#4a2b12', '--sign1': '#5a3417', '--sign2': '#3a200c', '--sign-ink': '#f6e7c8', '--paper': '#f5e6c4', '--paper2': '#e2c993', '--ink': '#3a2412', '--muted': '#7a5a3a', '--accent': '#b3261e', '--stamp': '#b3261e', '--glow': 'rgba(255, 200, 120, 0.2)', ...TAGS_VIVID } },
+      { id: 'dungeon', name: '던전', dark: true, swatch: ['#2a2e35', '#e9dcbc', '#d9661e'], vars: { '--bg': '#22252b', '--wood1': '#3b4049', '--wood2': '#1c1f24', '--sign1': '#2c3038', '--sign2': '#15171b', '--sign-ink': '#f0d9a8', '--paper': '#ebdfc0', '--paper2': '#cdb88a', '--ink': '#2b2116', '--muted': '#6d5a40', '--accent': '#d9661e', '--stamp': '#a3261e', '--glow': 'rgba(255, 140, 40, 0.3)', ...TAGS_VIVID } },
+      { id: 'frost', name: '설원', swatch: ['#a7b4c2', '#f7f4ec', '#2f6db5'], vars: { '--bg': '#8d9aab', '--wood1': '#aab7c5', '--wood2': '#7a889a', '--sign1': '#5f6f82', '--sign2': '#435167', '--sign-ink': '#f2f6fb', '--paper': '#f8f5ee', '--paper2': '#e3dccb', '--ink': '#1f2d3d', '--muted': '#5d6b7c', '--accent': '#2f6db5', '--stamp': '#2f6db5', '--glow': 'rgba(255, 255, 255, 0.3)', ...TAGS_VIVID } },
+    ],
+  },
+  {
+    layout: 'inventory',
+    name: '아이템 인벤토리',
+    desc: '요일마다 아이템 툴팁 한 장, 방송 분류에 따라 일반~전설 등급 색',
+    mood: ['game'],
+    fonts: ['nanumMyeongjo', 'pretendard'],
+    component: Inventory,
+    palettes: [
+      { id: 'classic', name: '클래식', dark: true, swatch: ['#121014', '#d6b06a', '#ffa033'], vars: { '--bg': '#0f0d10', '--card': '#1b181d', '--ink': '#f1ece4', '--muted': '#a69d93', '--frame': '#d6b06a', '--accent': '#d6b06a', '--r-common': '#c4c4c4', '--r-uncommon': '#62d46c', '--r-rare': '#4ea1ff', '--r-epic': '#b779ff', '--r-legendary': '#ffa033' } },
+      { id: 'arcane', name: '아케인', dark: true, swatch: ['#0e0a1c', '#a98bff', '#4ea1ff'], vars: { '--bg': '#0b0817', '--card': '#16112a', '--ink': '#efeaff', '--muted': '#a49cc4', '--frame': '#a98bff', '--accent': '#a98bff', '--r-common': '#c4c4c4', '--r-uncommon': '#62d46c', '--r-rare': '#4ea1ff', '--r-epic': '#b779ff', '--r-legendary': '#ffa033' } },
+      { id: 'crystal', name: '크리스탈', swatch: ['#eef1f7', '#5b6b8c', '#e8590c'], vars: { '--bg': '#e9edf4', '--card': '#ffffff', '--ink': '#1b2233', '--muted': '#5f6a80', '--frame': '#5b6b8c', '--accent': '#5b6b8c', '--r-common': '#7d8590', '--r-uncommon': '#2f9e44', '--r-rare': '#1c7ed6', '--r-epic': '#8b3fe0', '--r-legendary': '#e8590c' } },
+    ],
+  },
+  {
+    layout: 'hud',
+    name: '택티컬 HUD',
+    desc: '작전 브리핑 화면처럼 격자·레이더·작전 번호가 붙은 일정',
+    mood: ['game'],
+    fonts: ['chakraPetch', 'pretendard'],
+    component: Hud,
+    modes: { wide: 'rows' },
+    palettes: [
+      { id: 'tactical', name: '택티컬', dark: true, swatch: ['#0b0e09', '#ff8a1f', '#9be15d'], vars: { '--bg': '#0b0e09', '--panel': 'rgba(200, 230, 160, 0.05)', '--line': 'rgba(200, 230, 160, 0.17)', '--ink': '#e6eedb', '--muted': '#9aa78b', '--accent': '#ff8a1f', '--ok': '#9be15d', ...TAGS_NEON } },
+      { id: 'arctic', name: '아크틱', dark: true, swatch: ['#050d14', '#38d6ff', '#5effc8'], vars: { '--bg': '#050d14', '--panel': 'rgba(140, 220, 255, 0.05)', '--line': 'rgba(140, 220, 255, 0.18)', '--ink': '#e2f4ff', '--muted': '#8aa9bd', '--accent': '#38d6ff', '--ok': '#5effc8', ...TAGS_NEON } },
+      { id: 'redalert', name: '레드 얼럿', dark: true, swatch: ['#0f0606', '#ff3b30', '#ffcc4d'], vars: { '--bg': '#0f0606', '--panel': 'rgba(255, 120, 110, 0.05)', '--line': 'rgba(255, 120, 110, 0.18)', '--ink': '#ffeae7', '--muted': '#bb9592', '--accent': '#ff3b30', '--ok': '#ffcc4d', ...TAGS_NEON } },
+    ],
+  },
+  {
+    layout: 'esports',
+    name: '이스포츠 매치',
+    desc: '리그 중계 그래픽처럼 기울어진 띠와 굵은 기울임 글자',
+    mood: ['game', 'bold'],
+    fonts: ['blackHanSans', 'pretendard'],
+    component: Esports,
+    palettes: [
+      { id: 'champion', name: '챔피언스', dark: true, swatch: ['#070b1f', '#f5c542', '#3d6bff'], vars: { '--bg': '#070b1f', '--bg2': '#121a46', '--panel': 'rgba(255, 255, 255, 0.08)', '--panel2': 'rgba(255, 255, 255, 0.02)', '--ink': '#f4f6ff', '--muted': '#a3aad0', '--accent': '#f5c542', '--accent2': '#3d6bff', '--on-accent': '#13100a', ...TAGS_NEON } },
+      { id: 'blaze', name: '블레이즈', dark: true, swatch: ['#0c0607', '#ff5a1f', '#ffb020'], vars: { '--bg': '#0c0607', '--bg2': '#2a0c0a', '--panel': 'rgba(255, 255, 255, 0.08)', '--panel2': 'rgba(255, 255, 255, 0.02)', '--ink': '#fff3ee', '--muted': '#c9a7a0', '--accent': '#ff5a1f', '--accent2': '#ffb020', '--on-accent': '#160603', ...TAGS_NEON } },
+      { id: 'volt', name: '볼트', swatch: ['#e9edf5', '#2b59ff', '#0b1020'], vars: { '--bg': '#e4e9f3', '--bg2': '#ffffff', '--panel': '#ffffff', '--panel2': '#f1f4fa', '--ink': '#0b1020', '--muted': '#566079', '--accent': '#2b59ff', '--accent2': '#00c2ff', '--on-accent': '#ffffff', ...TAGS_VIVID } },
     ],
   },
   {
     layout: 'neon',
     name: '네온 사인',
     desc: '빛나는 선과 원근 격자, 게임·심야 방송에 어울리는 사이버 무드',
-    mood: ['game', 'bold'],
+    mood: ['bold', 'retro'],
     fonts: ['orbit', 'pretendard'],
     component: Neon,
     palettes: [
@@ -101,7 +151,7 @@ const LAYOUTS = [
     layout: 'planner',
     name: '다이어리',
     desc: '모눈 노트에 붙인 포스트잇과 손글씨, 아기자기한 감성',
-    mood: ['cute', 'mood'],
+    mood: ['cute'],
     fonts: ['gaegu', 'nanumPen'],
     component: Planner,
     palettes: [
@@ -123,14 +173,14 @@ const LAYOUTS = [
     layout: 'pixel',
     name: '픽셀 RPG',
     desc: '도트 글꼴과 게임 창 테두리, 방송한 날만큼 차는 HP 막대',
-    mood: ['game'],
+    mood: ['game', 'retro'],
     fonts: ['galmuri'],
     component: Pixel,
     palettes: [
       {
         id: 'gameboy', name: '게임보이', swatch: ['#9bbc0f', '#306230', '#0f380f'],
         vars: { '--bg': '#9bbc0f', '--dither': 'rgba(15, 56, 15, 0.07)', '--panel': '#c4d96a', '--panel-off': '#a9c447', '--frame': '#0f380f', '--hi': '#d8e88c', '--lo': '#8bac0f', '--drop': 'rgba(15, 56, 15, 0.35)', '--ink': '#0f380f', '--muted': '#306230', '--accent': '#306230', '--accent2': '#c4d96a', '--on-accent': '#e0f0a0', '--hp': '#306230',
-          '--tag-talk': '#0f380f', '--tag-game': '#0f380f', '--tag-music': '#0f380f', '--tag-collab': '#0f380f', '--tag-content': '#0f380f', '--tag-special': '#0f380f', '--tag-art': '#0f380f', '--tag-watch': '#0f380f' },
+          '--tag-talk': '#0f380f', '--tag-game': '#0f380f', '--tag-music': '#0f380f', '--tag-collab': '#0f380f', '--tag-content': '#0f380f', '--tag-special': '#0f380f', '--tag-art': '#0f380f', '--tag-watch': '#0f380f', '--tag-rank': '#0f380f', '--tag-scrim': '#0f380f', '--tag-tourney': '#0f380f', '--tag-newgame': '#0f380f' },
       },
       {
         id: 'dungeon', name: '던전', dark: true, swatch: ['#17111f', '#ffcd4a', '#e24f4f'],
@@ -146,26 +196,13 @@ const LAYOUTS = [
     layout: 'editorial',
     name: '매거진',
     desc: '명조 큰 제목과 가는 괘선, 잡지 편성표 같은 단정함',
-    mood: ['clean', 'mood'],
+    mood: ['clean'],
     fonts: ['nanumMyeongjo', 'gowunBatang', 'pretendard'],
     component: Editorial,
     palettes: [
       { id: 'mono', name: '모노', swatch: ['#f2efe8', '#d23c2a', '#141414'], vars: { '--bg': '#f2efe8', '--ink': '#141414', '--muted': '#5c5850', '--accent': '#d23c2a' } },
       { id: 'kraft', name: '크라프트', swatch: ['#e6d6bc', '#9c3b1b', '#2b1d10'], vars: { '--bg': '#e6d6bc', '--ink': '#2b1d10', '--muted': '#66503a', '--accent': '#9c3b1b' } },
       { id: 'burgundy', name: '버건디', dark: true, swatch: ['#2b0d13', '#e9b45f', '#f6e8da'], vars: { '--bg': '#2b0d13', '--ink': '#f6e8da', '--muted': '#cbb19d', '--accent': '#e9b45f' } },
-    ],
-  },
-  {
-    layout: 'bubble',
-    name: '말랑 파스텔',
-    desc: '몽글몽글한 도형과 스티커 제목, 요일마다 다른 색',
-    mood: ['cute'],
-    fonts: ['jua', 'pretendard'],
-    component: Bubble,
-    palettes: [
-      { id: 'strawberry', name: '딸기우유', swatch: ['#ffe3ec', '#ff6f9c', '#ffd9b3'], vars: { '--bg': '#ffe3ec', '--bg2': '#fff1e4', '--ink': '#5a2a3a', '--muted': '#94667a', '--accent': '#ff6f9c', '--deep': '#d9467a', '--blob1': '#ffc4d8', '--blob2': '#ffd9b8', '--blob3': '#ffeaa6', ...TAGS_PASTEL } },
-      { id: 'soda', name: '소다', swatch: ['#dff3ff', '#3fa2ff', '#d7d2ff'], vars: { '--bg': '#dff3ff', '--bg2': '#eeebff', '--ink': '#1d3557', '--muted': '#58708f', '--accent': '#3fa2ff', '--deep': '#2273d1', '--blob1': '#bfe5ff', '--blob2': '#d8d2ff', '--blob3': '#c6f2e6', ...TAGS_PASTEL } },
-      { id: 'grape', name: '포도', swatch: ['#efe3ff', '#9b6bff', '#ffd1ec'], vars: { '--bg': '#efe3ff', '--bg2': '#ffe9f6', '--ink': '#3b2a5a', '--muted': '#7a6799', '--accent': '#9b6bff', '--deep': '#7444e0', '--blob1': '#dccaff', '--blob2': '#ffd0ec', '--blob3': '#cde2ff', ...TAGS_PASTEL } },
     ],
   },
   {
@@ -185,7 +222,7 @@ const LAYOUTS = [
     layout: 'pop',
     name: '팝 브루탈',
     desc: '두꺼운 테두리와 밀린 그림자, 망점과 별 스티커로 시선 집중',
-    mood: ['bold'],
+    mood: ['bold', 'cute'],
     fonts: ['blackHanSans', 'pretendard'],
     component: Pop,
     palettes: [
@@ -195,23 +232,10 @@ const LAYOUTS = [
     ],
   },
   {
-    layout: 'aurora',
-    name: '오로라 글래스',
-    desc: '번지는 빛 위의 반투명 유리 카드, 얇은 큰 숫자',
-    mood: ['mood'],
-    fonts: ['pretendard'],
-    component: Aurora,
-    palettes: [
-      { id: 'aurora', name: '오로라', dark: true, swatch: ['#070b1a', '#6c5cff', '#00d4ff'], vars: { '--bg': '#070b1a', '--b1': '#6c5cff', '--b2': '#00d4ff', '--b3': '#ff5fa2', '--ink': '#f3f5ff', '--muted': '#aeb4da', '--accent': '#8fe3ff', '--glass': 'rgba(255, 255, 255, 0.06)', '--glass-hi': 'rgba(255, 255, 255, 0.12)', '--glass-line': 'rgba(255, 255, 255, 0.18)', ...TAGS_NEON } },
-      { id: 'sunset', name: '선셋', dark: true, swatch: ['#140b18', '#ff7a59', '#ffcf5c'], vars: { '--bg': '#140b18', '--b1': '#ff7a59', '--b2': '#ffcf5c', '--b3': '#b04cff', '--ink': '#fff4ec', '--muted': '#d2b6bd', '--accent': '#ffcf5c', '--glass': 'rgba(255, 255, 255, 0.06)', '--glass-hi': 'rgba(255, 255, 255, 0.12)', '--glass-line': 'rgba(255, 255, 255, 0.2)', ...TAGS_NEON } },
-      { id: 'dawn', name: '새벽빛', swatch: ['#f4f1ff', '#a8b8ff', '#ffc2e2'], vars: { '--bg': '#f4f1ff', '--b1': '#a9b9ff', '--b2': '#7cc8ff', '--b3': '#ffb3da', '--ink': '#1d1b33', '--muted': '#5c5a7a', '--accent': '#5b5bd6', '--glass': 'rgba(255, 255, 255, 0.5)', '--glass-hi': 'rgba(255, 255, 255, 0.78)', '--glass-line': 'rgba(255, 255, 255, 0.95)', ...TAGS_VIVID } },
-    ],
-  },
-  {
     layout: 'ticket',
     name: '티켓',
     desc: '하루 한 장씩 뜯어 쓰는 입장권, 절취선과 바코드',
-    mood: ['bold', 'mood'],
+    mood: ['bold'],
     fonts: ['doHyeon', 'pretendard'],
     component: Ticket,
     modes: { wide: 'rows' },
@@ -219,45 +243,6 @@ const LAYOUTS = [
       { id: 'cinema', name: '시네마', dark: true, swatch: ['#1c1414', '#c8372d', '#f3e5cc'], vars: { '--bg': '#1c1414', '--paper': '#f3e5cc', '--ink': '#2a1a12', '--muted': '#7a6250', '--accent': '#c8372d', '--headink': '#f3e5cc', '--headmuted': '#c9b79c', ...TAGS_VIVID } },
       { id: 'concert', name: '콘서트', dark: true, swatch: ['#0d0d14', '#7b4dff', '#ffffff'], vars: { '--bg': '#0d0d14', '--paper': '#ffffff', '--ink': '#15151f', '--muted': '#676779', '--accent': '#6a3dff', '--headink': '#ffffff', '--headmuted': '#a9a9c0', ...TAGS_VIVID } },
       { id: 'travel', name: '트래블', swatch: ['#d7e7f5', '#e0533c', '#16324f'], vars: { '--bg': '#d7e7f5', '--paper': '#fffdf8', '--ink': '#16324f', '--muted': '#5a7390', '--accent': '#d9472f', '--headink': '#16324f', '--headmuted': '#4f6a87', ...TAGS_VIVID } },
-    ],
-  },
-  {
-    layout: 'nyang',
-    name: '냥냥',
-    desc: '고양이 귀 카드와 발자국, 생선 모양 시간 배지',
-    mood: ['cute'],
-    fonts: ['jua', 'pretendard'],
-    component: Nyang,
-    palettes: [
-      { id: 'cheese', name: '치즈', swatch: ['#fff3df', '#f29b38', '#5b3a1e'], vars: { '--bg': '#fff3df', '--card': '#fffaf2', '--ink': '#5b3a1e', '--muted': '#93704e', '--accent': '#ea8a22', '--on-accent': '#ffffff', '--ear': '#f6b26b', '--ear-in': '#ffc7c2', '--paw': '#f3c58f', ...TAGS_PASTEL } },
-      { id: 'mackerel', name: '고등어', swatch: ['#eef1f6', '#5a6f8c', '#28323f'], vars: { '--bg': '#eef1f6', '--card': '#ffffff', '--ink': '#28323f', '--muted': '#5f6e83', '--accent': '#5a6f8c', '--on-accent': '#ffffff', '--ear': '#8ea0b8', '--ear-in': '#f4c6cf', '--paw': '#c8d1de', ...TAGS_PASTEL } },
-      { id: 'tuxedo', name: '턱시도', dark: true, swatch: ['#1c1c22', '#ffb3c6', '#f5f5f7'], vars: { '--bg': '#1c1c22', '--card': '#2a2a33', '--ink': '#f5f5f7', '--muted': '#b4b4c0', '--accent': '#ffb3c6', '--on-accent': '#2a1b22', '--ear': '#3d3d49', '--ear-in': '#ffb3c6', '--paw': '#34343f', ...TAGS_NEON } },
-    ],
-  },
-  {
-    layout: 'space',
-    name: '별빛 우주',
-    desc: '밤하늘과 고리 행성, 요일을 잇는 별자리 선',
-    mood: ['mood'],
-    fonts: ['gugi', 'pretendard'],
-    component: Space,
-    palettes: [
-      { id: 'galaxy', name: '은하수', dark: true, swatch: ['#060a1f', '#ffd56b', '#7b5cff'], vars: { '--sky1': '#060a1f', '--sky2': '#1d1147', '--neb': '#5b3bd1', '--neb2': '#1f6fd6', '--p1': '#ffb3e6', '--p2': '#7b5cff', '--ink': '#eef0ff', '--muted': '#a7acd8', '--accent': '#ffd56b', '--bg': '#0b0e2a', ...TAGS_NEON } },
-      { id: 'dusk', name: '노을', dark: true, swatch: ['#0b1631', '#ffb38a', '#6b3a6e'], vars: { '--sky1': '#0b1631', '--sky2': '#4a2a5e', '--neb': '#ff7b5c', '--neb2': '#7a4dd6', '--p1': '#ffe0a8', '--p2': '#ff7a59', '--ink': '#fff3ea', '--muted': '#d0b6c6', '--accent': '#ffb38a', '--bg': '#1a1a3a', ...TAGS_NEON } },
-      { id: 'nebula', name: '민트 성운', dark: true, swatch: ['#031417', '#7dffd4', '#4a7dff'], vars: { '--sky1': '#031417', '--sky2': '#0b3440', '--neb': '#1fc9a8', '--neb2': '#4a7dff', '--p1': '#b5fff0', '--p2': '#2a9bd6', '--ink': '#eafffa', '--muted': '#96c3bd', '--accent': '#7dffd4', '--bg': '#06202a', ...TAGS_NEON } },
-    ],
-  },
-  {
-    layout: 'hanji',
-    name: '한지',
-    desc: '미색 종이와 이중 테두리, 한자 요일과 이름을 새긴 낙관',
-    mood: ['mood'],
-    fonts: ['songMyung', 'gowunBatang'],
-    component: Hanji,
-    palettes: [
-      { id: 'ink', name: '먹', swatch: ['#f2ebdd', '#b8322a', '#1d1a16'], vars: { '--bg': '#f2ebdd', '--ink': '#1d1a16', '--muted': '#665d50', '--accent': '#b8322a', '--seal-ink': '#f6eee0' } },
-      { id: 'celadon', name: '청자', swatch: ['#e9efe6', '#2e6b5a', '#18322b'], vars: { '--bg': '#e9efe6', '--ink': '#18322b', '--muted': '#4f665d', '--accent': '#2e6b5a', '--seal-ink': '#eef3ea' } },
-      { id: 'night', name: '달밤', dark: true, swatch: ['#14161a', '#d4a24c', '#eae3d2'], vars: { '--bg': '#14161a', '--ink': '#eae3d2', '--muted': '#a69f8e', '--accent': '#d4a24c', '--seal-ink': '#14161a' } },
     ],
   },
   {
@@ -276,7 +261,21 @@ const LAYOUTS = [
   },
 ]
 
-export const TEMPLATES = LAYOUTS.flatMap((l) =>
+// 갤러리에 보이는 카테고리 순서. 게임 방송용 틀을 앞에 둔다.
+const ORDER = ['esports', 'hud', 'inventory', 'quest', 'arcade', 'pixel', 'patch', 'neon', 'broadcast', 'pop', 'ticket', 'timeline', 'editorial', 'planner']
+const rank = (l) => (ORDER.includes(l.layout) ? ORDER.indexOf(l.layout) : ORDER.length)
+const SORTED = [...LAYOUTS].sort((a, b) => rank(a) - rank(b))
+
+export const CATEGORIES = SORTED.map((l) => ({
+  id: l.layout,
+  name: l.name,
+  desc: l.desc,
+  mood: l.mood,
+  count: l.palettes.length,
+  first: `${l.layout}-${l.palettes[0].id}`,
+}))
+
+export const TEMPLATES = SORTED.flatMap((l) =>
   l.palettes.map((p) => ({
     id: `${l.layout}-${p.id}`,
     layout: l.layout,
@@ -284,7 +283,7 @@ export const TEMPLATES = LAYOUTS.flatMap((l) =>
     name: l.name,
     paletteName: p.name,
     desc: l.desc,
-    mood: p.dark ? [...l.mood, 'dark'] : l.mood,
+    mood: l.mood,
     dark: Boolean(p.dark),
     fonts: l.fonts,
     modes: l.modes,
@@ -295,6 +294,10 @@ export const TEMPLATES = LAYOUTS.flatMap((l) =>
 )
 
 export const LAYOUT_COUNT = LAYOUTS.length
+
+export function templatesOf(categoryId) {
+  return TEMPLATES.filter((t) => t.layout === categoryId)
+}
 
 export function getTemplate(id) {
   return TEMPLATES.find((t) => t.id === id) || TEMPLATES[0]

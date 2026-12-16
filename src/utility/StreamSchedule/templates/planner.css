@@ -112,7 +112,7 @@
   .st-planner[data-mode='rows'] .pl-dayhead { flex-direction: column; align-items: flex-start; gap: 0; width: 4.6em; flex: none; border-bottom: 0; border-right: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); padding: 0 0.6em 0 0; }
   .st-planner[data-mode='rows'] .pl-events { flex: 1; min-width: 0; gap: 0.2em; }
   .st-planner[data-mode='rows'] .pl-ev { flex-direction: row; align-items: center; gap: 0.8em; }
-  .st-planner[data-mode='rows'] .pl-time { flex: none; width: 3.4em; }
+  .st-planner[data-mode='rows'] .pl-time { flex: none; min-width: 3.4em; }
   .st-planner[data-mode='rows'] .pl-what { flex: 1; min-width: 0; }
   .st-planner[data-mode='rows'] .pl-title { -webkit-line-clamp: 1; }
   .st-planner[data-mode='rows'] .pl-tag { flex: none; margin: 0; }

@@ -11,15 +11,13 @@ export const FONTS = {
   },
   blackHanSans: { label: 'Black Han Sans', css: GF('Black+Han+Sans') },
   doHyeon: { label: 'Do Hyeon', css: GF('Do+Hyeon') },
-  jua: { label: 'Jua', css: GF('Jua') },
   gaegu: { label: 'Gaegu', css: GF('Gaegu:wght@400;700') },
   nanumPen: { label: 'Nanum Pen Script', css: GF('Nanum+Pen+Script') },
   gowunBatang: { label: 'Gowun Batang', css: GF('Gowun+Batang:wght@400;700') },
   nanumMyeongjo: { label: 'Nanum Myeongjo', css: GF('Nanum+Myeongjo:wght@400;800') },
   orbit: { label: 'Orbit', css: GF('Orbit') },
-  songMyung: { label: 'Song Myung', css: GF('Song+Myung') },
-  gugi: { label: 'Gugi', css: GF('Gugi') },
   galmuri: { label: 'Galmuri11', css: '/fonts/galmuri/galmuri.css' },
+  chakraPetch: { label: 'Chakra Petch', css: GF('Chakra+Petch:wght@500;700') },
 }
 
 const injected = new Set()

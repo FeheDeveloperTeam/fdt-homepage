@@ -74,7 +74,7 @@
   .st-timeline[data-mode='rows'] .tl-body { flex: 1; min-width: 0; padding-left: 0.8em; }
   .st-timeline[data-mode='rows'] .tl-events { gap: 0.3em; }
   .st-timeline[data-mode='rows'] .tl-ev { flex-direction: row; align-items: center; gap: 0.9em; }
-  .st-timeline[data-mode='rows'] .tl-time { flex: none; width: 3.6em; font-size: 1.1em; }
+  .st-timeline[data-mode='rows'] .tl-time { flex: none; min-width: 3.6em; font-size: 1.1em; }
   .st-timeline[data-mode='rows'] .tl-what { flex: 1; min-width: 0; }
   .st-timeline[data-mode='rows'] .tl-title { -webkit-line-clamp: 1; }
   .st-timeline[data-mode='rows'] .tl-tag { flex: none; align-self: center; }
@@ -88,4 +88,8 @@
   .st-timeline:not([data-size='wide']) .tl-foot { flex-direction: column; align-items: stretch; gap: 0.6em; }
   .st-timeline:not([data-size='wide']) .tl-platforms { justify-content: flex-start; max-width: none; }
   .st-timeline:not([data-size='wide']) .tl-side { align-items: flex-end; }
+  /* 하루 3개: 제목을 두 줄까지만, 간격을 좁혀 칸 안에 넣는다 */
+  .st-timeline[data-mode='cols'] .tl-events[data-count='3'] { gap: 0.8em; }
+  .st-timeline[data-mode='cols'] .tl-events[data-count='3'] .tl-time { font-size: 1.2em; }
+  .st-timeline[data-mode='cols'] .tl-events[data-count='3'] .tl-title { font-size: 1em; -webkit-line-clamp: 2; }
 }

@@ -57,7 +57,7 @@
   .st-ticket .tk-admit { font-size: 0.62em; font-weight: 800; letter-spacing: 0.24em; color: var(--muted); }
   .st-ticket .tk-events { display: flex; flex-direction: column; gap: 0.15em; }
   .st-ticket .tk-ev { display: flex; align-items: baseline; gap: 0.75em; min-width: 0; }
-  .st-ticket .tk-time { flex: none; width: 3.1em; font-family: var(--display); font-size: 1.45em; line-height: 1.15; color: var(--accent); }
+  .st-ticket .tk-time { flex: none; min-width: 3.1em; font-family: var(--display); font-size: 1.45em; line-height: 1.15; color: var(--accent); }
   .st-ticket .tk-what { flex: 1; min-width: 0; }
   .st-ticket .tk-title { font-size: 1.12em; font-weight: 780; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
   .st-ticket .tk-tag { flex: none; padding: 0.05em 0.55em; font-size: 0.74em; font-weight: 800; color: var(--tag); border: 1.5px solid var(--tag); border-radius: 0.3em; }
@@ -91,4 +91,7 @@
   .st-ticket:not([data-size='wide']) .tk-platforms { grid-area: pf; margin-top: 0.7em; }
   .st-ticket[data-size='story'] .tk-days { gap: 0.8em; }
   .st-ticket[data-size='story'] .tk-events { gap: 0.4em; }
+  .st-ticket .tk-events[data-count='3'] { gap: 0; }
+  .st-ticket .tk-events[data-count='3'] .tk-time { font-size: 1.1em; }
+  .st-ticket .tk-events[data-count='3'] .tk-title { font-size: 0.95em; line-height: 1.25; }
 }

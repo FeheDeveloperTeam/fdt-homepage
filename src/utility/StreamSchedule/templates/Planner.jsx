@@ -14,19 +14,19 @@ export default function Planner({ state, view }) {
       <header className="pl-head">
         <div className="pl-titles">
           <span className="pl-kicker">my weekly planner · {view.range}</span>
-          <div className="pl-headline">
+          <div className="pl-headline st-headline">
             <span>{state.title}</span>
           </div>
         </div>
         <div className="pl-polaroid">
           <i className="pl-tape pl-tape--photo" aria-hidden="true" />
           <Avatar state={state} view={view} className="pl-avatar" />
-          <div className="pl-name">{state.name}</div>
+          <div className="pl-name st-name">{state.name}</div>
           {state.handle && <div className="pl-handle">{state.handle}</div>}
         </div>
       </header>
 
-      <ol className="pl-days">
+      <ol className="pl-days st-days">
         {view.days.map((day) => (
           <li key={day.key} className={dayClass('pl', day)} style={{ '--note': `var(--n${(day.index % 4) + 1})` }}>
             <i className="pl-tape" aria-hidden="true" />
