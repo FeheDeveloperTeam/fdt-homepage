@@ -264,7 +264,7 @@ function Content({ el, state, view, docSize, editing }) {
       return (
         <div className="fx-tpl" style={{ borderRadius: el.radius }}>
           <div style={{ transform: `scale(${el.w / sz.w}, ${el.h / sz.h})`, transformOrigin: '0 0' }}>
-            <ScheduleImage state={{ ...state, char: '' }} templateId={el.templateId} size={docSize} />
+            <ScheduleImage state={{ ...state, char: '', charSlot: false }} templateId={el.templateId} size={docSize} />
           </div>
         </div>
       )

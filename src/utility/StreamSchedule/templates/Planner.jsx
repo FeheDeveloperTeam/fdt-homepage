@@ -1,4 +1,4 @@
-import { Avatar, Events, Platforms } from './parts'
+import { Events, Platforms } from './parts'
 import { dayClass } from './util'
 import './planner.css'
 
@@ -16,8 +16,6 @@ export default function Planner({ state, view }) {
           </div>
         </div>
         <div className="pl-polaroid">
-          <i className="pl-tape pl-tape--photo" aria-hidden="true" />
-          <Avatar state={state} view={view} className="pl-avatar" />
           <div className="pl-name st-name">{state.name}</div>
           {state.handle && <div className="pl-handle">{state.handle}</div>}
         </div>

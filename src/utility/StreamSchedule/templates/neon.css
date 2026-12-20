@@ -49,12 +49,7 @@
   .st-neon .n-range span { color: var(--muted); }
 
   .st-neon .n-profile { display: flex; align-items: center; gap: 1em; flex: none; }
-  .st-neon .n-avatar {
-    width: 5em; height: 5em; border-radius: 50%; object-fit: cover;
-    border: 3px solid var(--accent2);
-  }
-  .st-neon .n-avatar.is-mono { display: grid; place-items: center; background: color-mix(in srgb, var(--accent2) 14%, var(--bg)); color: #fff; }
-  .st-neon .n-avatar.is-mono span { font-family: var(--display); font-size: 2em; }
+
   .st-neon .n-name { font-size: 1.45em; font-weight: 800; color: var(--ink); }
   .st-neon .n-handle { margin-top: 0.15em; font-size: 0.92em; color: var(--muted); }
 

@@ -1,4 +1,3 @@
-import { Avatar } from './parts'
 import { dayClass } from './util'
 import './patch.css'
 
@@ -43,7 +42,6 @@ export default function Patch({ state, view, size }) {
         </div>
         <div className="pt-headline st-headline">{state.title}</div>
         <div className="pt-dev">
-          <Avatar state={state} view={view} className="pt-avatar" />
           <div>
             <b className="st-name">{state.name}</b>
             {state.handle && <em>{state.handle}</em>}

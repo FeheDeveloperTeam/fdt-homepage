@@ -1,4 +1,3 @@
-import { Avatar } from './parts'
 import { dayClass } from './util'
 import './arcade.css'
 
@@ -28,7 +27,6 @@ export default function Arcade({ state, view }) {
         <div className="ac-headline st-headline">{state.title}</div>
 
         <div className="ac-player">
-          <Avatar state={state} view={view} className="ac-avatar" />
           <b className="st-name">{state.name}</b>
           {state.handle && <span className="ac-handle">{state.handle}</span>}
         </div>

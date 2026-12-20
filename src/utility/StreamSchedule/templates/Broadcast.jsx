@@ -1,4 +1,4 @@
-import { Avatar, Events, Platforms } from './parts'
+import { Events, Platforms } from './parts'
 import { dayClass } from './util'
 import './broadcast.css'
 
@@ -19,9 +19,6 @@ export default function Broadcast({ state, view }) {
           </div>
         </div>
         <div className="bc-right">
-          <div className="bc-screen">
-            <Avatar state={state} view={view} className="bc-avatar" />
-          </div>
           <div className="bc-range">
             <span>WEEKLY GUIDE</span>
             <b>{view.range}</b>

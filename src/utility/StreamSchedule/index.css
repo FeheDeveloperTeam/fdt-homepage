@@ -270,7 +270,6 @@
     border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line);
     font-size: 13px; font-weight: 750; color: var(--muted);
   }
-  .sm-image-preview.is-round { width: 64px; height: 64px; border-radius: 50%; font-size: 24px; font-weight: 850; }
   .sm-image-preview img { width: 100%; height: 100%; object-fit: cover; }
   .sm-image-actions { display: flex; align-items: center; gap: 12px; }
   .sm-platforms { display: flex; flex-direction: column; gap: 6px; }

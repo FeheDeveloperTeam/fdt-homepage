@@ -35,15 +35,7 @@
   .st-pop[data-size='story'] .pp-headline { font-size: 3.6em; }
 
   .st-pop .pp-profile { display: flex; flex-direction: column; align-items: center; flex: none; }
-  .st-pop .pp-avatar {
-    width: 6.4em; height: 6.4em; object-fit: cover;
-    border: var(--bw) solid var(--ink); border-radius: 1em;
-    box-shadow: 0.35em 0.35em 0 var(--ink);
-    transform: rotate(-4deg); background: var(--card);
-  }
-  .st-pop[data-size='square'] .pp-avatar { width: 5em; height: 5em; }
-  .st-pop .pp-avatar.is-mono { display: grid; place-items: center; background: var(--c2); color: var(--ink); }
-  .st-pop .pp-avatar.is-mono span { font-family: var(--display); font-size: 3em; }
+
   .st-pop .pp-label {
     position: relative; margin-top: -0.6em; padding: 0.25em 0.8em; text-align: center;
     background: var(--card); border: var(--bw) solid var(--ink); transform: rotate(3deg);

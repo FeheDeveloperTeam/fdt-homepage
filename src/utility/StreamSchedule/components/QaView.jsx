@@ -33,7 +33,7 @@ const QA_BUST = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(QA_BUST_S
 // 개발 모드 전용 점검 화면(배포 빌드에는 빠진다).
 //  ?qa=<템플릿 id>&size=wide  → 그 템플릿을 실제 크기로 한 장 (&data=long 긴 글, &data=max 글자 수 제한 끝까지 + 하루 3개씩)
 //  ?qa=sheet&size=wide        → 모든 템플릿을 작게 한 화면에 (&one=1 레이아웃마다 하나, &k=0.3 배율)
-//  &char=1(&side=left)       → 점검용 캐릭터를 넣어 자캐 자리 확인
+//  &char=1(&side=right)      → 점검용 캐릭터를 넣어 자캐 자리 확인 (없으면 빈 자캐 자리, &char=0이면 「자캐 없이」)
 //  ?qa=og                    → 공유 미리보기 그림(1200×630) 구성. public/og-stream-schedule.png를 만들 때 쓴다.
 //  window.__qaExport()        → 화면의 첫 그림을 PNG data URL로 (저장 결과 확인용)
 export default function QaView({ params }) {
@@ -85,7 +85,8 @@ export default function QaView({ params }) {
     })
   }
   // &char=1 → 점검용 캐릭터(전신 실루엣 SVG), &char=2 → 반신 그림. &side=left로 왼쪽 배치, &layer=front|behind로 겹침.
-  if (params.get('char')) {
+  if (params.get('char') === '0') state.charSlot = false
+  else if (params.get('char')) {
     Object.assign(state, {
       char: params.get('char') === '2' ? QA_BUST : QA_CHAR,
       charSide: params.get('side') === 'right' ? 'right' : 'left',
@@ -114,7 +115,7 @@ export default function QaView({ params }) {
       return (
         <div style={{ position: 'absolute', width: s.w * k, height: s.h * k, borderRadius: 10, overflow: 'hidden', boxShadow: '0 20px 50px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08)', ...style }}>
           <div style={{ transform: `scale(${k})`, transformOrigin: '0 0' }}>
-            <ScheduleImage state={{ ...state, size: cardSize, templateId }} />
+            <ScheduleImage state={{ ...state, size: cardSize, templateId, charSlot: false }} />
           </div>
         </div>
       )

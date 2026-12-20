@@ -33,13 +33,9 @@
 
   .st-pixel .px-head { display: flex; gap: 2.2em; align-items: stretch; }
   .st-pixel .px-hero { display: flex; align-items: center; gap: 1.1em; padding: 1em 1.3em; flex: none; }
-  .st-pixel .px-portrait { padding: 0.25em; background: var(--frame); }
-  .st-pixel .px-avatar { width: 4.6em; height: 4.6em; object-fit: cover; image-rendering: pixelated; }
-  .st-pixel .px-avatar.is-mono { display: grid; place-items: center; background: var(--accent); color: var(--panel); }
-  .st-pixel .px-avatar.is-mono span { font-size: 2.2em; font-weight: 700; }
+
   .st-pixel .px-stats { display: flex; flex-direction: column; gap: 0.35em; min-width: 9em; }
-  .st-pixel .px-name { font-size: 1.3em; font-weight: 700; color: var(--ink); }
-  .st-pixel .px-name span { font-size: 0.7em; color: var(--accent); }
+  .st-pixel .px-name { font-size: 1.5em; font-weight: 700; line-height: 1.15; color: var(--ink); }
   .st-pixel .px-handle { font-size: 0.85em; color: var(--muted); }
 
   .st-pixel .px-quest { flex: 1; min-width: 0; padding: 1em 1.4em; display: flex; flex-direction: column; justify-content: center; }
@@ -47,6 +43,7 @@
   .st-pixel .px-headline { margin-top: 0.3em; font-size: 2.5em; font-weight: 700; line-height: 1.2; color: var(--ink); }
   .st-pixel:not([data-size='wide']) .px-head { flex-direction: column-reverse; gap: 1.6em; }
   .st-pixel:not([data-size='wide']) .px-headline { font-size: 2.1em; }
+  .st-pixel:not([data-size='wide']) .px-stats { flex-direction: row; align-items: baseline; gap: 0.8em; }
 
   .st-pixel .px-days { flex: 1; min-height: 0; display: grid; gap: 1.5em; padding: var(--b); }
   .st-pixel[data-mode='cols'] .px-days { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1.25em; }

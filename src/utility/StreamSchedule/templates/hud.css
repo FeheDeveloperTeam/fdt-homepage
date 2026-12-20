@@ -72,9 +72,7 @@
   .st-hud .hd-corners .is-tr { right: 0; top: 0; border-top-width: var(--bw); border-right-width: var(--bw); }
   .st-hud .hd-corners .is-bl { left: 0; bottom: 0; border-bottom-width: var(--bw); border-left-width: var(--bw); }
   .st-hud .hd-corners .is-br { right: 0; bottom: 0; border-bottom-width: var(--bw); border-right-width: var(--bw); }
-  .st-hud .hd-avatar { width: 4.8em; height: 4.8em; flex: none; object-fit: cover; border: 1px solid var(--line); filter: saturate(0.85); }
-  .st-hud .hd-avatar.is-mono { display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
-  .st-hud .hd-avatar.is-mono span { font-size: 2.2em; font-weight: 900; }
+
   .st-hud .hd-op-info { display: flex; flex-direction: column; gap: 0.1em; min-width: 0; }
 
   .st-hud .hd-op-info b { font-size: 1.5em; font-weight: 900; line-height: 1.15; color: var(--ink); white-space: nowrap; }

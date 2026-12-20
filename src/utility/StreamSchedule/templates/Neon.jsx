@@ -1,4 +1,4 @@
-import { Avatar, Events, Platforms } from './parts'
+import { Events, Platforms } from './parts'
 import { dayClass } from './util'
 import './neon.css'
 
@@ -20,7 +20,6 @@ export default function Neon({ state, view }) {
           </div>
         </div>
         <div className="n-profile">
-          <Avatar state={state} view={view} className="n-avatar" />
           <div>
             <div className="n-name st-name">{state.name}</div>
             {state.handle && <div className="n-handle">{state.handle}</div>}

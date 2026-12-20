@@ -41,24 +41,13 @@
   .st-esports[data-size='story'] .es-headline { font-size: 3.1em; }
 
   .st-esports .es-profile { display: flex; align-items: center; gap: 1em; flex: none; }
-  .st-esports .es-avatar-frame {
-    width: 6.2em; height: 6.2em; padding: 0.22em; flex: none;
-    background: var(--accent);
-    clip-path: polygon(25% 0, 100% 0, 100% 75%, 75% 100%, 0 100%, 0 25%);
-  }
-  .st-esports .es-avatar {
-    width: 100%; height: 100%; object-fit: cover; background: var(--panel);
-    clip-path: polygon(25% 0, 100% 0, 100% 75%, 75% 100%, 0 100%, 0 25%);
-  }
-  .st-esports .es-avatar.is-mono { display: grid; place-items: center; color: var(--ink); }
-  .st-esports .es-avatar.is-mono span { font-family: var(--display); font-size: 2.6em; }
+
   .st-esports .es-id { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
   .st-esports .es-role { font-size: 0.7em; font-weight: 900; letter-spacing: 0.2em; color: var(--accent); }
   .st-esports .es-id b { font-family: var(--display); font-weight: 400; font-size: 1.9em; color: var(--ink); white-space: nowrap; }
   .st-esports .es-handle { font-size: 0.85em; font-weight: 700; color: var(--muted); white-space: nowrap; }
   .st-esports[data-size='story'] .es-head,
   .st-esports[data-size='portrait'] .es-head { flex-direction: column-reverse; align-items: flex-start; gap: 1.2em; }
-  .st-esports[data-size='square'] .es-avatar-frame { width: 5em; height: 5em; }
 
   /* 요일 띠 */
   .st-esports .es-days { flex: 1; min-height: 0; display: grid; gap: 0.75em; grid-template-rows: repeat(7, minmax(0, 1fr)); }

@@ -20,9 +20,7 @@
 
   .st-patch .pt-headline { margin-top: auto; font-size: 2.9em; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; color: var(--on-accent); }
   .st-patch .pt-dev { display: flex; align-items: center; gap: 0.9em; margin-top: 0.6em; padding-top: 1.1em; border-top: 1px solid color-mix(in srgb, var(--on-accent) 25%, transparent); min-width: 0; }
-  .st-patch .pt-avatar { width: 3.6em; height: 3.6em; flex: none; object-fit: cover; border-radius: 50%; border: 0.15em solid var(--on-accent); }
-  .st-patch .pt-avatar.is-mono { display: grid; place-items: center; color: var(--accent-deep); background: var(--on-accent); }
-  .st-patch .pt-avatar.is-mono span { font-size: 1.6em; font-weight: 900; }
+
   .st-patch .pt-dev div { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
 
   .st-patch .pt-dev b { font-size: 1.3em; font-weight: 900; white-space: nowrap; }

@@ -1,4 +1,4 @@
-import { Avatar, Events, Platforms } from './parts'
+import { Events, Platforms } from './parts'
 import { dayClass } from './util'
 import './pixel.css'
 
@@ -8,9 +8,6 @@ export default function Pixel({ state, view }) {
     <div className="st-layer px-wrap">
       <header className="px-head">
         <div className="px-box px-hero">
-          <div className="px-portrait">
-            <Avatar state={state} view={view} className="px-avatar" />
-          </div>
           <div className="px-stats">
             <div className="px-name">
               <span className="st-name">{state.name}</span>

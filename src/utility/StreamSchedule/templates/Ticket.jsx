@@ -1,4 +1,4 @@
-import { Avatar, Events, Platforms } from './parts'
+import { Events, Platforms } from './parts'
 import { dayClass } from './util'
 import './ticket.css'
 
@@ -11,7 +11,6 @@ export default function Ticket({ state, view }) {
         <div className="tk-headline st-headline">{state.title}</div>
         <div className="tk-range">{view.range}</div>
         <div className="tk-profile">
-          <Avatar state={state} view={view} className="tk-avatar" />
           <div>
             <div className="tk-name st-name">{state.name}</div>
             {state.handle && <div className="tk-handle">{state.handle}</div>}

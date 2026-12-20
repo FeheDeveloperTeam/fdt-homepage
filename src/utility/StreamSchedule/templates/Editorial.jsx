@@ -1,4 +1,4 @@
-import { Avatar, Events, Platforms } from './parts'
+import { Events, Platforms } from './parts'
 import { dayClass } from './util'
 import './editorial.css'
 
@@ -20,7 +20,6 @@ export default function Editorial({ state, view }) {
         </div>
         {state.notice && <div className="ed-quote">{state.notice}</div>}
         <figure className="ed-figure">
-          <Avatar state={state} view={view} className="ed-avatar" />
           <figcaption>
             <b className="st-name">{state.name}</b>
             {state.handle && <span>{state.handle}</span>}

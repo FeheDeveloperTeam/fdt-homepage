@@ -1,4 +1,4 @@
-import { Avatar, Platforms } from './parts'
+import { Platforms } from './parts'
 import { dayClass } from './util'
 import './esports.css'
 
@@ -24,9 +24,6 @@ export default function Esports({ state, view, size }) {
           <div className="es-headline st-headline">{state.title}</div>
         </div>
         <div className="es-profile">
-          <div className="es-avatar-frame">
-            <Avatar state={state} view={view} className="es-avatar" />
-          </div>
           <div className="es-id">
             <span className="es-role">STREAMER</span>
             <b className="st-name">{state.name}</b>

@@ -88,6 +88,37 @@ function CharacterLayer({ state, frame, sizeId, layer }) {
   )
 }
 
+// 아직 그림을 안 넣은 자캐 자리. 캐릭터가 들어갈 크기 그대로 반신 실루엣과 안내 글을 그린다.
+// 저장(Stage)은 자리가 비어 있으면 막으므로 이 모양이 그대로 PNG로 나가지는 않는다.
+function CharSlot({ frame, sizeId, right }) {
+  const { w, h } = sizeOf(sizeId)
+  const p = frame.panel
+  const c = frame.char
+  // 캐릭터 쪽에서 보이는 칸: 가로로 나누면 일정 칸 옆, 세로형은 일정 칸 위
+  const area = frame.stack ? { x: 0, w, h: p.y } : { x: right ? p.x + p.w : 0, w: w - p.w, h }
+  // 실루엣은 실제 캐릭터와 같은 자리·크기(칸이 좁으면 일부가 일정 칸 뒤로 들어간다). 바닥에 붙인다.
+  const sw = Math.min(c.maxW, (area.h - c.top) * 0.95)
+  const sh = sw * 1.05
+  const cx = right ? w - c.cx : c.cx
+  const bottom = c.floor ?? h
+  // 안내 글은 보이는 칸 가운데
+  const lw = area.w * 0.86
+  const lx = area.x + (area.w - lw) / 2
+  const fs = Math.round(Math.max(24, Math.min(44, area.w * 0.07)))
+  return (
+    <div className="st-char st-slot" aria-hidden="true">
+      <svg className="st-slot-shape" viewBox="0 0 400 420" style={{ left: cx - sw / 2, top: bottom - sh, width: sw, height: sh }}>
+        <ellipse cx="200" cy="128" rx="86" ry="96" />
+        <path d="M28 420c6-104 70-172 172-176 102 4 166 72 172 176Z" />
+      </svg>
+      <div className="st-slot-label" style={{ left: lx, width: lw, top: bottom - sh * 0.3, fontSize: fs }}>
+        <b>자캐 자리</b>
+        <span>투명 배경 PNG를 넣어 주세요</span>
+      </div>
+    </div>
+  )
+}
+
 // 일정표 그림 한 장. 늘 실제 출력 크기로 그리고, 줄여 보이는 건 바깥 컨테이너가 맡는다.
 export default function ScheduleImage({ state, templateId, size, ref }) {
   const tpl = getTemplate(templateId ?? state.templateId)
@@ -101,7 +132,8 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
   const Layout = tpl.component
   const photo = state.bg && <div className="st-photo" style={{ backgroundImage: `url(${state.bg})` }} aria-hidden="true" />
 
-  if (!state.char) {
+  const slot = state.charSlot !== false
+  if (!slot) {
     const root = rootProps(state, tpl, sz, view)
     return (
       <div ref={ref} className={root.className} {...root.attrs} style={{ width: sz.w, height: sz.h, ...root.style }}>
@@ -111,7 +143,7 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
     )
   }
 
-  // 캐릭터가 있으면: 바깥(실제 크기) 안에 템플릿 카드 + 캐릭터. 바깥도 같은 템플릿 클래스·속성을 달아 바탕색이 이어지고,
+  // 자캐 자리가 있으면(그림을 아직 안 넣었어도): 바깥(실제 크기) 안에 템플릿 카드 + 캐릭터. 바깥도 같은 템플릿 클래스·속성을 달아 바탕색이 이어지고,
   // data-size는 카드 안 템플릿과 같게 둬서 크기별 규칙이 섞이지 않게 한다(실제 크기는 data-frame).
   const frame = CHAR_FRAMES[sz.id]
   const layer = state.charLayer === 'front' || state.charLayer === 'behind' ? state.charLayer : frame.layer
@@ -132,7 +164,11 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
       style={{ width: sz.w, height: sz.h, ...root.style }}
     >
       {photo}
-      <CharacterLayer state={state} frame={frame} sizeId={sz.id} layer={layer} />
+      {state.char ? (
+        <CharacterLayer state={state} frame={frame} sizeId={sz.id} layer={layer} />
+      ) : (
+        <CharSlot frame={frame} sizeId={sz.id} right={right} />
+      )}
       <div className="st-panel" style={{ left: panelX, top: p.y, width: p.w, height: p.h }}>
         <div className={root.className} {...root.attrs} style={{ width: inner.w, height: inner.h, transform: `scale(${k})`, transformOrigin: '0 0', ...root.style }}>
           {photo}

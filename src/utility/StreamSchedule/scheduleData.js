@@ -141,10 +141,10 @@ export function createDefaultState() {
     offLabel: '휴방',
     timezone: 'KST',
     notice: '일정은 상황에 따라 바뀔 수 있어요. 바뀌면 커뮤니티에 먼저 알려 드릴게요!',
-    avatar: '',
     bg: '',
     bgDim: 55,
     // 자캐(캐릭터 그림). 넣으면 화면을 나눠 한쪽엔 캐릭터, 다른 쪽엔 일정 칸이 온다(templates/ScheduleImage.jsx CHAR_FRAMES).
+    charSlot: true, // false면 「자캐 없이」: 일정이 화면을 가득 채운다(넣어 둔 char는 그대로 둔다)
     char: '',
     charSide: 'left',
     charV: 2, // 2부터 캐릭터 기본 자리가 왼쪽. 예전(값 없음) 저장본은 한 번 왼쪽으로 옮긴다.
@@ -211,9 +211,9 @@ export function normalizeState(raw) {
     offLabel: text(raw.offLabel, base.offLabel, LIMITS.offLabel),
     timezone: text(raw.timezone, base.timezone, LIMITS.timezone),
     notice: text(raw.notice, base.notice, LIMITS.notice),
-    avatar: image(raw.avatar),
     bg: image(raw.bg),
     bgDim: Number.isFinite(raw.bgDim) ? Math.min(90, Math.max(0, raw.bgDim)) : base.bgDim,
+    charSlot: raw.charSlot !== false,
     char: image(raw.char),
     charSide: raw.charV === 2 && raw.charSide === 'right' ? 'right' : 'left',
     charV: 2,
@@ -243,7 +243,7 @@ export function saveState(state) {
     return true
   } catch {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, avatar: '', bg: '', char: '' }))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, bg: '', char: '' }))
     } catch {
       // 저장 공간이 아예 막혀 있으면(사생활 보호 모드 등) 조용히 넘어간다.
     }
@@ -307,7 +307,6 @@ export function buildView(state) {
     platforms: state.platforms
       .filter((p) => p.on && p.text.trim())
       .map((p) => ({ ...p, label: PLATFORMS.find((x) => x.id === p.id)?.label || p.id, text: p.text.trim() })),
-    initial: (state.name.trim() || '?').slice(0, 1),
   }
 }
 

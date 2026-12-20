@@ -1,4 +1,4 @@
-import { Avatar, Events, Platforms } from './parts'
+import { Events, Platforms } from './parts'
 import { dayClass } from './util'
 import './timeline.css'
 
@@ -15,7 +15,6 @@ export default function Timeline({ state, view }) {
         </div>
         <div className="tl-side">
           <div className="tl-profile">
-            <Avatar state={state} view={view} className="tl-avatar" />
             <div>
               <div className="tl-name st-name">{state.name}</div>
               {state.handle && <div className="tl-handle">{state.handle}</div>}

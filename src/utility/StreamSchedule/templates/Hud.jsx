@@ -1,4 +1,4 @@
-import { Avatar, Platforms } from './parts'
+import { Platforms } from './parts'
 import { dayClass } from './util'
 import './hud.css'
 
@@ -39,7 +39,6 @@ export default function Hud({ state, view }) {
 
         <div className="hd-op">
           <Corners />
-          <Avatar state={state} view={view} className="hd-avatar" />
           <div className="hd-op-info">
             <b className="st-name">{state.name}</b>
             {state.handle && <span className="hd-handle">{state.handle}</span>}

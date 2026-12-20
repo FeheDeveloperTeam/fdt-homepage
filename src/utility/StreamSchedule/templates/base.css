@@ -75,6 +75,16 @@
     position: absolute; width: 860px; height: 860px; margin: -430px 0 0 -430px; border-radius: 50%;
     background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 60%);
   }
+  /* 그림을 아직 안 넣은 자캐 자리: 바탕 글자색을 옅게 깐 반신 실루엣 + 안내 글 */
+  .st-frame .st-slot-shape { position: absolute; fill: rgb(0 0 0 / 0.1); }
+  .st-frame[data-tone='dark'] .st-slot-shape { fill: rgb(255 255 255 / 0.09); }
+  .st-frame .st-slot-label {
+    position: absolute; display: flex; flex-direction: column; align-items: center; gap: 0.3em;
+    text-align: center; line-height: 1.2; color: rgb(0 0 0 / 0.5); word-break: keep-all;
+  }
+  .st-frame[data-tone='dark'] .st-slot-label { color: rgb(255 255 255 / 0.62); }
+  .st-frame .st-slot-label b { font-weight: 800; letter-spacing: -0.01em; }
+  .st-frame .st-slot-label span { font-size: 0.6em; font-weight: 600; }
   .st-frame > .st-panel { position: absolute; z-index: 2; overflow: hidden; }
   .st-frame > .st-panel > .st { position: absolute; left: 0; top: 0; }
   /* 캐릭터 쪽 경계에만 얇은 선 하나. */

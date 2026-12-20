@@ -30,13 +30,7 @@
   .st-broadcast .bc-sub span { font-size: 0.82em; font-weight: 600; color: var(--muted); }
 
   .st-broadcast .bc-right { display: flex; align-items: center; gap: 1.2em; flex: none; }
-  .st-broadcast .bc-screen {
-    padding: 0.35em; border-radius: 1.1em; background: var(--panel);
-    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 18%, transparent), 0 0.8em 1.6em -1em rgba(0, 0, 0, 0.6);
-  }
-  .st-broadcast .bc-avatar { width: 6.4em; height: 4.6em; border-radius: 0.8em; object-fit: cover; }
-  .st-broadcast .bc-avatar.is-mono { display: grid; place-items: center; color: var(--ink); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 45%, var(--panel)), var(--panel)); }
-  .st-broadcast .bc-avatar.is-mono span { font-family: var(--display); font-size: 2.2em; }
+
   .st-broadcast .bc-range { display: flex; flex-direction: column; align-items: flex-end; gap: 0.15em; }
   .st-broadcast .bc-range span { font-size: 0.72em; font-weight: 900; letter-spacing: 0.24em; color: var(--muted); }
   .st-broadcast .bc-range b { font-family: var(--display); font-weight: 400; font-size: 1.9em; line-height: 1; color: var(--ink); }

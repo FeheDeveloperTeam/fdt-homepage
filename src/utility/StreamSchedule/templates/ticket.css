@@ -14,9 +14,7 @@
   .st-ticket .tk-headline { margin-top: 0.4em; font-family: var(--display); font-size: 4.4em; line-height: 1.08; color: var(--headink); }
   .st-ticket .tk-range { margin-top: 0.3em; font-family: var(--display); font-size: 1.7em; color: var(--accent); }
   .st-ticket .tk-profile { display: flex; align-items: center; gap: 1em; margin-top: 1.6em; }
-  .st-ticket .tk-avatar { width: 4.6em; height: 4.6em; border-radius: 50%; object-fit: cover; border: 0.2em solid var(--paper); box-shadow: 0 0 0 0.16em var(--accent); }
-  .st-ticket .tk-avatar.is-mono { display: grid; place-items: center; color: var(--ink); background: var(--paper); }
-  .st-ticket .tk-avatar.is-mono span { font-family: var(--display); font-size: 2.2em; }
+
   .st-ticket .tk-name { font-size: 1.4em; font-weight: 800; color: var(--headink); }
   .st-ticket .tk-handle { font-size: 0.88em; color: var(--headmuted); }
   .st-ticket .tk-notice { margin-top: auto; padding-top: 1.4em; font-size: 0.92em; line-height: 1.55; color: var(--headmuted); }

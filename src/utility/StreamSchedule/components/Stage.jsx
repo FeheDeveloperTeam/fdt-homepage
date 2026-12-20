@@ -112,6 +112,11 @@ export default function Stage({ state, actions, account, onLimit, onPremium }) {
   // 무료 계정: 저장하기 전에 이번 주 저장을 쓴다고 한 번 확인한다. 이미 썼으면 바로 이용권 창.
   const request = (kind) => {
     if (busy) return
+    // 비어 있는 자캐 자리(안내 실루엣)가 그대로 저장되지 않게 한다. 무료 저장 횟수도 쓰지 않는다.
+    if (state.charSlot !== false && !state.char) {
+      setToast({ error: true, text: '자캐 자리가 비어 있어요. 「정보」 탭의 「자캐」에서 그림을 넣거나 「자캐 없이」를 골라 주세요.' })
+      return
+    }
     if (locked) return onLimit?.()
     if (unlimited) return perform(kind)
     setConfirm(kind)

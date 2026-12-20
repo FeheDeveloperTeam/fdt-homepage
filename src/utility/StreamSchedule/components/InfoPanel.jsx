@@ -24,7 +24,7 @@ function Field({ label, children, hint, value, max }) {
   )
 }
 
-export function ImagePicker({ value, onChange, maxSide, label, round, emptyText, trim = false, tall = false }) {
+export function ImagePicker({ value, onChange, maxSide, label, emptyText, trim = false, tall = false }) {
   const inputRef = useRef(null)
   const [error, setError] = useState('')
   const pick = async (file) => {
@@ -37,7 +37,7 @@ export function ImagePicker({ value, onChange, maxSide, label, round, emptyText,
   }
   return (
     <div className="sm-image-picker">
-      <div className={`sm-image-preview${round ? ' is-round' : ''}${tall ? ' is-tall' : ''}`}>
+      <div className={`sm-image-preview${tall ? ' is-tall' : ''}`}>
         {value ? <img src={value} alt="" /> : <span>{emptyText}</span>}
       </div>
       <div className="sm-image-actions">
@@ -123,21 +123,8 @@ export default function InfoPanel({ state, actions, storageFull }) {
         </label>
       </section>
 
-      <CharacterSection state={state} update={update} />
+      <CharacterSection state={state} update={update} storageFull={storageFull} />
 
-      <section className="sm-group">
-        <h3 className="sm-group-title">프로필 사진</h3>
-        <ImagePicker
-          value={state.avatar}
-          onChange={(avatar) => update({ avatar })}
-          maxSide={480}
-          label="사진"
-          round
-          emptyText={state.name.slice(0, 1) || '?'}
-        />
-        <p className="sm-hint">없으면 이름 첫 글자로 그려요. 사진은 이 브라우저 안에만 저장돼요.</p>
-        {storageFull && <p className="sm-error">사진이 커서 브라우저에 다 저장하지 못했어요. 새로고침하면 사진만 빠질 수 있어요.</p>}
-      </section>
 
       <section className="sm-group">
         <h3 className="sm-group-title">방송 채널</h3>
@@ -203,26 +190,50 @@ function Slider({ label, value, min, max, unit = '', onChange }) {
 }
 
 // 자캐(캐릭터 그림). 어떤 템플릿이든 넣으면 화면을 나눠 한쪽은 캐릭터, 다른 쪽은 일정 칸이 된다.
-function CharacterSection({ state, update }) {
+function CharacterSection({ state, update, storageFull }) {
   const moved = state.charScale !== 100 || state.charX !== 0 || state.charY !== 0
+  const slot = state.charSlot !== false
   return (
     <section className="sm-group" data-tour="character">
       <h3 className="sm-group-title">
         <CharIcon /> 자캐 · 캐릭터 그림
       </h3>
-      <ImagePicker
-        value={state.char}
-        onChange={(char) => update({ char })}
-        maxSide={1600}
-        label="캐릭터"
-        emptyText="없음"
-        trim
-        tall
-      />
-      <p className="sm-hint">
-        배경이 투명한 PNG(전신·반신 모두 좋아요)를 넣으면 화면을 나눠 한쪽엔 캐릭터, 다른 쪽엔 일정이 와요. 전신 그림은 허리 아래가 화면 밖으로 자연스럽게 잘려요.
-      </p>
-      {state.char && (
+      <div className="sm-seg sm-seg--small" role="radiogroup" aria-label="자캐 자리">
+        {[
+          [true, '자캐 자리 두기'],
+          [false, '자캐 없이'],
+        ].map(([value, label]) => (
+          <button
+            key={label}
+            type="button"
+            role="radio"
+            aria-checked={slot === value}
+            className={slot === value ? 'is-on' : ''}
+            onClick={() => update({ charSlot: value })}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {!slot && <p className="sm-hint">일정이 화면을 가득 채워요. 다시 「자캐 자리 두기」를 고르면 넣어 둔 그림이 돌아와요.</p>}
+      {slot && (
+        <>
+          <ImagePicker
+            value={state.char}
+            onChange={(char) => update({ char, charSlot: true })}
+            maxSide={1600}
+            label="캐릭터"
+            emptyText="없음"
+            trim
+            tall
+          />
+          <p className="sm-hint">
+            모든 템플릿은 한쪽이 캐릭터 자리예요. 배경이 투명한 PNG(전신·반신 모두 좋아요)를 넣으면 그 자리에 크게 들어가고, 전신 그림은 허리 아래가 화면 밖으로 자연스럽게 잘려요.
+          </p>
+        </>
+      )}
+      {storageFull && <p className="sm-error">그림이 커서 브라우저에 다 저장하지 못했어요. 새로고침하면 그림만 빠질 수 있어요.</p>}
+      {slot && state.char && (
         <>
           <div className="sm-seg sm-seg--small" role="radiogroup" aria-label="캐릭터 위치">
             {[

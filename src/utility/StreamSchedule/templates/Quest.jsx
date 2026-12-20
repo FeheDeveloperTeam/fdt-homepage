@@ -1,4 +1,3 @@
-import { Avatar } from './parts'
 import { dayClass, seeded } from './util'
 import './quest.css'
 
@@ -35,7 +34,6 @@ export default function Quest({ state, view }) {
         </div>
         <div className="qs-client">
           <i className="qs-pin" aria-hidden="true" />
-          <Avatar state={state} view={view} className="qs-avatar" />
           <div className="qs-client-info">
             <span>의뢰인</span>
             <b className="st-name">{state.name}</b>

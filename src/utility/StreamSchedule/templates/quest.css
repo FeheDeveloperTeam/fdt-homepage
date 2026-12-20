@@ -45,9 +45,7 @@
     box-shadow: 0 0.5em 1em -0.3em rgba(0, 0, 0, 0.55);
   }
   .st-quest .qs-client .qs-pin { left: 50%; top: -0.4em; }
-  .st-quest .qs-avatar { width: 4.6em; height: 4.6em; flex: none; object-fit: cover; border: 0.15em solid color-mix(in srgb, var(--ink) 70%, transparent); filter: sepia(0.25); }
-  .st-quest .qs-avatar.is-mono { display: grid; place-items: center; color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
-  .st-quest .qs-avatar.is-mono span { font-family: var(--serif); font-weight: 800; font-size: 2.2em; }
+
   .st-quest .qs-client-info { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
   .st-quest .qs-client-info span { font-family: var(--body); font-size: 0.75em; font-weight: 700; color: var(--accent); }
   .st-quest .qs-client-info b { font-family: var(--serif); font-weight: 800; font-size: 1.5em; color: var(--ink); white-space: nowrap; }

@@ -1,4 +1,4 @@
-import { Avatar, Events, Platforms } from './parts'
+import { Events, Platforms } from './parts'
 import { dayClass } from './util'
 import './pop.css'
 
@@ -13,7 +13,6 @@ export default function Pop({ state, view }) {
           <div className="pp-headline st-headline">{state.title}</div>
         </div>
         <div className="pp-profile">
-          <Avatar state={state} view={view} className="pp-avatar" />
           <div className="pp-label">
             <b className="st-name">{state.name}</b>
             {state.handle && <span>{state.handle}</span>}

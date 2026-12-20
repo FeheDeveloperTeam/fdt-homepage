@@ -44,9 +44,6 @@
   .st-arcade[data-size='story'] .ac-headline { font-size: 2.4em; }
 
   .st-arcade .ac-player { display: flex; align-items: center; gap: 0.7em; max-width: 100%; white-space: nowrap; }
-  .st-arcade .ac-avatar { width: 2.4em; height: 2.4em; flex: none; object-fit: cover; image-rendering: pixelated; border: 0.14em solid var(--ink); }
-  .st-arcade .ac-avatar.is-mono { display: grid; place-items: center; background: var(--accent); color: var(--screen); }
-  .st-arcade .ac-avatar.is-mono span { font-weight: 700; font-size: 1.2em; }
 
   .st-arcade .ac-player b { font-weight: 700; font-size: 1.25em; color: var(--ink); }
   .st-arcade .ac-handle { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }

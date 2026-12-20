@@ -1,4 +1,3 @@
-import { Avatar } from './parts'
 import { dayClass } from './util'
 import './inventory.css'
 
@@ -31,9 +30,6 @@ export default function Inventory({ state, view }) {
           <div className="iv-headline st-headline">{state.title}</div>
         </div>
         <div className="iv-char">
-          <div className="iv-portrait">
-            <Avatar state={state} view={view} className="iv-avatar" />
-          </div>
           <div className="iv-char-info">
             <b className="st-name">{state.name}</b>
             {state.handle && <span>{state.handle}</span>}
