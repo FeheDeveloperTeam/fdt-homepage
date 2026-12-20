@@ -109,20 +109,31 @@
   .st .nt-perch-leaf { position: absolute; right: -0.5em; top: -1.05em; width: 1.7em; height: 2em; }
   .st .nt-perch-leaf .is-maple { fill: var(--m0); }
   .st .nt-perch-leaf .is-ginkgo { fill: var(--ginkgo); }
-  .st .nt-drops { position: absolute; inset: 0; pointer-events: none; }
-  /* 이슬: 위 왼쪽에 작은 반사광, 아래쪽 안이 밝고 가장자리가 짙다. 그림자는 오른쪽 아래. */
-  .st .nt-drop {
-    position: absolute; border-radius: 50%;
-    background:
-      radial-gradient(28% 20% at 34% 28%, var(--drop-hi) 0 55%, transparent 100%),
-      radial-gradient(circle at 50% 70%, var(--drop-c0) 0, var(--drop-c1) 55%, var(--drop-c2) 100%);
-    box-shadow: 0.1em 0.18em 0.14em var(--drop-shadow), inset 0 -0.06em 0.08em rgb(255 255 255 / 0.5);
+  /* 카드에 놓인 꽃잎·잎은 빛 반대쪽으로 작은 그림자를 떨어뜨린다 */
+  .st .nt-perch-petal,
+  .st .nt-perch-leaf { filter: drop-shadow(calc(var(--lx, 1) * 0.05em) 0.08em 0.05em color-mix(in srgb, var(--shade, #000) 38%, transparent)); }
+  .st .nt-snowcap { filter: drop-shadow(0 0.06em 0.04em color-mix(in srgb, var(--shade, #000) 45%, transparent)); }
+
+  /* 카드: 장면의 빛을 받는 종이. 아주 살짝 비치고, 그림자는 빛 반대쪽(--lx)으로 장면 색을 띤 채 떨어진다. */
+  .st-season .nt-day,
+  .st-forest .nt-day {
+    background: color-mix(in srgb, var(--card) 96%, transparent);
+    box-shadow:
+      0 0 0 1px var(--line),
+      calc(var(--lx, 1) * 0.05em) 0.08em 0.12em color-mix(in srgb, var(--shade, #000) 14%, transparent),
+      calc(var(--lx, 1) * 0.45em) 0.7em 1.5em -0.3em color-mix(in srgb, var(--shade, #000) 20%, transparent);
   }
+  .st-season[data-tone='dark'] .nt-day,
+  .st-forest[data-tone='dark'] .nt-day { background: color-mix(in srgb, var(--card) 90%, transparent); }
 
   /* ── 바다: 제목은 바다 그림 위에 바로, 요일·공지는 한 장 종이 위. 줄 사이는 물결 선 ── */
   .st-sea .nt-sheet {
     flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.1em; padding: 1.4em 1.6em 1.3em;
-    background: var(--card); border-radius: 0.3em; box-shadow: 0 0 0 1px var(--line);
+    background: var(--card); border-radius: 0.3em;
+    box-shadow:
+      0 0 0 1px var(--line),
+      calc(var(--lx, 1) * 0.08em) 0.12em 0.16em color-mix(in srgb, var(--shade, #000) 16%, transparent),
+      calc(var(--lx, 1) * 0.7em) 1em 2.2em -0.4em color-mix(in srgb, var(--shade, #000) 30%, transparent);
   }
   .st-sea[data-size='wide'] .nt-sheet { padding: 1.6em 1.8em 1.4em; gap: 1.3em; }
   .st-sea .nt-head { color: var(--head-ink, var(--ink)); }
@@ -200,4 +211,31 @@
   .st .bd-pine.k2 { fill: var(--pine2); }
   .st .bd-fog-layer { position: absolute; inset: 0; }
   .st .bd-fog { position: absolute; left: 0; right: 0; background: linear-gradient(var(--fog0), var(--fog1) 70%); }
+
+  /* ── 빛과 깊이(Nature.jsx의 Ambient · NatureFront) ── */
+  .st .bd-light, .st .bd-deep, .st .bd-far, .st .fx-wash, .st .fx-dapple, .st .fx-flecks { position: absolute; inset: 0; }
+  .st .bd-light { opacity: var(--wash-a, 0.5); }
+  .st .bd-deep { opacity: var(--deep-a, 0.08); }
+  .st .bd-far { opacity: var(--far-a, 1); }
+  .st .bd-far-blob { fill: var(--far); }
+  .st .fx-wash { opacity: var(--front-a, 0.14); }
+  .st .fx-dapple { opacity: var(--dapple-a, 0.12); }
+  .st .fx-shade { fill: var(--shade); }
+  .st .fx-flecks { opacity: var(--fleck-a, 0.45); }
+  .st .fx-fleck { fill: var(--light); }
+  .st .fx-near { position: absolute; }
+  .st .fx-near svg { display: block; overflow: visible; }
+  .st .fx-fog { position: absolute; background: linear-gradient(var(--fog0), var(--fog1) 85%); opacity: 0.6; }
+
+  /* 팔레트마다 빛 세기 */
+  .st-season.pal-spring { --wash-a: 0.6; --deep-a: 0.07; --dapple-a: 0.08; --front-a: 0.16; }
+  .st-season.pal-summer { --wash-a: 0.55; --deep-a: 0.08; --dapple-a: 0.09; --front-a: 0.14; }
+  .st-season.pal-autumn { --wash-a: 0.6; --deep-a: 0.09; --far-a: 0.55; --dapple-a: 0.1; --front-a: 0.18; }
+  .st-season.pal-winter { --wash-a: 0.16; --deep-a: 0.45; --front-a: 0.06; }
+  .st-forest.pal-morning { --wash-a: 0.65; --deep-a: 0.1; --dapple-a: 0.1; --front-a: 0.18; --fleck-a: 0.5; }
+  .st-forest.pal-moss { --wash-a: 0.16; --deep-a: 0.5; --dapple-a: 0.24; --front-a: 0.07; --fleck-a: 0.16; }
+  .st-forest.pal-fog { --wash-a: 0.7; --deep-a: 0.12; --front-a: 0.12; }
+  .st-sea.pal-noon { --wash-a: 0.32; --deep-a: 0.22; --front-a: 0.1; }
+  .st-sea.pal-sunset { --wash-a: 0.36; --deep-a: 0.3; --front-a: 0.12; }
+  .st-sea.pal-night { --wash-a: 0.1; --deep-a: 0.45; --front-a: 0.05; }
 }

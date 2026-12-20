@@ -196,16 +196,19 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
   const Layout = tpl.component
   // 화면 전체에 까는 그림(있는 템플릿만). 자캐 화면에서는 캐릭터 칸까지 이어지도록 바깥에 한 번만 그린다.
   const Backdrop = tpl.backdrop
+  // 맨 위에 덮는 빛·그늘·초점 나간 앞 물체·입자(있는 템플릿만). 캐릭터와 일정 칸이 같은 빛 안에 있게 한다.
+  const Front = tpl.front
   const photo = state.bg && <div className="st-photo" style={{ backgroundImage: `url(${state.bg})` }} aria-hidden="true" />
 
   const slot = state.charSlot !== false
   if (!slot) {
     const root = rootProps(state, tpl, sz, view)
     return (
-      <div ref={ref} className={root.className} {...root.attrs} style={{ width: sz.w, height: sz.h, ...root.style }}>
+      <div ref={ref} className={root.className} {...root.attrs} style={{ width: sz.w, height: sz.h, ...root.style, '--lx': -1 }}>
         {photo}
         {Backdrop && <Backdrop palette={tpl.palette} w={sz.w} h={sz.h} />}
         <Layout state={state} view={view} size={sz.id} mode={root.mode} tpl={tpl} />
+        {Front && <Front layout={tpl.layout} palette={tpl.palette} w={sz.w} h={sz.h} />}
       </div>
     )
   }
@@ -225,7 +228,7 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
   const side = base.stack ? 'top' : fr.right ? 'right' : 'left'
   const mask = fadeMask(base, fr, state.char ? layer : 'behind')
   return (
-    <div ref={ref} className={`${root.className} st-frame`} {...root.attrs} data-frame={sz.id} data-char={layer} data-side={side} style={{ width: sz.w, height: sz.h, ...root.style }}>
+    <div ref={ref} className={`${root.className} st-frame`} {...root.attrs} data-frame={sz.id} data-char={layer} data-side={side} style={{ width: sz.w, height: sz.h, ...root.style, '--lx': side === 'right' ? -1 : 1 }}>
       {photo}
       {Backdrop && <Backdrop palette={tpl.palette} w={sz.w} h={sz.h} side={side} col={fr.col} />}
       {fr.mark && <CharMark mark={fr.mark} tpl={tpl} />}
@@ -239,6 +242,7 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
           <Layout state={state} view={view} size={inner.id} mode={root.mode} tpl={tpl} framed />
         </div>
       </div>
+      {Front && <Front layout={tpl.layout} palette={tpl.palette} w={sz.w} h={sz.h} side={side} col={fr.col} />}
     </div>
   )
 }

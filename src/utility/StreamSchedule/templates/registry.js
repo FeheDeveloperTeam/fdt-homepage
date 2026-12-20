@@ -12,7 +12,7 @@ import Inventory from './Inventory'
 import Quest from './Quest'
 import Arcade from './Arcade'
 import Patch from './Patch'
-import Nature, { ForestBackdrop, SeaBackdrop, SeasonBackdrop } from './Nature'
+import Nature, { ForestBackdrop, NatureFront, SeaBackdrop, SeasonBackdrop } from './Nature'
 
 // 카테고리 = 디자인 틀(레이아웃 컴포넌트 하나), 템플릿 = 카테고리 × 색 조합(팔레트).
 // 갤러리는 카테고리를 먼저 보여 주고, 고른 카테고리 안에서 색 조합을 고른다.
@@ -55,26 +55,28 @@ const NATURE = [
     mark: { font: "'Gowun Batang', serif", weight: 700 },
     component: Nature,
     backdrop: SeasonBackdrop,
+    front: NatureFront,
     palettes: [
-      { id: 'spring', name: '봄 · 벚꽃', swatch: ['#f8efec', '#f6c3d1', '#c8506f'], vars: { '--bg': '#f8efec', '--card': '#fffaf8', '--ink': '#4a2f36', '--muted': '#8d6f76', '--accent': '#c24a6a', '--mark-ink': '#c24a6a', '--petal0': '#e98aa6', '--petal1': '#f8cdd9', '--petal2': '#fde9ef', '--branch': '#5a3b33', '--heart': '#c94a6c', '--stamen': '#b84466', '--fall': '#f2b4c5', ...TAGS_PASTEL } },
-      { id: 'summer', name: '여름 · 수국', swatch: ['#e9f0f4', '#8fa9e8', '#3b6cb3'], vars: { '--bg': '#e9f0f4', '--card': '#fbfdfe', '--ink': '#1e3446', '--muted': '#5d7487', '--accent': '#3b6cb3', '--mark-ink': '#3b6cb3', '--leaf': '#4f7d4b', '--vein': '#3d6339', '--f0': '#88a6e6', '--f1': '#a891da', '--f2': '#8cc4dc', '--eye': '#f1f0fb', '--drop-c0': 'rgba(255, 255, 255, 0.88)', '--drop-c1': 'rgba(255, 255, 255, 0.2)', '--drop-c2': 'rgba(30, 60, 90, 0.3)', '--drop-hi': '#ffffff', '--drop-shadow': 'rgba(30, 50, 80, 0.2)', ...TAGS_PASTEL } },
-      { id: 'autumn', name: '가을 · 단풍', swatch: ['#f4ecdd', '#e0802c', '#bf4b1f'], vars: { '--bg': '#f4ecdd', '--card': '#fffbf3', '--ink': '#3b2919', '--muted': '#85684d', '--accent': '#b9461c', '--mark-ink': '#b9461c', '--branch': '#4e3423', '--m0': '#cf4a22', '--m1': '#e0802c', '--m2': '#a8321c', '--ginkgo': '#e3b23c', '--mvein': 'rgba(90, 25, 0, 0.35)', ...TAGS_PASTEL } },
-      { id: 'winter', name: '겨울 · 첫눈', dark: true, swatch: ['#1d2a3d', '#f7fafd', '#9cc2e8'], vars: { '--bg': '#1d2a3d', '--card': '#273850', '--ink': '#eef3f9', '--muted': '#a8b8cb', '--accent': '#9cc2e8', '--mark-ink': '#f4f7fb', '--snow': '#ffffff', '--ground': '#e9eff6', '--ground-back': '#b9c8d9', '--moon': '#f4ecd2', '--cap': '#f4f8fc', ...TAGS_PASTEL } },
+      { id: 'spring', name: '봄 · 벚꽃', swatch: ['#f8efec', '#f6c3d1', '#c8506f'], vars: { '--light': '#fff3df', '--shade': '#6e3f4e', '--far': '#f1bfce', '--bg': '#f8efec', '--card': '#fffaf8', '--ink': '#4a2f36', '--muted': '#8d6f76', '--accent': '#c24a6a', '--mark-ink': '#c24a6a', '--petal0': '#e98aa6', '--petal1': '#f8cdd9', '--petal2': '#fde9ef', '--branch': '#5a3b33', '--heart': '#c94a6c', '--stamen': '#b84466', '--fall': '#f2b4c5', ...TAGS_PASTEL } },
+      { id: 'summer', name: '여름 · 수국', swatch: ['#e9f0f4', '#8fa9e8', '#3b6cb3'], vars: { '--light': '#fffbea', '--shade': '#24405e', '--far': '#b3c4ee', '--bg': '#e9f0f4', '--card': '#fbfdfe', '--ink': '#1e3446', '--muted': '#5d7487', '--accent': '#3b6cb3', '--mark-ink': '#3b6cb3', '--leaf': '#4f7d4b', '--vein': '#3d6339', '--f0': '#88a6e6', '--f1': '#a891da', '--f2': '#8cc4dc', '--eye': '#f1f0fb', '--drop-c0': 'rgba(255, 255, 255, 0.88)', '--drop-c1': 'rgba(255, 255, 255, 0.2)', '--drop-c2': 'rgba(30, 60, 90, 0.3)', '--drop-hi': '#ffffff', '--drop-shadow': 'rgba(30, 50, 80, 0.2)', ...TAGS_PASTEL } },
+      { id: 'autumn', name: '가을 · 단풍', swatch: ['#f4ecdd', '#e0802c', '#bf4b1f'], vars: { '--light': '#ffe2ad', '--shade': '#5e2c12', '--far': '#efae62', '--bg': '#f4ecdd', '--card': '#fffbf3', '--ink': '#3b2919', '--muted': '#85684d', '--accent': '#b9461c', '--mark-ink': '#b9461c', '--branch': '#4e3423', '--m0': '#cf4a22', '--m1': '#e0802c', '--m2': '#a8321c', '--ginkgo': '#e3b23c', '--mvein': 'rgba(90, 25, 0, 0.35)', ...TAGS_PASTEL } },
+      { id: 'winter', name: '겨울 · 첫눈', dark: true, swatch: ['#1d2a3d', '#f7fafd', '#9cc2e8'], vars: { '--light': '#dfe9f7', '--shade': '#050b14', '--far': '#8aa3c4', '--bg': '#1d2a3d', '--card': '#273850', '--ink': '#eef3f9', '--muted': '#a8b8cb', '--accent': '#9cc2e8', '--mark-ink': '#f4f7fb', '--snow': '#ffffff', '--ground': '#e9eff6', '--ground-back': '#b9c8d9', '--moon': '#f4ecd2', '--cap': '#f4f8fc', ...TAGS_PASTEL } },
     ],
   },
   {
     layout: 'forest',
     name: '숲과 이슬',
-    desc: '이슬 맺힌 잎사귀와 안개 낀 전나무 숲, 카드 위에도 물방울이 또르르',
+    desc: '이슬 맺힌 잎사귀와 안개 낀 전나무 숲, 잎 사이로 든 햇빛과 그늘이 일정표 위에 내려앉는 숲',
     mood: ['nature', 'clean'],
     fonts: ['nanumMyeongjo', 'pretendard'],
     mark: { font: "'Nanum Myeongjo', serif", weight: 800 },
     component: Nature,
     backdrop: ForestBackdrop,
+    front: NatureFront,
     palettes: [
-      { id: 'morning', name: '아침 이슬', swatch: ['#eaf0e1', '#6fa652', '#2f6a33'], vars: { '--bg': '#eaf0e1', '--card': '#fbfdf7', '--ink': '#22331f', '--muted': '#627360', '--accent': '#3a7436', '--mark-ink': '#2f6a33', '--leaf0': '#4f8c3e', '--leaf1': '#8dbb5f', '--leaf2': '#3d7a38', '--leaf3': '#77a955', '--midrib': 'rgba(236, 248, 214, 0.75)', '--veinlet': 'rgba(236, 248, 214, 0.38)', '--drop-c0': 'rgba(255, 255, 255, 0.88)', '--drop-c1': 'rgba(255, 255, 255, 0.2)', '--drop-c2': 'rgba(30, 70, 30, 0.45)', '--drop-hi': '#ffffff', '--drop-shadow': 'rgba(30, 60, 20, 0.3)', ...TAGS_PASTEL } },
-      { id: 'moss', name: '이끼 숲', dark: true, swatch: ['#13211a', '#3f7346', '#b9d98a'], vars: { '--bg': '#13211a', '--card': '#1c2e24', '--ink': '#e7f0e4', '--muted': '#9cb19f', '--accent': '#b9d98a', '--mark-ink': '#cfe6a8', '--leaf0': '#2a5233', '--leaf1': '#437a49', '--leaf2': '#21452a', '--leaf3': '#376a3f', '--midrib': 'rgba(200, 235, 170, 0.4)', '--veinlet': 'rgba(200, 235, 170, 0.18)', '--drop-c0': 'rgba(225, 255, 215, 0.42)', '--drop-c1': 'rgba(255, 255, 255, 0.06)', '--drop-c2': 'rgba(0, 0, 0, 0.42)', '--drop-hi': '#ffffff', '--drop-shadow': 'rgba(0, 0, 0, 0.38)', ...TAGS_PASTEL } },
-      { id: 'fog', name: '안개 숲', swatch: ['#dfe5df', '#7f9387', '#4c6b5a'], vars: { '--bg': '#dfe5df', '--card': '#fafbf9', '--ink': '#26312b', '--muted': '#66746b', '--accent': '#46685a', '--mark-ink': '#3c5a4d', '--pine0': '#c6cfc8', '--pine1': '#a6b4aa', '--pine2': '#7f9387', '--fog0': 'rgba(223, 229, 223, 0)', '--fog1': 'rgba(223, 229, 223, 0.92)', '--drop-c0': 'rgba(255, 255, 255, 0.88)', '--drop-c1': 'rgba(255, 255, 255, 0.2)', '--drop-c2': 'rgba(40, 60, 50, 0.3)', '--drop-hi': '#ffffff', '--drop-shadow': 'rgba(30, 60, 20, 0.3)', ...TAGS_PASTEL } },
+      { id: 'morning', name: '아침 이슬', swatch: ['#eaf0e1', '#6fa652', '#2f6a33'], vars: { '--light': '#fff4c4', '--shade': '#1f3f18', '--far': '#b2cf8e', '--bg': '#eaf0e1', '--card': '#fbfdf7', '--ink': '#22331f', '--muted': '#627360', '--accent': '#3a7436', '--mark-ink': '#2f6a33', '--leaf0': '#4f8c3e', '--leaf1': '#8dbb5f', '--leaf2': '#3d7a38', '--leaf3': '#77a955', '--midrib': 'rgba(236, 248, 214, 0.75)', '--veinlet': 'rgba(236, 248, 214, 0.38)', '--drop-c0': 'rgba(255, 255, 255, 0.88)', '--drop-c1': 'rgba(255, 255, 255, 0.2)', '--drop-c2': 'rgba(30, 70, 30, 0.45)', '--drop-hi': '#ffffff', '--drop-shadow': 'rgba(30, 60, 20, 0.3)', ...TAGS_PASTEL } },
+      { id: 'moss', name: '이끼 숲', dark: true, swatch: ['#13211a', '#3f7346', '#b9d98a'], vars: { '--light': '#dcefa0', '--shade': '#000000', '--far': '#2c5636', '--bg': '#13211a', '--card': '#1c2e24', '--ink': '#e7f0e4', '--muted': '#9cb19f', '--accent': '#b9d98a', '--mark-ink': '#cfe6a8', '--leaf0': '#2a5233', '--leaf1': '#437a49', '--leaf2': '#21452a', '--leaf3': '#376a3f', '--midrib': 'rgba(200, 235, 170, 0.4)', '--veinlet': 'rgba(200, 235, 170, 0.18)', '--drop-c0': 'rgba(225, 255, 215, 0.42)', '--drop-c1': 'rgba(255, 255, 255, 0.06)', '--drop-c2': 'rgba(0, 0, 0, 0.42)', '--drop-hi': '#ffffff', '--drop-shadow': 'rgba(0, 0, 0, 0.38)', ...TAGS_PASTEL } },
+      { id: 'fog', name: '안개 숲', swatch: ['#dfe5df', '#7f9387', '#4c6b5a'], vars: { '--light': '#ffffff', '--shade': '#2b3d33', '--far': '#b8c4bb', '--bg': '#dfe5df', '--card': '#fafbf9', '--ink': '#26312b', '--muted': '#66746b', '--accent': '#46685a', '--mark-ink': '#3c5a4d', '--pine0': '#c6cfc8', '--pine1': '#a6b4aa', '--pine2': '#7f9387', '--fog0': 'rgba(223, 229, 223, 0)', '--fog1': 'rgba(223, 229, 223, 0.92)', '--drop-c0': 'rgba(255, 255, 255, 0.88)', '--drop-c1': 'rgba(255, 255, 255, 0.2)', '--drop-c2': 'rgba(40, 60, 50, 0.3)', '--drop-hi': '#ffffff', '--drop-shadow': 'rgba(30, 60, 20, 0.3)', ...TAGS_PASTEL } },
     ],
   },
   {
@@ -86,10 +88,11 @@ const NATURE = [
     mark: { font: "'Jua', sans-serif", weight: 400 },
     component: Nature,
     backdrop: SeaBackdrop,
+    front: NatureFront,
     palettes: [
-      { id: 'noon', name: '한낮 바다', swatch: ['#8fdcd6', '#2a97b1', '#f0dfb6'], vars: { '--bg': '#5cbfc6', '--card': '#fbfefe', '--ink': '#12384a', '--muted': '#557a89', '--accent': '#0d7f99', '--mark-ink': '#ffffff', '--wave': 'rgba(13, 127, 153, 0.45)', '--water0': '#8fdcd6', '--water1': '#2a95b0', '--caustic': '#ffffff', '--sand': '#f0dfb6', '--wet': '#d6bf8e', '--foam': '#ffffff', ...TAGS_PASTEL } },
-      { id: 'sunset', name: '노을 바다', swatch: ['#f6d2a2', '#3f6e80', '#d06a3c'], vars: { '--bg': '#f0a27c', '--card': '#fff8ef', '--ink': '#2e2a30', '--muted': '#7a6a66', '--accent': '#c55f32', '--mark-ink': '#fff6e8', '--wave': 'rgba(197, 95, 50, 0.4)', '--sky0': '#f7d7a8', '--sky1': '#f0a07a', '--sea0': '#3f6e80', '--sea1': '#1c3a4e', '--sun': '#fff1d6', '--glint': '#ffd29a', '--ripple': 'rgba(255, 255, 255, 0.16)', '--horizon': 'rgba(255, 236, 210, 0.55)', ...TAGS_PASTEL } },
-      { id: 'night', name: '밤바다', dark: true, swatch: ['#0c1729', '#f2ead2', '#e9d9a6'], vars: { '--bg': '#0c1729', '--card': '#101f36', '--ink': '#eef1f6', '--muted': '#98a7bd', '--accent': '#e6d49c', '--mark-ink': '#f2ead2', '--wave': 'rgba(230, 212, 156, 0.4)', '--sky0': '#0b1628', '--sky1': '#1b2e4a', '--sea0': '#12233b', '--sea1': '#070f1c', '--sun': '#f2ead2', '--crater': '#d8cba5', '--glint': '#efe6c8', '--star': '#ffffff', '--ripple': 'rgba(255, 255, 255, 0.08)', '--horizon': 'rgba(242, 234, 210, 0.25)', ...TAGS_PASTEL } },
+      { id: 'noon', name: '한낮 바다', swatch: ['#8fdcd6', '#2a97b1', '#f0dfb6'], vars: { '--light': '#fffbe2', '--shade': '#073f52', '--far': '#bfeee8', '--bg': '#5cbfc6', '--card': '#fbfefe', '--ink': '#12384a', '--muted': '#557a89', '--accent': '#0d7f99', '--mark-ink': '#ffffff', '--wave': 'rgba(13, 127, 153, 0.45)', '--water0': '#8fdcd6', '--water1': '#2a95b0', '--caustic': '#ffffff', '--sand': '#f0dfb6', '--wet': '#d6bf8e', '--foam': '#ffffff', ...TAGS_PASTEL } },
+      { id: 'sunset', name: '노을 바다', swatch: ['#f6d2a2', '#3f6e80', '#d06a3c'], vars: { '--light': '#ffd7a0', '--shade': '#3a1a28', '--far': '#f6c9a0', '--bg': '#f0a27c', '--card': '#fff8ef', '--ink': '#2e2a30', '--muted': '#7a6a66', '--accent': '#c55f32', '--mark-ink': '#fff6e8', '--wave': 'rgba(197, 95, 50, 0.4)', '--sky0': '#f7d7a8', '--sky1': '#f0a07a', '--sea0': '#3f6e80', '--sea1': '#1c3a4e', '--sun': '#fff1d6', '--glint': '#ffd29a', '--ripple': 'rgba(255, 255, 255, 0.16)', '--horizon': 'rgba(255, 236, 210, 0.55)', ...TAGS_PASTEL } },
+      { id: 'night', name: '밤바다', dark: true, swatch: ['#0c1729', '#f2ead2', '#e9d9a6'], vars: { '--light': '#f2ead2', '--shade': '#000000', '--far': '#1d3150', '--bg': '#0c1729', '--card': '#101f36', '--ink': '#eef1f6', '--muted': '#98a7bd', '--accent': '#e6d49c', '--mark-ink': '#f2ead2', '--wave': 'rgba(230, 212, 156, 0.4)', '--sky0': '#0b1628', '--sky1': '#1b2e4a', '--sea0': '#12233b', '--sea1': '#070f1c', '--sun': '#f2ead2', '--crater': '#d8cba5', '--glint': '#efe6c8', '--star': '#ffffff', '--ripple': 'rgba(255, 255, 255, 0.08)', '--horizon': 'rgba(242, 234, 210, 0.25)', ...TAGS_PASTEL } },
     ],
   },
 ]
@@ -355,6 +358,7 @@ export const TEMPLATES = SORTED.flatMap((l) =>
     modes: l.modes,
     mark: l.mark,
     backdrop: l.backdrop,
+    front: l.front,
     component: l.component,
     swatch: p.swatch,
     vars: p.vars,

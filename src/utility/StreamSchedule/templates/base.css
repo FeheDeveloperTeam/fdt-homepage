@@ -38,6 +38,8 @@
   .st-layer { position: relative; z-index: 1; width: 100%; height: 100%; }
   /* 템플릿이 화면 전체에 까는 그림(꽃잎·물결 등, registry의 backdrop). 자캐 화면에서는 바깥에 한 번만 그린다. */
   .st-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  /* 맨 위 빛·그늘 막(계절·자연 템플릿의 NatureFront). 캐릭터를 앞에 둬도(z-index 3) 그 위를 덮는다. */
+  .st-front { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
 
   /* 방송 분류 색. 팔레트가 --tag-* 값을 정한다. */
   .st [data-tag] { --tag: var(--accent); }

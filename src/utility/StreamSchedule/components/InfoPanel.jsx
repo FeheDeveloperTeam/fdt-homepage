@@ -276,6 +276,7 @@ function CharacterSection({ state, update, storageFull }) {
               </button>
             ))}
           </div>
+          <p className="sm-hint">미리보기에서 캐릭터를 끌어 옮기고, 마우스 휠(또는 위 막대의 −·+)로 크기를 바꿀 수 있어요.</p>
           <Slider label="크기" value={state.charScale} min={50} max={200} unit="%" onChange={(charScale) => update({ charScale })} />
           <Slider label="좌우 위치" value={state.charX} min={-100} max={100} onChange={(charX) => update({ charX })} />
           <Slider label="위아래 위치" value={state.charY} min={-100} max={100} onChange={(charY) => update({ charY })} />

@@ -13,7 +13,8 @@ const r1 = (n) => Math.round(n * 10) / 10
 
 // ───────────────────────── 일정 칸 ─────────────────────────
 
-// 카드 위에 얹는 작은 계절 소품(꽃잎·눈·나뭇잎·이슬). 글자를 가리지 않게 카드 위 가장자리에만 둔다.
+// 카드 위에 얹는 작은 계절 소품(꽃잎·눈·나뭇잎). 글자를 가리지 않게 카드 위 가장자리에만 두고, 카드에 그림자를 떨어뜨려 놓여 있게 한다.
+// (예전의 카드 위 이슬 방울은 스티커처럼 떠 보여 뺐다 — 이슬은 잎 위에만 맺힌다.)
 function Perch({ kind, index }) {
   const rand = seeded(index * 977 + kind.length * 31)
   if (kind === 'season-winter') {
@@ -35,20 +36,6 @@ function Perch({ kind, index }) {
       <svg className="nt-perch-leaf" viewBox="-1.1 -1.1 2.2 2.6" aria-hidden="true" style={{ transform: `rotate(${index === 1 ? 24 : -32}deg)` }}>
         <path d={index === 1 ? MAPLE : GINKGO} className={index === 1 ? 'is-maple' : 'is-ginkgo'} />
       </svg>
-    )
-  }
-  if (kind === 'season-summer' || kind.startsWith('forest-')) {
-    // 이슬은 몇몇 날에만(전부 얹으면 장식이 된다)
-    const skip = kind === 'season-summer' ? index % 2 === 1 : kind === 'forest-fog' ? index % 3 !== 1 : index % 3 === 2
-    if (skip) return null
-    const n = kind === 'season-summer' ? 1 + Math.floor(rand() * 2) : 1 + Math.floor(rand() * 3)
-    return (
-      <span className="nt-drops" aria-hidden="true">
-        {Array.from({ length: n }, (_, i) => {
-          const s = 0.62 + rand() * 0.6
-          return <i key={i} className="nt-drop" style={{ left: `${48 + rand() * 40}%`, top: `${r1(0.25 + rand() * 0.45)}em`, width: `${r1(s * 1.08)}em`, height: `${r1(s)}em` }} />
-        })}
-      </span>
     )
   }
   return null
@@ -388,6 +375,7 @@ export function SeasonBackdrop(props) {
   const geo = useMemo(() => ({ w, h, side, col }), [w, h, side, col])
   return (
     <div className="st-backdrop" aria-hidden="true">
+      <Ambient kind={`season-${palette}`} geo={geo} />
       {palette === 'spring' && <SpringScene {...geo} />}
       {palette === 'summer' && <SummerScene {...geo} />}
       {palette === 'autumn' && <AutumnScene {...geo} />}
@@ -543,6 +531,7 @@ export function SeaBackdrop(props) {
   return (
     <div className="st-backdrop" aria-hidden="true">
       {palette === 'noon' ? <SeaDay {...geo} /> : <SeaSky {...geo} night={palette === 'night'} />}
+      <Ambient kind={`sea-${palette}`} geo={geo} />
     </div>
   )
 }
@@ -649,7 +638,7 @@ function FogForest(props) {
     const fogTop = layer.base - (layer.k < 2 ? 60 : 90) * art.unit
     return (
       <div key={layer.k} className="bd-fog-layer">
-        <svg className="bd-svg" viewBox={`0 0 ${w} ${h}`} width={w} height={h}>
+        <svg className="bd-svg" viewBox={`0 0 ${w} ${h}`} width={w} height={h} style={layer.k < 2 ? { filter: `blur(${r1((2 - layer.k) * 1.6 * art.unit + 0.4)}px)` } : undefined}>
           {layer.trees.map((t, i) => (
             <path key={i} className={`bd-pine k${layer.k}`} d={pine(t)} />
           ))}
@@ -663,5 +652,255 @@ function FogForest(props) {
 export function ForestBackdrop(props) {
   const { palette, w, h, side, col } = props
   const geo = useMemo(() => ({ w, h, side, col }), [w, h, side, col])
-  return <div className="st-backdrop" aria-hidden="true">{palette === 'fog' ? <FogForest {...geo} /> : <ForestLeaves {...geo} palette={palette} />}</div>
+  return (
+    <div className="st-backdrop" aria-hidden="true">
+      <Ambient kind={`forest-${palette}`} geo={geo} />
+      {palette === 'fog' ? <FogForest {...geo} /> : <ForestLeaves {...geo} palette={palette} />}
+    </div>
+  )
+}
+
+// ───────────────────────── 빛과 깊이 ─────────────────────────
+// 평면 그림을 화면에 「얹어 놓은」 느낌이 나지 않게, 사진처럼 앞뒤 깊이와 한 방향 빛을 둔다.
+//  · 먼 곳(맨 뒤): 초점이 나간 옅은 덩어리(--far). 캐릭터와 일정 칸이 그 앞에 서 있는 것처럼 보인다.
+//  · 빛: 그림이 모인 바깥 위 귀퉁이에서 들어온다. 바탕은 그쪽이 밝고(--light) 반대쪽 아래가 살짝 그늘진다(--shade).
+//    카드 그림자도 같은 방향으로 떨어진다(nature.css의 --lx).
+//  · 앞(맨 위, NatureFront): 위에 드리운 가지·잎의 그늘과 그 사이 햇빛 조각이 캐릭터와 일정 칸 위로 흐리게 지나가고,
+//    캐릭터 발치 귀퉁이에는 렌즈 가까이 있어 초점이 나간 잎·꽃잎이 걸친다.
+//    (입자 무늬(그레인)는 PNG가 압축되지 않아 파일이 서너 배로 커져 넣지 않는다.)
+// 흐림은 div의 CSS filter: blur라 PNG 저장에도 그대로 나온다. 흐린 조각은 자기 크기만 한 div에 담아 계산을 줄인다.
+
+const FX = {
+  'season-spring': { dapple: 'blossom', near: 'petals', far: 'blob' },
+  'season-summer': { dapple: 'leaf', near: 'hydrangea', far: 'blob' },
+  'season-autumn': { dapple: 'maple', near: 'maple', far: 'blob' },
+  'season-winter': { near: 'snow', far: 'lights' },
+  'forest-morning': { dapple: 'leaf', near: 'leaf', far: 'leafy' },
+  'forest-moss': { dapple: 'leaf', near: 'leaf', far: 'leafy' },
+  'forest-fog': { near: 'fog' },
+}
+
+const unitOf = ({ w, h }) => Math.min(w, h) / 1080
+
+function farArt(geo, style, seed) {
+  const { w, h, side, col } = geo
+  const rand = seeded(seed)
+  const unit = unitOf(geo)
+  const beside = side === 'left' || side === 'right'
+  const n = style === 'lights' ? 30 : 15
+  const blobs = Array.from({ length: n }, (_, i) => {
+    // 절반은 캐릭터 칸 안(캐릭터 뒤가 깊어 보이게), 나머지는 화면 전체
+    const x = i % 2 === 0 && beside ? (side === 'left' ? rand() * col : w - rand() * col) : rand() * w
+    const r = style === 'lights' ? (5 + rand() * 15) * unit : (80 + rand() * 150) * unit
+    return { x, y: rand() * h, rx: r * (style === 'leafy' ? 1.8 : 1), ry: r, rot: rand() * 180, o: r1(0.3 + rand() * 0.55) }
+  })
+  return { blobs, blur: r1((style === 'lights' ? 4 : 36) * unit + 1) }
+}
+
+function Ambient({ kind, geo }) {
+  const fx = FX[kind] || {}
+  const c = cornerOf(geo)
+  const far = useMemo(() => (fx.far ? farArt(geo, fx.far, kind.length * 13 + 5) : null), [geo, fx.far, kind])
+  const { w, h } = geo
+  return (
+    <>
+      <div className="bd-light" style={{ background: `radial-gradient(135% 100% at ${c.dir > 0 ? 0 : 100}% 0%, var(--light), transparent 62%)` }} />
+      <div className="bd-deep" style={{ background: `linear-gradient(to bottom ${c.dir > 0 ? 'right' : 'left'}, transparent 48%, var(--shade))` }} />
+      {far && (
+        <div className="bd-far" style={{ filter: `blur(${far.blur}px)` }}>
+          <svg className="bd-svg" viewBox={`0 0 ${w} ${h}`} width={w} height={h}>
+            {far.blobs.map((b, i) => (
+              <ellipse key={i} className="bd-far-blob" cx={r1(b.x)} cy={r1(b.y)} rx={r1(b.rx)} ry={r1(b.ry)} opacity={b.o} transform={`rotate(${r1(b.rot)} ${r1(b.x)} ${r1(b.y)})`} />
+            ))}
+          </svg>
+        </div>
+      )}
+    </>
+  )
+}
+
+// 위에 드리운 가지·잎의 그늘(빛이 들어오는 귀퉁이에서 멀어질수록 드물게)과 그 사이 햇빛 조각
+function dappleArt(geo, style, seed) {
+  const { w, h, side } = geo
+  const rand = seeded(seed)
+  const unit = unitOf(geo)
+  const c = cornerOf(geo)
+  const RX = side === 'top' ? w : w * 0.86
+  const RY = side === 'top' ? h * 0.4 : h * 0.62
+  const shapes = []
+  for (let i = 0; i < 160 && shapes.length < 24; i += 1) {
+    const u = rand()
+    const v = rand()
+    const d = Math.hypot(u, v)
+    if (d > 1 || rand() < d * 0.85) continue
+    shapes.push({ x: c.x + c.dir * u * RX, y: v * RY, s: (55 + rand() * 105) * unit * (1 - d * 0.35), rot: rand() * 360 })
+  }
+  // 햇빛 조각은 캐릭터 칸에만(일정 카드 위에 떨어지면 얼룩처럼 보인다). 자캐 없이면 그림이 모인 귀퉁이 둘레에만.
+  const beside = side === 'left' || side === 'right'
+  const spanX = beside ? geo.col / RX : side === 'top' ? 1 : 0.22
+  const spanY = side === 'top' ? 0.9 : beside ? 1 : 0.3
+  const flecks = []
+  for (let i = 0; i < 120 && flecks.length < 9; i += 1) {
+    const u = rand() * spanX
+    const v = rand() * spanY
+    if (Math.hypot(u / spanX, v / spanY) > 1) continue
+    const rx = (14 + rand() * 30) * unit
+    flecks.push({ x: c.x + c.dir * u * RX, y: v * RY, rx, ry: rx * (0.5 + rand() * 0.2), rot: rand() * 40 - 20 })
+  }
+  return { shapes, flecks, blur: r1(9 * unit + 2), unit }
+}
+
+function DappleShape({ s, style }) {
+  if (style === 'blossom') {
+    return [0, 1, 2, 3].map((k) => <circle key={k} cx={r1(Math.cos(k * 1.7) * s.s * 0.26)} cy={r1(Math.sin(k * 1.7) * s.s * 0.22)} r={r1(s.s * 0.2)} />)
+  }
+  if (style === 'maple') return <path d={MAPLE} transform={`scale(${r1(s.s * 0.45)})`} />
+  return <path d={leaf(r1(s.s * 1.6), r1(s.s * 0.38))} />
+}
+
+// 렌즈 가까이 있어 초점이 나간 것들(캐릭터 발치 귀퉁이, 자캐 없이면 그림이 모인 위 귀퉁이)
+function anchorOf({ w, h, side }) {
+  if (side === 'left') return { x: 0, y: h, ix: 1, iy: -1 }
+  if (side === 'right') return { x: w, y: h, ix: -1, iy: -1 }
+  if (side === 'top') return { x: 0, y: 0, ix: 1, iy: 1 }
+  return { x: w, y: 0, ix: -1, iy: 1 }
+}
+
+function nearArt(geo, style, seed) {
+  const { w, h, side, col } = geo
+  const rand = seeded(seed)
+  const a = anchorOf(geo)
+  // 자캐 없이면 위 귀퉁이(이름 블록 옆)라 작게, 귀퉁이에 바짝 붙인다
+  const tight = !side
+  const u = unitOf(geo) * (tight ? 0.62 : 1)
+  const reachK = tight ? 0.6 : 1
+  const P = (dx, dy) => [a.x + a.ix * dx * reachK * u, a.y + a.iy * dy * reachK * u]
+  const theta = (Math.atan2(a.iy * 0.9, a.ix) * 180) / Math.PI
+  const items = []
+  const add = (shape, [x, y], o) => items.push({ shape, x, y, rot: rand() * 360, ...o })
+  if (style === 'leaf') {
+    add('leaf', P(-30, -20), { rot: theta - 16, L: 430 * u, W: 100 * u, blur: 10 * u, tone: 0 })
+    add('leaf', P(70, -36), { rot: theta + 24, L: 300 * u, W: 66 * u, blur: 4.5 * u, tone: 1, drop: 0.62 })
+  } else if (style === 'petals') {
+    ;[[70, 90, 108, 9], [190, 40, 86, 7.5], [40, 240, 96, 10], [280, 160, 44, 2.6], [140, 350, 38, 2.2], [360, 70, 34, 2]].forEach(([dx, dy, s, b]) => add('petal', P(dx, dy), { s: s * u, blur: b * u }))
+  } else if (style === 'maple') {
+    add('maple', P(80, 90), { s: 150 * u, blur: 9 * u, tone: 0 })
+    add('ginkgo', P(240, 60), { s: 70 * u, blur: 3.2 * u })
+    add('maple', P(110, 270), { s: 58 * u, blur: 2.4 * u, tone: 2 })
+  } else if (style === 'hydrangea') {
+    add('hleaf', P(-24, -24), { rot: theta - 10, L: 400 * u, W: 120 * u, blur: 10 * u })
+    for (let i = 0; i < 10; i += 1) {
+      const ang = i * 2.39996
+      const rr = 115 * Math.sqrt((i + 0.5) / 10)
+      add('floret', P(95 + Math.cos(ang) * rr, 95 + Math.sin(ang) * rr), { s: 48 * u, blur: 6.5 * u, tone: i % 3 })
+    }
+  } else if (style === 'snow') {
+    const beside = side === 'left' || side === 'right'
+    for (let i = 0; i < 11; i += 1) {
+      const r = (7 + rand() * rand() * 26) * u
+      const x = beside ? (side === 'left' ? rand() * col : w - rand() * col) : rand() * w
+      const y = beside ? rand() * h : rand() < 0.5 ? rand() * h * 0.14 : h * (0.9 + rand() * 0.1)
+      // 자캐 없이면 제목 줄을 피해 위쪽 눈송이는 오른쪽 귀퉁이에만
+      const xx = !beside && y < h * 0.5 ? w * (0.82 + rand() * 0.18) : x
+      add('snow', [xx, y], { r, blur: r * 0.5, o: r1(0.5 + rand() * 0.4) })
+    }
+  }
+  return items
+}
+
+function NearItem({ it }) {
+  // 그림 한 조각을 자기 크기만 한 상자에 담는다(흐림 여유 포함)
+  const reach = it.L ?? (it.s ?? it.r) * 1.3
+  const R = reach + it.blur * 3 + 4
+  const t = `translate(${r1(R)} ${r1(R)}) rotate(${r1(it.rot)})`
+  let body
+  if (it.shape === 'leaf') {
+    body = (
+      <g transform={t}>
+        <path className={`bd-leaf-dark t${it.tone}`} d={leaf(it.L, it.W)} />
+        <path className={`bd-leaf-light t${it.tone}`} d={`M0 0C${r1(it.L * 0.22)} ${r1(-it.W)} ${r1(it.L * 0.7)} ${r1(-it.W * 0.95)} ${r1(it.L)} 0Z`} />
+        <path className="bd-midrib" d={`M0 0Q${r1(it.L * 0.5)} ${r1(-it.W * 0.06)} ${r1(it.L * 0.97)} 0`} />
+        {it.drop && <Drop x={it.L * it.drop} y={-it.W * 0.3} r={it.W * 0.2} />}
+      </g>
+    )
+  } else if (it.shape === 'hleaf') {
+    body = (
+      <g transform={t}>
+        <path className="bd-leaf" d={leaf(it.L, it.W)} />
+        <path className="bd-vein" d={`M0 0L${r1(it.L * 0.96)} 0`} />
+      </g>
+    )
+  } else if (it.shape === 'petal') {
+    body = (
+      <g transform={t}>
+        <path className="bd-petal" d={petal(it.s, it.s * 0.62)} />
+        <path className="bd-petal-base" d={petal(it.s * 0.45, it.s * 0.3)} />
+      </g>
+    )
+  } else if (it.shape === 'maple' || it.shape === 'ginkgo') {
+    body = (
+      <g transform={`${t} scale(${r1(it.s)})`}>
+        <path className={it.shape === 'ginkgo' ? 'bd-ginkgo' : `bd-maple t${it.tone}`} d={it.shape === 'ginkgo' ? GINKGO : MAPLE} />
+        {it.shape === 'maple' && <path className="bd-maple-vein" d="M0 0.95L0 0.3L0-0.9M0 0.3L0.9-0.2M0 0.3L-0.9-0.2" />}
+      </g>
+    )
+  } else if (it.shape === 'floret') {
+    const s = it.s
+    const pet = `M0 0C${r1(s * 0.55)} ${r1(-s * 0.15)} ${r1(s * 0.55)} ${r1(-s * 0.85)} 0 ${r1(-s)}C${r1(-s * 0.55)} ${r1(-s * 0.85)} ${r1(-s * 0.55)} ${r1(-s * 0.15)} 0 0Z`
+    body = (
+      <g className={`bd-floret t${it.tone}`} transform={t}>
+        {[0, 90, 180, 270].map((ang) => <path key={ang} d={pet} transform={`rotate(${ang})`} />)}
+      </g>
+    )
+  } else {
+    body = <circle className="bd-snow" cx={r1(R)} cy={r1(R)} r={r1(it.r)} />
+  }
+  return (
+    <div className="fx-near" style={{ left: r1(it.x - R), top: r1(it.y - R), width: r1(R * 2), height: r1(R * 2), filter: `blur(${r1(it.blur)}px)`, opacity: it.o }}>
+      <svg viewBox={`0 0 ${r1(R * 2)} ${r1(R * 2)}`} width={r1(R * 2)} height={r1(R * 2)}>
+        {body}
+      </svg>
+    </div>
+  )
+}
+
+export function NatureFront({ layout, palette, w, h, side, col }) {
+  const kind = `${layout}-${palette}`
+  const fx = FX[kind] || {}
+  const geo = useMemo(() => ({ w, h, side, col }), [w, h, side, col])
+  const dapple = useMemo(() => (fx.dapple ? dappleArt(geo, fx.dapple, kind.length * 31 + 7) : null), [geo, fx.dapple, kind])
+  const near = useMemo(() => (fx.near && fx.near !== 'fog' ? nearArt(geo, fx.near, kind.length * 17 + 3) : []), [geo, fx.near, kind])
+  const c = cornerOf(geo)
+  const beside = side === 'left' || side === 'right'
+  return (
+    <div className="st-front" aria-hidden="true">
+      <div className="fx-wash" style={{ background: `radial-gradient(120% 90% at ${c.dir > 0 ? 0 : 100}% 0%, var(--light), transparent 58%)` }} />
+      {dapple && (
+        <>
+          <div className="fx-dapple" style={{ filter: `blur(${dapple.blur}px)` }}>
+            <svg className="bd-svg" viewBox={`0 0 ${w} ${h}`} width={w} height={h}>
+              {dapple.shapes.map((s, i) => (
+                <g key={i} className="fx-shade" transform={`translate(${r1(s.x)} ${r1(s.y)}) rotate(${r1(s.rot)})`}>
+                  <DappleShape s={s} style={fx.dapple} />
+                </g>
+              ))}
+            </svg>
+          </div>
+          <div className="fx-flecks" style={{ filter: `blur(${r1(dapple.blur * 0.6)}px)` }}>
+            <svg className="bd-svg" viewBox={`0 0 ${w} ${h}`} width={w} height={h}>
+              {dapple.flecks.map((f, i) => (
+                <ellipse key={i} className="fx-fleck" cx={r1(f.x)} cy={r1(f.y)} rx={r1(f.rx)} ry={r1(f.ry)} transform={`rotate(${r1(f.rot)} ${r1(f.x)} ${r1(f.y)})`} />
+              ))}
+            </svg>
+          </div>
+        </>
+      )}
+      {fx.near === 'fog' && beside && (
+        <div className="fx-fog" style={{ left: side === 'left' ? 0 : r1(w - col * 1.2), width: r1(col * 1.2), top: r1(h * 0.74), height: r1(h * 0.26), WebkitMaskImage: `linear-gradient(to ${side === 'left' ? 'right' : 'left'}, #000 55%, transparent)`, maskImage: `linear-gradient(to ${side === 'left' ? 'right' : 'left'}, #000 55%, transparent)` }} />
+      )}
+      {near.map((it, i) => (
+        <NearItem key={i} it={it} />
+      ))}
+    </div>
+  )
 }

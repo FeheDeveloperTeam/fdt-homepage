@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import ScheduleImage from '../templates/ScheduleImage'
+import CharGrab from './CharGrab'
 import { getTemplate, siblingsOf } from '../templates/registry'
 import { SIZES, buildView, sizeOf } from '../scheduleData'
 import { copyImage, downloadBlob, renderPng } from '../exportImage'
@@ -153,6 +154,7 @@ export default function Stage({ state, actions, account, onLimit, onPremium }) {
           <div className="sm-canvas-scale" style={{ transform: `scale(${scale})` }}>
             <ScheduleImage ref={imageRef} state={state} />
           </div>
+          {state.charSlot !== false && state.char && <CharGrab imageRef={imageRef} state={state} size={size} scale={scale} update={actions.update} />}
         </div>
       </div>
 
