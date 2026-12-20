@@ -232,6 +232,12 @@ function CharacterSection({ state, update, storageFull }) {
           </p>
         </>
       )}
+      {slot && (
+        <label className="sm-check">
+          <input type="checkbox" checked={state.charMark !== false} onChange={(e) => update({ charMark: e.target.checked })} />
+          캐릭터 머리 위에 이름 크게 쓰기
+        </label>
+      )}
       {storageFull && <p className="sm-error">그림이 커서 브라우저에 다 저장하지 못했어요. 새로고침하면 그림만 빠질 수 있어요.</p>}
       {slot && state.char && (
         <>

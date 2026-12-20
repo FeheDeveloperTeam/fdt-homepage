@@ -12,6 +12,7 @@ import Inventory from './Inventory'
 import Quest from './Quest'
 import Arcade from './Arcade'
 import Patch from './Patch'
+import Nature, { ForestBackdrop, SeaBackdrop, SeasonBackdrop } from './Nature'
 
 // 카테고리 = 디자인 틀(레이아웃 컴포넌트 하나), 템플릿 = 카테고리 × 색 조합(팔레트).
 // 갤러리는 카테고리를 먼저 보여 주고, 고른 카테고리 안에서 색 조합을 고른다.
@@ -19,6 +20,7 @@ import Patch from './Patch'
 
 export const MOODS = [
   { id: 'all', label: '전체' },
+  { id: 'nature', label: '계절·자연' },
   { id: 'game', label: '게임 UI' },
   { id: 'retro', label: '레트로' },
   { id: 'bold', label: '강렬' },
@@ -43,9 +45,59 @@ const TAGS_PASTEL = {
   '--tag-rank': '#6f86e8', '--tag-scrim': '#5fbf6f', '--tag-tourney': '#e8638f', '--tag-newgame': '#8fbf3a',
 }
 
+const NATURE = [
+  {
+    layout: 'season',
+    name: '사계절',
+    desc: '봄 벚꽃 가지, 여름 수국, 가을 단풍, 겨울 첫눈. 카드 위에 계절이 내려앉은 엽서',
+    mood: ['nature', 'clean'],
+    fonts: ['gowunBatang', 'pretendard'],
+    mark: { font: "'Gowun Batang', serif", weight: 700 },
+    component: Nature,
+    backdrop: SeasonBackdrop,
+    palettes: [
+      { id: 'spring', name: '봄 · 벚꽃', swatch: ['#f8efec', '#f6c3d1', '#c8506f'], vars: { '--bg': '#f8efec', '--card': '#fffaf8', '--ink': '#4a2f36', '--muted': '#8d6f76', '--accent': '#c24a6a', '--mark-ink': '#c24a6a', '--petal0': '#e98aa6', '--petal1': '#f8cdd9', '--petal2': '#fde9ef', '--branch': '#5a3b33', '--heart': '#c94a6c', '--stamen': '#b84466', '--fall': '#f2b4c5', ...TAGS_PASTEL } },
+      { id: 'summer', name: '여름 · 수국', swatch: ['#e9f0f4', '#8fa9e8', '#3b6cb3'], vars: { '--bg': '#e9f0f4', '--card': '#fbfdfe', '--ink': '#1e3446', '--muted': '#5d7487', '--accent': '#3b6cb3', '--mark-ink': '#3b6cb3', '--leaf': '#4f7d4b', '--vein': '#3d6339', '--f0': '#88a6e6', '--f1': '#a891da', '--f2': '#8cc4dc', '--eye': '#f1f0fb', '--drop-c0': 'rgba(255, 255, 255, 0.88)', '--drop-c1': 'rgba(255, 255, 255, 0.2)', '--drop-c2': 'rgba(30, 60, 90, 0.3)', '--drop-hi': '#ffffff', '--drop-shadow': 'rgba(30, 50, 80, 0.2)', ...TAGS_PASTEL } },
+      { id: 'autumn', name: '가을 · 단풍', swatch: ['#f4ecdd', '#e0802c', '#bf4b1f'], vars: { '--bg': '#f4ecdd', '--card': '#fffbf3', '--ink': '#3b2919', '--muted': '#85684d', '--accent': '#b9461c', '--mark-ink': '#b9461c', '--branch': '#4e3423', '--m0': '#cf4a22', '--m1': '#e0802c', '--m2': '#a8321c', '--ginkgo': '#e3b23c', '--mvein': 'rgba(90, 25, 0, 0.35)', ...TAGS_PASTEL } },
+      { id: 'winter', name: '겨울 · 첫눈', dark: true, swatch: ['#1d2a3d', '#f7fafd', '#9cc2e8'], vars: { '--bg': '#1d2a3d', '--card': '#273850', '--ink': '#eef3f9', '--muted': '#a8b8cb', '--accent': '#9cc2e8', '--mark-ink': '#f4f7fb', '--snow': '#ffffff', '--ground': '#e9eff6', '--ground-back': '#b9c8d9', '--moon': '#f4ecd2', '--cap': '#f4f8fc', ...TAGS_PASTEL } },
+    ],
+  },
+  {
+    layout: 'forest',
+    name: '숲과 이슬',
+    desc: '이슬 맺힌 잎사귀와 안개 낀 전나무 숲, 카드 위에도 물방울이 또르르',
+    mood: ['nature', 'clean'],
+    fonts: ['nanumMyeongjo', 'pretendard'],
+    mark: { font: "'Nanum Myeongjo', serif", weight: 800 },
+    component: Nature,
+    backdrop: ForestBackdrop,
+    palettes: [
+      { id: 'morning', name: '아침 이슬', swatch: ['#eaf0e1', '#6fa652', '#2f6a33'], vars: { '--bg': '#eaf0e1', '--card': '#fbfdf7', '--ink': '#22331f', '--muted': '#627360', '--accent': '#3a7436', '--mark-ink': '#2f6a33', '--leaf0': '#4f8c3e', '--leaf1': '#8dbb5f', '--leaf2': '#3d7a38', '--leaf3': '#77a955', '--midrib': 'rgba(236, 248, 214, 0.75)', '--veinlet': 'rgba(236, 248, 214, 0.38)', '--drop-c0': 'rgba(255, 255, 255, 0.88)', '--drop-c1': 'rgba(255, 255, 255, 0.2)', '--drop-c2': 'rgba(30, 70, 30, 0.45)', '--drop-hi': '#ffffff', '--drop-shadow': 'rgba(30, 60, 20, 0.3)', ...TAGS_PASTEL } },
+      { id: 'moss', name: '이끼 숲', dark: true, swatch: ['#13211a', '#3f7346', '#b9d98a'], vars: { '--bg': '#13211a', '--card': '#1c2e24', '--ink': '#e7f0e4', '--muted': '#9cb19f', '--accent': '#b9d98a', '--mark-ink': '#cfe6a8', '--leaf0': '#2a5233', '--leaf1': '#437a49', '--leaf2': '#21452a', '--leaf3': '#376a3f', '--midrib': 'rgba(200, 235, 170, 0.4)', '--veinlet': 'rgba(200, 235, 170, 0.18)', '--drop-c0': 'rgba(225, 255, 215, 0.42)', '--drop-c1': 'rgba(255, 255, 255, 0.06)', '--drop-c2': 'rgba(0, 0, 0, 0.42)', '--drop-hi': '#ffffff', '--drop-shadow': 'rgba(0, 0, 0, 0.38)', ...TAGS_PASTEL } },
+      { id: 'fog', name: '안개 숲', swatch: ['#dfe5df', '#7f9387', '#4c6b5a'], vars: { '--bg': '#dfe5df', '--card': '#fafbf9', '--ink': '#26312b', '--muted': '#66746b', '--accent': '#46685a', '--mark-ink': '#3c5a4d', '--pine0': '#c6cfc8', '--pine1': '#a6b4aa', '--pine2': '#7f9387', '--fog0': 'rgba(223, 229, 223, 0)', '--fog1': 'rgba(223, 229, 223, 0.92)', '--drop-c0': 'rgba(255, 255, 255, 0.88)', '--drop-c1': 'rgba(255, 255, 255, 0.2)', '--drop-c2': 'rgba(40, 60, 50, 0.3)', '--drop-hi': '#ffffff', '--drop-shadow': 'rgba(30, 60, 20, 0.3)', ...TAGS_PASTEL } },
+    ],
+  },
+  {
+    layout: 'sea',
+    name: '바다',
+    desc: '물속 빛 그물이 일렁이는 한낮, 해가 지는 수평선, 달빛 길이 난 밤바다',
+    mood: ['nature', 'cute'],
+    fonts: ['jua', 'pretendard'],
+    mark: { font: "'Jua', sans-serif", weight: 400 },
+    component: Nature,
+    backdrop: SeaBackdrop,
+    palettes: [
+      { id: 'noon', name: '한낮 바다', swatch: ['#8fdcd6', '#2a97b1', '#f0dfb6'], vars: { '--bg': '#5cbfc6', '--card': '#fbfefe', '--ink': '#12384a', '--muted': '#557a89', '--accent': '#0d7f99', '--mark-ink': '#ffffff', '--wave': 'rgba(13, 127, 153, 0.45)', '--water0': '#8fdcd6', '--water1': '#2a95b0', '--caustic': '#ffffff', '--sand': '#f0dfb6', '--wet': '#d6bf8e', '--foam': '#ffffff', ...TAGS_PASTEL } },
+      { id: 'sunset', name: '노을 바다', swatch: ['#f6d2a2', '#3f6e80', '#d06a3c'], vars: { '--bg': '#f0a27c', '--card': '#fff8ef', '--ink': '#2e2a30', '--muted': '#7a6a66', '--accent': '#c55f32', '--mark-ink': '#fff6e8', '--wave': 'rgba(197, 95, 50, 0.4)', '--sky0': '#f7d7a8', '--sky1': '#f0a07a', '--sea0': '#3f6e80', '--sea1': '#1c3a4e', '--sun': '#fff1d6', '--glint': '#ffd29a', '--ripple': 'rgba(255, 255, 255, 0.16)', '--horizon': 'rgba(255, 236, 210, 0.55)', ...TAGS_PASTEL } },
+      { id: 'night', name: '밤바다', dark: true, swatch: ['#0c1729', '#f2ead2', '#e9d9a6'], vars: { '--bg': '#0c1729', '--card': '#101f36', '--ink': '#eef1f6', '--muted': '#98a7bd', '--accent': '#e6d49c', '--mark-ink': '#f2ead2', '--wave': 'rgba(230, 212, 156, 0.4)', '--sky0': '#0b1628', '--sky1': '#1b2e4a', '--sea0': '#12233b', '--sea1': '#070f1c', '--sun': '#f2ead2', '--crater': '#d8cba5', '--glint': '#efe6c8', '--star': '#ffffff', '--ripple': 'rgba(255, 255, 255, 0.08)', '--horizon': 'rgba(242, 234, 210, 0.25)', ...TAGS_PASTEL } },
+    ],
+  },
+]
+
 const LAYOUTS = [
   {
     layout: 'patch',
+    mark: { font: "'Pretendard Variable', Pretendard, sans-serif", weight: 900 },
     name: '패치 노트',
     desc: '게임 런처 업데이트 소식처럼, 휴방은 「서버 점검」으로',
     mood: ['game', 'clean'],
@@ -60,6 +112,7 @@ const LAYOUTS = [
   },
   {
     layout: 'arcade',
+    mark: { font: "Galmuri11, monospace", weight: 400 },
     name: '아케이드 하이스코어',
     desc: '브라운관 속 점수판, 줄마다 다른 색과 직접 찍은 도트 그림',
     mood: ['retro', 'game'],
@@ -74,6 +127,7 @@ const LAYOUTS = [
   },
   {
     layout: 'quest',
+    mark: { font: "'Nanum Myeongjo', serif", weight: 800 },
     name: '의뢰 게시판',
     desc: '나무 판자에 압정으로 꽂은 양피지 의뢰서, 판타지 RPG 길드',
     mood: ['game'],
@@ -87,6 +141,7 @@ const LAYOUTS = [
   },
   {
     layout: 'inventory',
+    mark: { font: "'Nanum Myeongjo', serif", weight: 800 },
     name: '아이템 인벤토리',
     desc: '요일마다 아이템 툴팁 한 장, 방송 분류에 따라 일반~전설 등급 색',
     mood: ['game'],
@@ -100,6 +155,7 @@ const LAYOUTS = [
   },
   {
     layout: 'hud',
+    mark: { font: "'Pretendard Variable', Pretendard, sans-serif", weight: 900 },
     name: '택티컬 HUD',
     desc: '작전 브리핑 화면처럼 격자·레이더·작전 번호가 붙은 일정',
     mood: ['game'],
@@ -114,6 +170,7 @@ const LAYOUTS = [
   },
   {
     layout: 'esports',
+    mark: { font: "'Black Han Sans', sans-serif", weight: 400 },
     name: '이스포츠 매치',
     desc: '리그 중계 그래픽처럼 기울어진 띠와 굵은 기울임 글자',
     mood: ['game', 'bold'],
@@ -127,6 +184,7 @@ const LAYOUTS = [
   },
   {
     layout: 'neon',
+    mark: { font: "Orbit, sans-serif", weight: 400 },
     name: '네온 사인',
     desc: '빛나는 선과 원근 격자, 게임·심야 방송에 어울리는 사이버 무드',
     mood: ['bold', 'retro'],
@@ -149,6 +207,7 @@ const LAYOUTS = [
   },
   {
     layout: 'planner',
+    mark: { font: "'Nanum Pen Script', cursive", weight: 400 },
     name: '다이어리',
     desc: '모눈 노트에 붙인 포스트잇과 손글씨, 아기자기한 감성',
     mood: ['cute'],
@@ -171,6 +230,7 @@ const LAYOUTS = [
   },
   {
     layout: 'pixel',
+    mark: { font: "Galmuri11, monospace", weight: 400 },
     name: '픽셀 RPG',
     desc: '도트 글꼴과 게임 창 테두리, 방송한 날만큼 차는 HP 막대',
     mood: ['game', 'retro'],
@@ -194,6 +254,7 @@ const LAYOUTS = [
   },
   {
     layout: 'editorial',
+    mark: { font: "'Nanum Myeongjo', serif", weight: 800 },
     name: '매거진',
     desc: '명조 큰 제목과 가는 괘선, 잡지 편성표 같은 단정함',
     mood: ['clean'],
@@ -207,6 +268,7 @@ const LAYOUTS = [
   },
   {
     layout: 'timeline',
+    mark: { font: "'Pretendard Variable', Pretendard, sans-serif", weight: 900 },
     name: '타임라인',
     desc: '한 줄로 이어진 선과 큰 숫자, 군더더기 없는 스위스 스타일',
     mood: ['clean'],
@@ -220,6 +282,7 @@ const LAYOUTS = [
   },
   {
     layout: 'pop',
+    mark: { font: "'Black Han Sans', sans-serif", weight: 400 },
     name: '팝 브루탈',
     desc: '두꺼운 테두리와 밀린 그림자, 망점과 별 스티커로 시선 집중',
     mood: ['bold', 'cute'],
@@ -233,6 +296,7 @@ const LAYOUTS = [
   },
   {
     layout: 'ticket',
+    mark: { font: "'Do Hyeon', sans-serif", weight: 400 },
     name: '티켓',
     desc: '하루 한 장씩 뜯어 쓰는 입장권, 절취선과 바코드',
     mood: ['bold'],
@@ -247,6 +311,7 @@ const LAYOUTS = [
   },
   {
     layout: 'broadcast',
+    mark: { font: "'Do Hyeon', sans-serif", weight: 400 },
     name: '온에어 편성표',
     desc: '방송국 편성표처럼 요일·시간·프로그램 칸과 자막 띠',
     mood: ['bold', 'clean'],
@@ -259,10 +324,11 @@ const LAYOUTS = [
       { id: 'news', name: '뉴스룸', dark: true, swatch: ['#0a1a33', '#ffcc00', '#ffffff'], vars: { '--bg': '#0a1a33', '--panel': '#10264a', '--ink': '#ffffff', '--muted': '#a9b8d3', '--accent': '#ffcc00', ...TAGS_NEON } },
     ],
   },
+  ...NATURE,
 ]
 
-// 갤러리에 보이는 카테고리 순서. 게임 방송용 틀을 앞에 둔다.
-const ORDER = ['esports', 'hud', 'inventory', 'quest', 'arcade', 'pixel', 'patch', 'neon', 'broadcast', 'pop', 'ticket', 'timeline', 'editorial', 'planner']
+// 갤러리에 보이는 카테고리 순서. 계절·자연 틀을 맨 앞에, 그다음 게임 방송용 틀.
+const ORDER = ['season', 'forest', 'sea', 'esports', 'hud', 'inventory', 'quest', 'arcade', 'pixel', 'patch', 'neon', 'broadcast', 'pop', 'ticket', 'timeline', 'editorial', 'planner']
 const rank = (l) => (ORDER.includes(l.layout) ? ORDER.indexOf(l.layout) : ORDER.length)
 const SORTED = [...LAYOUTS].sort((a, b) => rank(a) - rank(b))
 
@@ -287,6 +353,8 @@ export const TEMPLATES = SORTED.flatMap((l) =>
     dark: Boolean(p.dark),
     fonts: l.fonts,
     modes: l.modes,
+    mark: l.mark,
+    backdrop: l.backdrop,
     component: l.component,
     swatch: p.swatch,
     vars: p.vars,

@@ -1,5 +1,6 @@
 @scope (.schedule-app) {
   .st.st-quest {
+    --mark-ink: var(--sign-ink);
     --serif: 'Nanum Myeongjo', 'Gowun Batang', serif;
     --body: 'Gowun Batang', 'Nanum Myeongjo', serif;
     /* 가로 판자: 이음매 + 나뭇결 + 판자색 */

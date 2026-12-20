@@ -4,20 +4,31 @@ import { ensureFonts } from '../fonts'
 import { getTemplate } from './registry'
 import './base.css'
 
-// 자캐(캐릭터 그림)를 넣었을 때의 배치: 화면을 나눠 한쪽은 캐릭터 자리, 다른 쪽은 일정 칸(.st-panel).
-// 캐릭터 칸은 화면의 3분의 1쯤(한쪽을 통째로 잡아먹지 않게). 일정 칸은 이미 모든 글자 수에서 맞춰 둔 크기(variant)의 템플릿을
-// 칸 높이에 맞게 줄이고 남는 너비만큼 옆으로 넓혀 가장자리까지 채운다
-// — 카드처럼 띄워 붙이지 않고 화면을 나눈 모양이라 버튜버 방송 일정표처럼 캐릭터가 한 칸을 통째로 쓴다.
+// 자캐(캐릭터 그림)를 넣었을 때의 배치: 한쪽은 캐릭터 칸(col), 다른 쪽은 일정 칸(.st-panel).
+// - 캐릭터 칸은 화면의 3분의 1쯤에서 시작해, 그림이 넓으면(반신 그림) 최대 colMax까지만 넓힌다. 한쪽을 통째로 잡아먹지 않게.
+// - 그림은 칸 너비에 억지로 맞춰 줄이지 않는다(그러면 찌부돼 보인다). 높이 기준으로 크게 그리고, 칸보다 넓으면 바깥(화면 가장자리) 쪽으로
+//   밀어 어깨·팔이 화면 밖으로 자연스럽게 잘리게 한다(그림 폭의 BLEED만큼까지).
+// - 일정 칸은 바탕을 비워 화면 바탕이 끊김 없이 이어진다(칸 경계선 없음). 템플릿은 이미 모든 글자 수에서 맞춰 둔 크기(variant)를
+//   칸에 맞게 줄이고, 남는 너비·높이만큼 템플릿을 넓혀 채운다(넓히기만 하므로 글자가 넘치지 않는다).
+// - 머리 위에는 이름을 크게 쓴다(charMark). 머리가 글자 아래쪽을 살짝 가린다.
 // 값은 캐릭터가 왼쪽일 때 px이고, 오른쪽이면 좌우를 뒤집는다.
-//  panel: 일정 칸 위치·크기 / char: 캐릭터 가운데 x(cx), 머리 위치(top), 최대 너비·높이(maxW·maxH).
-//         전신 그림은 maxH가 화면보다 커서 허리·허벅지 아래가 칸 뒤나 화면 밖으로 잘린다. 반신 그림은 너비에 맞추고
-//         바닥(floor, 없으면 화면 아래)까지 내려 공중에 뜨지 않게 한다.
-//  layer: 캐릭터가 일정 칸 경계와 겹칠 때 앞(front)·뒤(behind) 기본값. 사용자가 charLayer로 바꿀 수 있다.
+//  char: 머리 위치(top), 최대 높이(maxH), 일정 칸으로 넘어가도 되는 폭(overlap). 전신 그림은 maxH가 화면보다 커서 허리 아래가 화면 밖으로
+//        잘린다. 반신 그림은 바닥(floor, 없으면 화면 아래)에 붙인다. 세로형(stack)은 위가 캐릭터 칸(높이 col), maxW로 너비를 막는다.
+//  mark: 머리 위 이름의 기본 위쪽 위치(y)와 최대 글자 크기(fs)
+//  layer: 캐릭터가 일정 칸과 겹칠 때 앞(front)·뒤(behind) 기본값. 뒤면 칸 경계에서 부드럽게 사라진다.
+const BLEED = 0.2
 const CHAR_FRAMES = {
-  wide: { variant: 'square', panel: { x: 620, y: 0, w: 1300, h: 1080 }, char: { cx: 320, top: 40, maxW: 600, maxH: 1500 }, layer: 'behind' },
-  square: { variant: 'story', panel: { x: 340, y: 0, w: 740, h: 1080 }, char: { cx: 180, top: 34, maxW: 420, maxH: 1300 }, layer: 'behind' },
-  portrait: { variant: 'story', panel: { x: 321, y: 0, w: 759, h: 1350 }, char: { cx: 170, top: 40, maxW: 440, maxH: 1700 }, layer: 'behind' },
-  story: { variant: 'portrait', panel: { x: 0, y: 640, w: 1080, h: 1280 }, char: { cx: 540, top: 48, maxW: 640, maxH: 1700, floor: 700 }, layer: 'behind', stack: true },
+  wide: { variant: 'square', colMin: 600, colMax: 720, char: { top: 40, maxH: 1560, overlap: 44 }, mark: { y: 44, fs: 168 }, layer: 'behind' },
+  square: { variant: 'story', colMin: 340, colMax: 420, char: { top: 34, maxH: 1320, overlap: 30 }, mark: { y: 40, fs: 120 }, layer: 'behind' },
+  portrait: { variant: 'story', colMin: 321, colMax: 430, char: { top: 40, maxH: 1720, overlap: 30 }, mark: { y: 48, fs: 116 }, layer: 'behind' },
+  story: { variant: 'portrait', stack: true, col: 640, char: { top: 48, maxW: 760, maxH: 1700, floor: 720 }, mark: { y: 60, fs: 150 }, layer: 'behind' },
+}
+
+// 이름 글자 폭(한글·한자는 1, 영문·숫자는 0.62, 빈칸은 0.3 글자 크기로 셈)
+function textWidth(text) {
+  let n = 0
+  for (const ch of text) n += /\s/.test(ch) ? 0.3 : /[\u1100-\u11ff\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]/.test(ch) ? 1 : 0.62
+  return n
 }
 
 // 그림의 가로세로 비율(불러오기 전에는 전신 그림 비율로 가정)
@@ -60,59 +71,110 @@ function rootProps(state, tpl, sz, view) {
   }
 }
 
-function CharacterLayer({ state, frame, sizeId, layer }) {
-  const { w, h } = sizeOf(sizeId)
-  const ratio = useImageRatio(state.char)
+// 자캐 화면 한 장의 배치: 캐릭터 칸 너비, 일정 칸, 머리 위 이름, 캐릭터(또는 빈 자리 실루엣) 상자.
+// ratio는 그림의 가로/세로(빈 자리는 반신 실루엣 비율). 사용자 크기·위치 조절(scale·dx·dy)은 캐릭터에만 더하고 칸·이름은 그대로 둔다.
+function composeFrame(base, sz, state, ratio, { scale = 1, dx = 0, dy = 0 } = {}) {
+  const c = base.char
   const right = state.charSide === 'right'
-  const scale = (state.charScale || 100) / 100
-  const c = frame.char
-  // 최대 너비·높이 안에서 가장 크게. 크기 조절은 그 결과에 곱한다.
-  const fitH = Math.min(c.maxH, c.maxW / ratio)
+  const name = state.charMark === false ? '' : state.name.trim()
+  const fsOf = (room) => (name ? Math.round(Math.min(base.mark.fs, room / textWidth(name))) : 0)
+
+  let col
+  let panel
+  if (base.stack) {
+    col = base.col
+    panel = { x: 0, y: col, w: sz.w, h: sz.h - col }
+  } else {
+    // 그림을 화면 높이에 알맞게 그렸을 때 필요한 칸 너비(전신은 허리쯤에서 잘리므로 1.45배 높이로 셈)
+    const fs0 = fsOf(base.colMin * 0.9)
+    const top0 = name ? Math.max(c.top, base.mark.y + fs0 * 0.78) : c.top
+    const need = Math.min(c.maxH, (sz.h - top0) * (ratio < 0.6 ? 1.45 : 1)) * ratio
+    col = Math.round(Math.min(base.colMax, Math.max(base.colMin, need * (1 - BLEED) - c.overlap)))
+    panel = { x: right ? 0 : col, y: 0, w: sz.w - col, h: sz.h }
+  }
+
+  const fs = fsOf(base.stack ? sz.w * 0.84 : col * 0.9)
+  const mark = name ? { name, fs, y: base.mark.y, x: base.stack ? sz.w / 2 : right ? sz.w - col / 2 : col / 2 } : null
+  const top0 = mark ? Math.max(c.top, mark.y + fs * 0.78) : c.top
+  const floor = c.floor ?? sz.h
+  const maxW = base.stack ? c.maxW : (col + c.overlap) / (1 - BLEED)
+  let fitH = Math.min(c.maxH, maxW / ratio)
+  // 세로형의 반신 그림은 어깨까지 위 칸 안에 들어오게(목 아래가 일정 칸에 가려 머리만 떠 보이지 않게)
+  if (base.stack && ratio >= 0.6) fitH = Math.min(fitH, floor + 30 - top0)
+  // 기본 자리(크기 조절 전): 머리를 top0에, 아래가 비면 바닥에 붙인다
+  let baseTop = top0
+  if (baseTop + fitH < floor) baseTop = floor - fitH
+  // 반신 그림이 바닥에 붙어 머리가 낮으면 이름도 머리 바로 위로 내려온다
+  if (mark && baseTop - fs * 0.8 > mark.y) mark.y = Math.round(baseTop - fs * 0.8)
+
   const height = fitH * scale
   const width = height * ratio
-  let top = c.top + (fitH - height) * 0.15
-  const floor = c.floor ?? h
-  if (top + height < floor) top = floor - height // 아래가 비면 바닥(floor)에 붙인다
-  const cx = (right ? w - c.cx : c.cx) + (state.charX / 100) * w * 0.3
-  top += (state.charY / 100) * h * 0.3
+  let top = baseTop + (fitH - height) * 0.15
+  if (top + height < floor) top = floor - height
+  let left
+  if (base.stack) left = sz.w / 2 - width / 2
+  else {
+    left = col / 2 - width / 2
+    const limit = col + c.overlap
+    // 칸을 넘치면 바깥으로 밀되, 그림 폭의 BLEED(조금 키운 경우 3분의 1)보다 많이 화면 밖으로 나가지는 않게 한다.
+    if (left + width > limit) left = Math.max(limit - width, Math.min(left, -width * Math.max(BLEED, scale > 1 ? 0.34 : BLEED)))
+    if (right) left = sz.w - left - width
+  }
+  const box = { left: left + (dx / 100) * sz.w * 0.3, top: top + (dy / 100) * sz.h * 0.3, width, height }
+  return { col, panel, mark, box, right, floor }
+}
+
+// 일정 칸 쪽 가장자리에서 그림이 부드럽게 사라지게 하는 가림막(뒤에 둘 때). 앞에 두면 가리지 않는다.
+function fadeMask(base, fr, layer) {
+  if (layer === 'front') return undefined
+  if (base.stack) return `linear-gradient(to bottom, #000 ${fr.panel.y - 40}px, transparent ${fr.floor}px)`
+  const solid = fr.col - 28
+  const clear = fr.col + base.char.overlap
+  return `linear-gradient(to ${fr.right ? 'left' : 'right'}, #000 ${solid}px, transparent ${clear}px)`
+}
+
+function CharMark({ mark, tpl }) {
   return (
-    <div className={`st-char is-${layer}`} aria-hidden="true">
-      <i className="st-char-glow" style={{ left: cx, top: Math.max(h * 0.12, top + Math.min(height, h) * 0.32) }} />
+    <div
+      className="st-mark"
+      aria-hidden="true"
+      style={{ left: mark.x, top: mark.y, fontSize: mark.fs, fontFamily: tpl.mark?.font, fontWeight: tpl.mark?.weight ?? 900 }}
+    >
+      {mark.name}
+    </div>
+  )
+}
+
+function CharacterLayer({ src, flip, box, layer, mask }) {
+  return (
+    <div className={`st-char is-${layer}`} aria-hidden="true" style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined}>
       <img
         className="st-char-img"
-        src={state.char}
+        src={src}
         alt=""
         draggable="false"
-        style={{ width, height, left: cx - width / 2, top, transform: state.charFlip ? 'scaleX(-1)' : undefined }}
+        style={{ width: box.width, height: box.height, left: box.left, top: box.top, transform: flip ? 'scaleX(-1)' : undefined }}
       />
     </div>
   )
 }
 
-// 아직 그림을 안 넣은 자캐 자리. 캐릭터가 들어갈 크기 그대로 반신 실루엣과 안내 글을 그린다.
+// 아직 그림을 안 넣은 자캐 자리. 반신 그림이 들어갈 크기·자리 그대로 실루엣과 안내 글을 그린다.
 // 저장(Stage)은 자리가 비어 있으면 막으므로 이 모양이 그대로 PNG로 나가지는 않는다.
-function CharSlot({ frame, sizeId, right }) {
-  const { w, h } = sizeOf(sizeId)
-  const p = frame.panel
-  const c = frame.char
-  // 캐릭터 쪽에서 보이는 칸: 가로로 나누면 일정 칸 옆, 세로형은 일정 칸 위
-  const area = frame.stack ? { x: 0, w, h: p.y } : { x: right ? p.x + p.w : 0, w: w - p.w, h }
-  // 실루엣은 실제 캐릭터와 같은 자리·크기(칸이 좁으면 일부가 일정 칸 뒤로 들어간다). 바닥에 붙인다.
-  const sw = Math.min(c.maxW, (area.h - c.top) * 0.95)
-  const sh = sw * 1.05
-  const cx = right ? w - c.cx : c.cx
-  const bottom = c.floor ?? h
-  // 안내 글은 보이는 칸 가운데
+function CharSlot({ fr, sz, stack, mask }) {
+  const { box } = fr
+  // 안내 글은 보이는 칸 가운데, 실루엣 어깨쯤
+  const area = stack ? { x: 0, w: sz.w } : { x: fr.right ? sz.w - fr.col : 0, w: fr.col }
   const lw = area.w * 0.86
-  const lx = area.x + (area.w - lw) / 2
   const fs = Math.round(Math.max(24, Math.min(44, area.w * 0.07)))
+  const labelTop = Math.min(box.top + box.height * 0.7, (stack ? fr.panel.y : sz.h) - fs * 3)
   return (
-    <div className="st-char st-slot" aria-hidden="true">
-      <svg className="st-slot-shape" viewBox="0 0 400 420" style={{ left: cx - sw / 2, top: bottom - sh, width: sw, height: sh }}>
+    <div className="st-char st-slot" aria-hidden="true" style={{ maskImage: mask, WebkitMaskImage: mask }}>
+      <svg className="st-slot-shape" viewBox="0 0 400 420" style={{ left: box.left, top: box.top, width: box.width, height: box.height }}>
         <ellipse cx="200" cy="128" rx="86" ry="96" />
         <path d="M28 420c6-104 70-172 172-176 102 4 166 72 172 176Z" />
       </svg>
-      <div className="st-slot-label" style={{ left: lx, width: lw, top: bottom - sh * 0.3, fontSize: fs }}>
+      <div className="st-slot-label" style={{ left: area.x + (area.w - lw) / 2, width: lw, top: labelTop, fontSize: fs }}>
         <b>자캐 자리</b>
         <span>투명 배경 PNG를 넣어 주세요</span>
       </div>
@@ -125,12 +187,15 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
   const tpl = getTemplate(templateId ?? state.templateId)
   const sz = sizeOf(size ?? state.size)
   const view = useMemo(() => buildView(state), [state])
+  const charRatio = useImageRatio(state.char)
 
   useEffect(() => {
     ensureFonts(tpl.fonts)
   }, [tpl])
 
   const Layout = tpl.component
+  // 화면 전체에 까는 그림(있는 템플릿만). 자캐 화면에서는 캐릭터 칸까지 이어지도록 바깥에 한 번만 그린다.
+  const Backdrop = tpl.backdrop
   const photo = state.bg && <div className="st-photo" style={{ backgroundImage: `url(${state.bg})` }} aria-hidden="true" />
 
   const slot = state.charSlot !== false
@@ -139,43 +204,39 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
     return (
       <div ref={ref} className={root.className} {...root.attrs} style={{ width: sz.w, height: sz.h, ...root.style }}>
         {photo}
+        {Backdrop && <Backdrop palette={tpl.palette} w={sz.w} h={sz.h} />}
         <Layout state={state} view={view} size={sz.id} mode={root.mode} tpl={tpl} />
       </div>
     )
   }
 
-  // 자캐 자리가 있으면(그림을 아직 안 넣었어도): 바깥(실제 크기) 안에 템플릿 카드 + 캐릭터. 바깥도 같은 템플릿 클래스·속성을 달아 바탕색이 이어지고,
-  // data-size는 카드 안 템플릿과 같게 둬서 크기별 규칙이 섞이지 않게 한다(실제 크기는 data-frame).
-  const frame = CHAR_FRAMES[sz.id]
-  const layer = state.charLayer === 'front' || state.charLayer === 'behind' ? state.charLayer : frame.layer
-  const inner = sizeOf(frame.variant)
+  // 자캐 자리가 있으면(그림을 아직 안 넣었어도): 바깥(실제 크기) 안에 일정 칸 + 캐릭터. 바깥도 같은 템플릿 클래스·속성을 달아 바탕이 이어지고,
+  // data-size는 칸 안 템플릿과 같게 둬서 크기별 규칙이 섞이지 않게 한다(실제 크기는 data-frame). 칸 안 템플릿은 바탕을 비운다(base.css).
+  const base = CHAR_FRAMES[sz.id]
+  const layer = state.charLayer === 'front' || state.charLayer === 'behind' ? state.charLayer : base.layer
+  const inner = sizeOf(base.variant)
   const root = rootProps(state, tpl, inner, view)
-  const right = state.charSide === 'right'
-  const p = frame.panel
-  // 칸 높이에 맞춰 줄이고, 남는 너비만큼 템플릿을 옆으로 넓혀 그린다(넓히기만 하므로 글자가 넘치지 않는다).
-  const k = p.h / inner.h
-  const innerW = Math.max(inner.w, p.w / k)
-  const panelX = right ? sz.w - p.x - p.w : p.x
+  const fr = state.char
+    ? composeFrame(base, sz, state, charRatio, { scale: (state.charScale || 100) / 100, dx: state.charX, dy: state.charY })
+    : composeFrame(base, sz, state, 400 / 420)
+  const p = fr.panel
+  // 칸에 맞춰 줄이고, 남는 너비·높이만큼 템플릿을 넓혀 그린다.
+  const k = Math.min(p.h / inner.h, p.w / inner.w)
+  const side = base.stack ? 'top' : fr.right ? 'right' : 'left'
+  const mask = fadeMask(base, fr, state.char ? layer : 'behind')
   return (
-    <div
-      ref={ref}
-      className={`${root.className} st-frame`}
-      {...root.attrs}
-      data-frame={sz.id}
-      data-char={layer}
-      data-side={frame.stack ? 'top' : right ? 'right' : 'left'}
-      style={{ width: sz.w, height: sz.h, ...root.style }}
-    >
+    <div ref={ref} className={`${root.className} st-frame`} {...root.attrs} data-frame={sz.id} data-char={layer} data-side={side} style={{ width: sz.w, height: sz.h, ...root.style }}>
       {photo}
+      {Backdrop && <Backdrop palette={tpl.palette} w={sz.w} h={sz.h} side={side} col={fr.col} />}
+      {fr.mark && <CharMark mark={fr.mark} tpl={tpl} />}
       {state.char ? (
-        <CharacterLayer state={state} frame={frame} sizeId={sz.id} layer={layer} />
+        <CharacterLayer src={state.char} flip={state.charFlip} box={fr.box} layer={layer} mask={mask} />
       ) : (
-        <CharSlot frame={frame} sizeId={sz.id} right={right} />
+        <CharSlot fr={fr} sz={sz} stack={base.stack} mask={mask} />
       )}
-      <div className="st-panel" style={{ left: panelX, top: p.y, width: p.w, height: p.h }}>
-        <div className={root.className} {...root.attrs} style={{ width: innerW, height: inner.h, transform: `scale(${k})`, transformOrigin: '0 0', ...root.style }}>
-          {photo}
-          <Layout state={state} view={view} size={inner.id} mode={root.mode} tpl={tpl} />
+      <div className="st-panel" style={{ left: p.x, top: p.y, width: p.w, height: p.h }}>
+        <div className={root.className} {...root.attrs} style={{ width: p.w / k, height: p.h / k, transform: `scale(${k})`, transformOrigin: '0 0', ...root.style }}>
+          <Layout state={state} view={view} size={inner.id} mode={root.mode} tpl={tpl} framed />
         </div>
       </div>
     </div>

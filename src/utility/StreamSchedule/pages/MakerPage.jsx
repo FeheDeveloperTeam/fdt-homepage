@@ -82,7 +82,7 @@ export default function MakerPage() {
         <div>
           <h1>방송 일정표 메이커</h1>
           <p>
-            게임 방송 스트리머를 위한 주간 방송 스케줄표. 이스포츠 중계 그래픽, 작전 브리핑 HUD, 아이템 인벤토리, 아케이드 점수판 같은
+            스트리머를 위한 주간 방송 스케줄표. 벚꽃·단풍 같은 계절, 이슬 맺힌 숲, 노을 바다 같은 자연 테마와 이스포츠 중계 그래픽, 작전 브리핑 HUD, 아케이드 점수판 같은 게임 테마까지
             디자인 {LAYOUT_COUNT}가지 · {TEMPLATES.length}종. 워터마크 없이 무료로 써요.
           </p>
           <button type="button" className="sm-help-btn" data-tour="help" onClick={() => loggedIn && setTouring(true)} disabled={!loggedIn}>

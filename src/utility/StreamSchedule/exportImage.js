@@ -74,6 +74,28 @@ function withExactStyles(run) {
     })
 }
 
+// html-to-image는 <svg>를 cloneNode(true)로 통째로 복사해 안쪽 도형에는 계산된 스타일을 옮기지 않는다.
+// 그래서 클래스·CSS 변수로 칠한 도형(배경 그림의 잎·꽃잎·해 등)이 저장본에서 검게 나온다.
+// 저장하는 동안에만 도형의 칠·선 계산값을 style 속성에 적어 두었다가 끝나면 원래대로 돌려놓는다.
+const SVG_PAINT = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'opacity', 'display', 'visibility', 'mix-blend-mode']
+function inlineSvgPaint(node) {
+  const saved = []
+  node.querySelectorAll('svg *').forEach((el) => {
+    const cs = window.getComputedStyle(el)
+    saved.push([el, el.getAttribute('style')])
+    for (const name of SVG_PAINT) {
+      const value = cs.getPropertyValue(name)
+      if (value) el.style.setProperty(name, value)
+    }
+  })
+  return () => {
+    for (const [el, style] of saved) {
+      if (style == null) el.removeAttribute('style')
+      else el.setAttribute('style', style)
+    }
+  }
+}
+
 // 템플릿 DOM을 원래 크기 그대로 PNG로 만든다. 미리보기는 부모가 transform으로 줄여 보여 줄 뿐이라
 // 템플릿 노드 자체는 늘 실제 크기(예: 1920×1080)다.
 export async function renderPng(node, { width, height, pixelRatio = 1, fontKeys = [] }) {
@@ -90,10 +112,11 @@ export async function renderPng(node, { width, height, pixelRatio = 1, fontKeys 
     style: { transform: 'none', margin: '0' },
   }
   // Safari는 SVG 안의 글꼴·이미지를 첫 번째 그리기에서 놓치는 일이 있어 한 번 더 그린다.
+  const restoreSvg = inlineSvgPaint(node)
   const blob = await withExactStyles(async () => {
     if (isSafari()) await toBlob(node, options)
     return toBlob(node, options)
-  })
+  }).finally(restoreSvg)
   if (!blob) throw new Error('이미지를 만들지 못했어요.')
   return blob
 }

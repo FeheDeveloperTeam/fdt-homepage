@@ -153,6 +153,7 @@ export function createDefaultState() {
     charY: 0,
     charFlip: false,
     charLayer: 'auto', // auto(크기마다 정해 둔 대로) | front(일정표 앞) | behind(일정표 뒤)
+    charMark: true, // 캐릭터 머리 위에 이름을 크게 쓴다(템플릿 제목 글꼴)
     platforms: [
       { id: 'chzzk', on: true, text: '하늘이' },
       { id: 'youtube', on: true, text: '@haneul_live' },
@@ -222,6 +223,7 @@ export function normalizeState(raw) {
     charY: num(raw.charY, -100, 100, 0),
     charFlip: raw.charFlip === true,
     charLayer: ['front', 'behind'].includes(raw.charLayer) ? raw.charLayer : 'auto',
+    charMark: raw.charMark !== false,
     platforms,
     days,
   }

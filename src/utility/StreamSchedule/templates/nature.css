@@ -1,0 +1,203 @@
+/*
+  계절·자연 템플릿(사계절 · 바다 · 숲과 이슬). 일정 칸 구조(nt-*)는 셋이 같이 쓰고,
+  화면 전체 그림(bd-*, Nature.jsx의 *Backdrop)과 색은 템플릿·팔레트마다 다르다.
+  흔한 장식(빛 번짐, 유리 판, 보라 그라데이션, 큼직한 둥근 카드 그림자)은 쓰지 않는다.
+*/
+@scope (.schedule-app) {
+  .st-season,
+  .st-sea,
+  .st-forest {
+    --body: 'Pretendard Variable', Pretendard, sans-serif;
+    --line: color-mix(in srgb, var(--ink) 10%, transparent);
+    --edge: color-mix(in srgb, var(--ink) 9%, transparent);
+  }
+  .st-season { --head: 'Gowun Batang', 'Nanum Myeongjo', serif; }
+  .st-sea { --head: 'Jua', 'Pretendard Variable', sans-serif; }
+  .st-forest { --head: 'Nanum Myeongjo', 'Gowun Batang', serif; }
+
+  /* ── 틀 ── */
+  .st .nt-wrap { display: flex; flex-direction: column; gap: 1.5em; padding: 2.8em 3em 2.4em; }
+  .st[data-size='wide'] .nt-wrap { gap: 1.7em; padding: 3em 3.6em 2.6em; }
+  .st[data-size='square'] .nt-wrap { gap: 1.15em; padding: 2.4em 2.6em 2.1em; }
+  .st[data-size='story'] .nt-wrap { gap: 1.6em; padding: 4.2em 2.6em 3.4em; }
+  .st-season.pal-winter .nt-wrap { padding-bottom: 3.2em; }
+
+  /* ── 머리: 기간 · 제목 / 이름 ── */
+  .st .nt-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 2em; }
+  .st .nt-titles { min-width: 0; }
+  .st .nt-range { display: flex; align-items: baseline; gap: 0.7em; font-size: 0.95em; font-weight: 750; letter-spacing: 0.03em; color: var(--accent); }
+  .st .nt-range span { font-weight: 650; color: var(--muted); }
+  .st .nt-headline {
+    margin-top: 0.22em; font-family: var(--head); font-size: 3.3em; font-weight: 700; line-height: 1.14; letter-spacing: -0.02em; color: var(--ink);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .st[data-size='wide'] .nt-headline { font-size: 3.7em; }
+  .st[data-size='square'] .nt-headline { font-size: 2.7em; }
+  .st[data-title-long] .nt-headline { font-size: 2.6em; }
+  .st[data-size='wide'][data-title-long] .nt-headline { font-size: 3em; }
+  .st[data-size='square'][data-title-long] .nt-headline { font-size: 2.2em; }
+  .st-sea .nt-headline { font-weight: 400; letter-spacing: 0; }
+  .st .nt-who { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 0.15em; max-width: 42%; text-align: right; }
+  .st .nt-name { font-family: var(--head); font-size: 1.4em; font-weight: 800; line-height: 1.15; color: var(--ink); white-space: nowrap; }
+  .st-sea .nt-name { font-weight: 400; }
+  .st .nt-handle { font-size: 0.85em; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  /* 자캐 없이 쓸 때는 오른쪽 위 귀퉁이에 그림이 있어 이름 블록이 비켜 선다(바다는 일정이 한 장 종이 위라 필요 없다). */
+  .st-season .nt-wrap:not(.is-framed) .nt-who,
+  .st-forest .nt-wrap:not(.is-framed) .nt-who { margin-right: 9.5em; }
+  .st-season[data-size='story'] .nt-wrap:not(.is-framed) .nt-who,
+  .st-forest[data-size='story'] .nt-wrap:not(.is-framed) .nt-who { margin-right: 5em; }
+  .st-season[data-size='square'] .nt-wrap:not(.is-framed) .nt-who,
+  .st-forest[data-size='square'] .nt-wrap:not(.is-framed) .nt-who,
+  .st-season[data-size='portrait'] .nt-wrap:not(.is-framed) .nt-who,
+  .st-forest[data-size='portrait'] .nt-wrap:not(.is-framed) .nt-who { margin-right: 7em; }
+
+  /* ── 요일 칸 ── */
+  .st .nt-days { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 0.55em; }
+  .st .nt-day {
+    position: relative; display: flex; align-items: center; gap: 1.2em; min-width: 0; min-height: 0; padding: 0.35em 1.3em;
+    background: var(--card); border-radius: 0.45em; box-shadow: 0 0 0 1px var(--line), 0 0.12em 0 var(--edge);
+  }
+  .st .nt-sheet { display: contents; }
+  .st .nt-date { flex: none; width: 5em; display: flex; align-items: baseline; gap: 0.45em; white-space: nowrap; }
+  .st .nt-date b { font-family: var(--head); font-size: 1.65em; font-weight: 700; line-height: 1; color: var(--ink); }
+  .st-sea .nt-date b { font-weight: 400; }
+  .st .nt-date span { font-size: 0.82em; font-weight: 700; color: var(--muted); }
+  .st .is-sun .nt-date b,
+  .st .is-sat .nt-date b { color: var(--accent); }
+  .st .nt-body { flex: 1; min-width: 0; }
+  .st .nt-events { display: flex; flex-direction: column; gap: 0.12em; }
+  .st .nt-ev { display: flex; align-items: baseline; gap: 0.8em; min-width: 0; }
+  .st .nt-time { flex: none; min-width: 3.3em; font-weight: 800; color: var(--accent); }
+  .st .nt-what { flex: 1; min-width: 0; }
+  .st .nt-title { display: block; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st .nt-tag { flex: none; display: flex; align-items: center; gap: 0.35em; font-size: 0.78em; font-weight: 700; color: var(--tag); white-space: nowrap; }
+  .st .nt-tag::before { content: ''; width: 0.5em; height: 0.5em; border-radius: 50%; background: currentColor; }
+  .st .nt-off { font-weight: 650; color: var(--muted); }
+  .st .is-off .nt-date b,
+  .st .is-empty .nt-date b { color: var(--muted); }
+  .st[data-size='story'] .nt-date { width: 4.4em; }
+  .st .nt-events[data-count='3'] { gap: 0; }
+  .st .nt-events[data-count='3'] .nt-ev { font-size: 0.9em; line-height: 1.22; }
+
+  /* 가로 16:9(자캐 없이): 일곱 칸을 나란히 */
+  .st[data-mode='cols'] .nt-days { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 1em; }
+  .st[data-mode='cols'] .nt-day { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 1em; padding: 1.3em 1.15em 1.1em; }
+  .st[data-mode='cols'] .nt-date { width: auto; justify-content: space-between; padding-bottom: 0.7em; border-bottom: 1px solid var(--line); }
+  .st[data-mode='cols'] .nt-date b { font-size: 2.3em; }
+  .st[data-mode='cols'] .nt-events { gap: 1.05em; }
+  .st[data-mode='cols'] .nt-ev { flex-direction: column; align-items: flex-start; gap: 0.25em; }
+  .st[data-mode='cols'] .nt-time { font-size: 1.25em; }
+  .st[data-mode='cols'] .nt-title { white-space: normal; line-height: 1.32; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .st[data-mode='cols'] .nt-events[data-count='3'] { gap: 0.75em; }
+  .st[data-mode='cols'] .nt-events[data-count='3'] .nt-ev { font-size: 0.95em; }
+  .st[data-mode='cols'] .nt-events[data-count='3'] .nt-title { -webkit-line-clamp: 2; }
+  .st[data-mode='cols'] .nt-off { margin-top: 0.2em; }
+
+  /* ── 아래: 공지 · 채널 ── */
+  .st .nt-foot { display: flex; align-items: center; justify-content: space-between; gap: 2em; font-size: 0.9em; }
+  .st .nt-notice { min-width: 0; font-weight: 600; line-height: 1.4; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .st .nt-platforms { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.3em 1.2em; max-width: 56%; }
+  .st .nt-pf { display: flex; align-items: baseline; gap: 0.45em; white-space: nowrap; }
+  .st .nt-pf-name { font-size: 0.8em; font-weight: 800; color: var(--accent); }
+  .st .nt-pf-text { font-weight: 700; color: var(--ink); }
+  .st:not([data-size='wide']) .nt-foot { flex-direction: column; align-items: stretch; gap: 0.5em; }
+  .st:not([data-size='wide']) .nt-platforms { justify-content: flex-start; max-width: none; }
+
+  /* ── 카드 위 소품 ── */
+  .st .nt-snowcap { position: absolute; left: -0.15em; top: -0.5em; width: calc(100% + 0.3em); height: 0.85em; fill: var(--cap); }
+  .st .nt-perch-petal { position: absolute; top: -0.6em; width: 1.25em; height: 0.95em; fill: var(--fall); }
+  .st .nt-perch-leaf { position: absolute; right: -0.5em; top: -1.05em; width: 1.7em; height: 2em; }
+  .st .nt-perch-leaf .is-maple { fill: var(--m0); }
+  .st .nt-perch-leaf .is-ginkgo { fill: var(--ginkgo); }
+  .st .nt-drops { position: absolute; inset: 0; pointer-events: none; }
+  /* 이슬: 위 왼쪽에 작은 반사광, 아래쪽 안이 밝고 가장자리가 짙다. 그림자는 오른쪽 아래. */
+  .st .nt-drop {
+    position: absolute; border-radius: 50%;
+    background:
+      radial-gradient(28% 20% at 34% 28%, var(--drop-hi) 0 55%, transparent 100%),
+      radial-gradient(circle at 50% 70%, var(--drop-c0) 0, var(--drop-c1) 55%, var(--drop-c2) 100%);
+    box-shadow: 0.1em 0.18em 0.14em var(--drop-shadow), inset 0 -0.06em 0.08em rgb(255 255 255 / 0.5);
+  }
+
+  /* ── 바다: 제목은 바다 그림 위에 바로, 요일·공지는 한 장 종이 위. 줄 사이는 물결 선 ── */
+  .st-sea .nt-sheet {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.1em; padding: 1.4em 1.6em 1.3em;
+    background: var(--card); border-radius: 0.3em; box-shadow: 0 0 0 1px var(--line);
+  }
+  .st-sea[data-size='wide'] .nt-sheet { padding: 1.6em 1.8em 1.4em; gap: 1.3em; }
+  .st-sea .nt-head { color: var(--head-ink, var(--ink)); }
+  .st-sea .nt-headline, .st-sea .nt-name { color: var(--head-ink, var(--ink)); }
+  .st-sea .nt-handle, .st-sea .nt-range span { color: var(--head-muted, var(--muted)); }
+  .st-sea .nt-range { color: var(--head-accent, var(--accent)); }
+  /* 세로 9:16 자캐 화면은 수평선이 캐릭터 칸 아래라 제목이 노을 진 바다 위에 놓인다: 밝은 글자로 */
+  .st-sea.pal-sunset.st-frame[data-frame='story'] { --head-ink: #fff4e4; --head-muted: rgb(255 244 228 / 0.78); --head-accent: #ffd29a; }
+  .st-sea .nt-day { background: none; box-shadow: none; border-radius: 0; padding: 0.2em 0.3em; }
+  .st-sea .nt-day:not(:last-child)::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -0.53em; height: 0.5em;
+    background: radial-gradient(circle at 50% 0, transparent 0.31em, var(--wave) 0.33em 0.42em, transparent 0.44em) 0 0 / 1.1em 0.5em repeat-x;
+  }
+  .st-sea[data-mode='cols'] .nt-day { padding: 0.4em 0.9em 0.6em; }
+  .st-sea[data-mode='cols'] .nt-day:not(:last-child)::after { left: auto; top: 0; bottom: 0; right: -0.55em; width: 1px; height: auto; background: var(--line); }
+  .st-sea[data-mode='cols'] .nt-date { border-bottom: 0; position: relative; }
+  .st-sea[data-mode='cols'] .nt-date::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -0.25em; height: 0.5em;
+    background: radial-gradient(circle at 50% 0, transparent 0.31em, var(--wave) 0.33em 0.42em, transparent 0.44em) 0 0 / 1.1em 0.5em repeat-x;
+  }
+
+  /* ── 화면 그림 ── */
+  .st .bd-svg { position: absolute; left: 0; top: 0; }
+  .st .bd-branch { fill: none; stroke: var(--branch); stroke-linecap: round; }
+  .st .bd-fall { fill: var(--fall); }
+  .st .bd-petal { fill: var(--petal1); }
+  .st .bd-petal-base { fill: var(--petal0); opacity: 0.55; }
+  .st .bd-stamen { fill: var(--stamen); }
+  .st .bd-heart { fill: var(--heart); }
+  .st .bd-bud { fill: var(--petal0); }
+  .st .bd-leaf { fill: var(--leaf); }
+  .st .bd-vein { fill: none; stroke: var(--vein); stroke-width: 3; }
+  .st .bd-floret.t0 path { fill: var(--f0); }
+  .st .bd-floret.t1 path { fill: var(--f1); }
+  .st .bd-floret.t2 path { fill: var(--f2); }
+  .st .bd-floret path { stroke: var(--bg); stroke-width: 1.2; }
+  .st .bd-eye { fill: var(--eye); }
+  .st .bd-maple.t0 { fill: var(--m0); }
+  .st .bd-maple.t1 { fill: var(--m1); }
+  .st .bd-maple.t2 { fill: var(--m2); }
+  .st .bd-ginkgo { fill: var(--ginkgo); }
+  .st .bd-maple-vein { fill: none; stroke: var(--mvein); stroke-width: 0.035; stroke-linecap: round; }
+  .st .bd-snow { fill: var(--snow); }
+  .st .bd-flake { fill: none; stroke: var(--snow); stroke-width: 1; stroke-linecap: round; opacity: 0.8; }
+  .st .bd-ground { fill: var(--ground); }
+  .st .bd-ground-back { fill: var(--ground-back); }
+  .st .bd-moon { fill: var(--moon); }
+  .st .bd-water { position: absolute; inset: 0; background: linear-gradient(170deg, var(--water0), var(--water1)); }
+  .st .bd-caustic { fill: none; stroke: var(--caustic); stroke-linecap: round; stroke-linejoin: round; }
+  .st .bd-sand { fill: var(--sand); }
+  .st .bd-wet { fill: var(--wet); }
+  .st .bd-foam { fill: none; stroke: var(--foam); stroke-linecap: round; }
+  .st .bd-sky { position: absolute; left: 0; right: 0; top: 0; background: linear-gradient(var(--sky0), var(--sky1)); }
+  .st .bd-sea { position: absolute; left: 0; right: 0; background: linear-gradient(var(--sea0), var(--sea1)); }
+  .st .bd-sun { fill: var(--sun); }
+  .st .bd-crater { fill: var(--crater); opacity: 0.55; }
+  .st .bd-star { fill: var(--star); }
+  .st .bd-horizon { stroke: var(--horizon); stroke-width: 2; }
+  .st .bd-ripple { stroke: var(--ripple); stroke-width: 2; stroke-linecap: round; }
+  .st .bd-glint { stroke: var(--glint); stroke-linecap: round; }
+  .st .bd-leaf-dark.t0 { fill: var(--leaf0); }
+  .st .bd-leaf-light.t0 { fill: var(--leaf1); }
+  .st .bd-leaf-dark.t1 { fill: var(--leaf2); }
+  .st .bd-leaf-light.t1 { fill: var(--leaf3); }
+  .st .bd-midrib { fill: none; stroke: var(--midrib); stroke-width: 2.5; stroke-linecap: round; }
+  .st .bd-veinlet { fill: none; stroke: var(--veinlet); stroke-width: 1.4; stroke-linecap: round; }
+  /* 잎 위 이슬: 짙은 테두리 → 맑은 몸 → 아래쪽에 모인 빛 → 위 왼쪽 반사광 */
+  .st .bd-drop-rim { fill: var(--drop-c2); }
+  .st .bd-drop-body { fill: var(--drop-c1); }
+  .st .bd-drop-glow { fill: var(--drop-c0); opacity: 0.8; }
+  .st .bd-drop-hi { fill: var(--drop-hi); }
+  .st .bd-drop-shadow { fill: var(--drop-shadow); }
+  .st .bd-pine.k0 { fill: var(--pine0); }
+  .st .bd-pine.k1 { fill: var(--pine1); }
+  .st .bd-pine.k2 { fill: var(--pine2); }
+  .st .bd-fog-layer { position: absolute; inset: 0; }
+  .st .bd-fog { position: absolute; left: 0; right: 0; background: linear-gradient(var(--fog0), var(--fog1) 70%); }
+}
