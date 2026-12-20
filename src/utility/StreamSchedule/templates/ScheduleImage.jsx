@@ -5,7 +5,8 @@ import { getTemplate } from './registry'
 import './base.css'
 
 // 자캐(캐릭터 그림)를 넣었을 때의 배치: 화면을 나눠 한쪽은 캐릭터 자리, 다른 쪽은 일정 칸(.st-panel).
-// 일정 칸은 이미 모든 글자 수에서 맞춰 둔 크기(variant)의 템플릿을 칸 높이(또는 너비)에 꼭 맞게 줄여 가장자리까지 채운다
+// 캐릭터 칸은 화면의 3분의 1쯤(한쪽을 통째로 잡아먹지 않게). 일정 칸은 이미 모든 글자 수에서 맞춰 둔 크기(variant)의 템플릿을
+// 칸 높이에 맞게 줄이고 남는 너비만큼 옆으로 넓혀 가장자리까지 채운다
 // — 카드처럼 띄워 붙이지 않고 화면을 나눈 모양이라 버튜버 방송 일정표처럼 캐릭터가 한 칸을 통째로 쓴다.
 // 값은 캐릭터가 왼쪽일 때 px이고, 오른쪽이면 좌우를 뒤집는다.
 //  panel: 일정 칸 위치·크기 / char: 캐릭터 가운데 x(cx), 머리 위치(top), 최대 너비·높이(maxW·maxH).
@@ -13,10 +14,10 @@ import './base.css'
 //         바닥(floor, 없으면 화면 아래)까지 내려 공중에 뜨지 않게 한다.
 //  layer: 캐릭터가 일정 칸 경계와 겹칠 때 앞(front)·뒤(behind) 기본값. 사용자가 charLayer로 바꿀 수 있다.
 const CHAR_FRAMES = {
-  wide: { variant: 'square', panel: { x: 845, y: 0, w: 1075, h: 1080 }, char: { cx: 424, top: 40, maxW: 800, maxH: 1700 }, layer: 'behind' },
-  square: { variant: 'story', panel: { x: 473, y: 0, w: 607, h: 1080 }, char: { cx: 246, top: 34, maxW: 560, maxH: 1700 }, layer: 'behind' },
-  portrait: { variant: 'story', panel: { x: 321, y: 0, w: 759, h: 1350 }, char: { cx: 196, top: 40, maxW: 560, maxH: 2100 }, layer: 'behind' },
-  story: { variant: 'square', panel: { x: 0, y: 840, w: 1080, h: 1080 }, char: { cx: 540, top: 48, maxW: 940, maxH: 2400, floor: 900 }, layer: 'behind', stack: true },
+  wide: { variant: 'square', panel: { x: 620, y: 0, w: 1300, h: 1080 }, char: { cx: 320, top: 40, maxW: 600, maxH: 1500 }, layer: 'behind' },
+  square: { variant: 'story', panel: { x: 340, y: 0, w: 740, h: 1080 }, char: { cx: 180, top: 34, maxW: 420, maxH: 1300 }, layer: 'behind' },
+  portrait: { variant: 'story', panel: { x: 321, y: 0, w: 759, h: 1350 }, char: { cx: 170, top: 40, maxW: 440, maxH: 1700 }, layer: 'behind' },
+  story: { variant: 'portrait', panel: { x: 0, y: 640, w: 1080, h: 1280 }, char: { cx: 540, top: 48, maxW: 640, maxH: 1700, floor: 700 }, layer: 'behind', stack: true },
 }
 
 // 그림의 가로세로 비율(불러오기 전에는 전신 그림 비율로 가정)
@@ -151,7 +152,9 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
   const root = rootProps(state, tpl, inner, view)
   const right = state.charSide === 'right'
   const p = frame.panel
-  const k = Math.min(p.w / inner.w, p.h / inner.h)
+  // 칸 높이에 맞춰 줄이고, 남는 너비만큼 템플릿을 옆으로 넓혀 그린다(넓히기만 하므로 글자가 넘치지 않는다).
+  const k = p.h / inner.h
+  const innerW = Math.max(inner.w, p.w / k)
   const panelX = right ? sz.w - p.x - p.w : p.x
   return (
     <div
@@ -170,7 +173,7 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
         <CharSlot frame={frame} sizeId={sz.id} right={right} />
       )}
       <div className="st-panel" style={{ left: panelX, top: p.y, width: p.w, height: p.h }}>
-        <div className={root.className} {...root.attrs} style={{ width: inner.w, height: inner.h, transform: `scale(${k})`, transformOrigin: '0 0', ...root.style }}>
+        <div className={root.className} {...root.attrs} style={{ width: innerW, height: inner.h, transform: `scale(${k})`, transformOrigin: '0 0', ...root.style }}>
           {photo}
           <Layout state={state} view={view} size={inner.id} mode={root.mode} tpl={tpl} />
         </div>
