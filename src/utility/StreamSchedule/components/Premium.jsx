@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { PREMIUM_APPLY_URL } from '../../../DiscordBot/Chiyumi/premiumApply'
-import { FREE_SAVE_DAYS, SUPPORT_EMAIL, formatKst, passLabel, userNameOf } from '../account'
+import { FREE_SAVE_DAYS, SUPPORT_EMAIL, ackGift, formatKst, passLabel, redeemCode, userNameOf } from '../account'
 import './premium.css'
 
 // 디스코드 로그인 버튼과 프리미엄 이용권·결제 문의 창. 메이커와 편집기가 같이 쓴다.
@@ -106,6 +106,7 @@ const PREMIUM_FEATURES = [
   ['자유 편집기', '펜·붓·도형·그라데이션·효과·보정·혼합 모드·마스크·레이어'],
   ['자캐 여러 장', '캐릭터를 원하는 크기·위치에 몇 장이든, 자르고 색 보정까지'],
   ['일정 자동 연결', '메이커에 적은 일정·이름·채널이 그대로 들어와요'],
+  ['워터마크 없음', '무료 저장에 들어가는 작은 fehe.dev 표시 없이 깔끔하게'],
 ]
 
 const CHECK = (
@@ -113,6 +114,90 @@ const CHECK = (
     <path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
+
+// 선물 코드 넣는 칸. 운영자가 만든 코드(XXXX-XXXX-XXXX)를 넣으면 그 기간만큼 이용권이 들어온다.
+function RedeemBox({ account }) {
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState(null)
+  const submit = async (e) => {
+    e.preventDefault()
+    if (busy || !code.trim()) return
+    setBusy(true)
+    setMsg(null)
+    try {
+      const r = await redeemCode(code.trim())
+      setMsg({ ok: true, text: `선물 코드를 받았어요! ${r.permanent ? '영구 이용권' : `${r.months}개월 이용권`}이 들어왔어요.` })
+      setCode('')
+      account.refresh?.()
+    } catch (err) {
+      setMsg({ ok: false, text: err.message })
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <form className="pm-redeem" onSubmit={submit}>
+      <label htmlFor="pm-code">선물 코드가 있나요?</label>
+      <div className="pm-redeem-row">
+        <input
+          id="pm-code"
+          value={code}
+          onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 20))}
+          placeholder="ABCD-EFGH-JKMN"
+          autoComplete="off"
+          spellCheck="false"
+        />
+        <button type="submit" className="pm-btn pm-btn--soft" disabled={busy || !code.trim()}>
+          {busy ? '확인 중…' : '받기'}
+        </button>
+      </div>
+      {msg && <p className={msg.ok ? 'pm-redeem-ok' : 'pm-error'}>{msg.text}</p>}
+    </form>
+  )
+}
+
+// 운영자가 이용권을 선물하면, 받은 사람이 메이커·편집기를 열 때 한 번 뜨는 알림. 닫으면 서버에 확인했다고 적는다.
+export function GiftNotice({ account }) {
+  const [closing, setClosing] = useState(false)
+  const gift = account.pass?.gift
+  if (!gift || closing) return null
+  const close = () => {
+    setClosing(true)
+    ackGift()
+      .catch(() => {})
+      .finally(() => account.refresh?.())
+  }
+  return (
+    <div className="pm-back" onClick={close}>
+      <div className="pm-modal pm-gift" role="dialog" aria-modal="true" aria-labelledby="pm-gift-title" onClick={(e) => e.stopPropagation()}>
+        <div className="pm-inner">
+          <div className="pm-gift-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <rect x="7" y="19" width="34" height="23" rx="3" fill="#8b5cf6" />
+              <rect x="4" y="13" width="40" height="9" rx="2.5" fill="#a78bfa" />
+              <rect x="21" y="13" width="6" height="29" fill="#fde68a" />
+              <path d="M24 13c-3-6-10-8-11-4s6 4 11 4Zm0 0c3-6 10-8 11-4s-6 4-11 4Z" fill="none" stroke="#fde68a" strokeWidth="3" strokeLinejoin="round" />
+            </svg>
+          </div>
+          <p className="pm-kicker">
+            <GemIcon /> PREMIUM GIFT
+          </p>
+          <h2 id="pm-gift-title" className="pm-title">
+            이용권 선물이 도착했어요
+          </h2>
+          <blockquote className="pm-gift-msg">{gift.message}</blockquote>
+          <p className="pm-lead">
+            <b>{passLabel(account.pass)}</b> 동안 저장 무제한, 워터마크 없이 저장, 프리미엄 편집기를 쓸 수 있어요.
+          </p>
+          <button type="button" className="pm-btn pm-btn--primary pm-btn--big" onClick={close}>
+            고마워요, 잘 쓸게요
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 // 이용권·결제 문의 창. 무료 저장을 다 썼을 때, 헤더의 상태 칸을 누를 때 뜬다.
 //  reason: 'limit'(이번 7일 무료 저장을 이미 씀) | 'editor'(편집기는 이용권 필요) | 'info'
@@ -209,6 +294,8 @@ export function PremiumPanel({ account, onClose, reason = 'info' }) {
           </div>
         )}
       </div>
+
+      {user && !account.loading && !pass?.owner && <RedeemBox account={account} />}
 
       {!active && (
         <div className="pm-ask">

@@ -103,6 +103,11 @@ function AccountArea() {
               프리미엄 편집기
             </Link>
           )}
+          {user.isAdmin && pathname !== `${SCHEDULE_PATH}/admin` && (
+            <Link role="menuitem" to={`${SCHEDULE_PATH}/admin`} onClick={() => setMenu(false)}>
+              운영자 · 이용권 선물·관리
+            </Link>
+          )}
           <a role="menuitem" className="is-out" href={`/api/auth/logout?next=${encodeURIComponent(pathname)}`}>
             로그아웃
           </a>

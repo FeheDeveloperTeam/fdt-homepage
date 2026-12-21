@@ -251,7 +251,9 @@
   }
   .sm-add:hover { background: var(--accent-soft); }
 
-  .sm-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--muted); }
+  /* position: relative가 없으면 숨긴 체크박스가 스크롤 칸 바깥을 기준으로 잡혀, 칸을 굴려도 원래 자리에 남는다.
+     그러면 휴방을 누를 때 포커스가 화면 밖 그 자리로 가서 페이지가 아래로 내려가 버린다. */
+  .sm-switch { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--muted); }
   .sm-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .sm-switch-track { position: relative; width: 36px; height: 21px; border-radius: 999px; background: var(--line-strong); transition: background 0.18s; }
   .sm-switch-track::after {

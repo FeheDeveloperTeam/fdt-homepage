@@ -27,7 +27,7 @@ const TABS = [
 const STEPS = [
   { t: '디자인 고르기', d: `이스포츠·택티컬 HUD·인벤토리처럼 게임 감성 디자인 ${LAYOUT_COUNT}가지 카테고리, 색 조합까지 ${TEMPLATES.length}종. 썸네일에는 내가 적은 일정이 그대로 들어가 있어요.` },
   { t: '일정 적기', d: '요일마다 방송 시간·제목·분류(랭크·시참·대회·합방 등)를 적고, 쉬는 날은 「휴방」만 켜면 돼요. 다음 주에는 버튼 한 번으로 날짜만 넘어가요.' },
-  { t: 'PNG로 저장', d: `가로·정사각·세로·스토리 네 가지 크기로 워터마크 없이 저장하거나 바로 복사해 붙여 넣어요. 디스코드로 로그인하면 꾸미기는 무제한, 무료 저장은 ${FREE_SAVE_DAYS}일에 한 번이에요.` },
+  { t: 'PNG로 저장', d: `가로·정사각·세로·스토리 네 가지 크기로 저장하거나 바로 복사해 붙여 넣어요. 디스코드로 로그인하면 꾸미기는 무제한, 무료 저장은 ${FREE_SAVE_DAYS}일에 한 번이에요.` },
 ]
 
 export default function MakerPage() {
@@ -82,8 +82,8 @@ export default function MakerPage() {
         <div>
           <h1>방송 일정표 메이커</h1>
           <p>
-            스트리머를 위한 주간 방송 스케줄표. 벚꽃·단풍 같은 계절, 이슬 맺힌 숲, 노을 바다 같은 자연 테마와 이스포츠 중계 그래픽, 작전 브리핑 HUD, 아케이드 점수판 같은 게임 테마까지
-            디자인 {LAYOUT_COUNT}가지 · {TEMPLATES.length}종. 워터마크 없이 무료로 써요.
+            스트리머를 위한 주간 방송 스케줄표. 벚꽃·단풍 같은 계절, 이슬 맺힌 숲, 노을 바다 같은 자연 테마, 축구·야구·농구 스포츠 테마와 이스포츠 중계 그래픽, 작전 브리핑 HUD, 아케이드 점수판 같은 게임 테마까지
+            디자인 {LAYOUT_COUNT}가지 · {TEMPLATES.length}종. 무료로 써요.
           </p>
           <button type="button" className="sm-help-btn" data-tour="help" onClick={() => loggedIn && setTouring(true)} disabled={!loggedIn}>
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">

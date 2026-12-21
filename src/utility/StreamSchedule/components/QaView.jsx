@@ -33,6 +33,7 @@ const QA_BUST = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(QA_BUST_S
 // 개발 모드 전용 점검 화면(배포 빌드에는 빠진다).
 //  ?qa=<템플릿 id>&size=wide  → 그 템플릿을 실제 크기로 한 장 (&data=long 긴 글, &data=max 글자 수 제한 끝까지 + 하루 3개씩)
 //  ?qa=sheet&size=wide        → 모든 템플릿을 작게 한 화면에 (&one=1 레이아웃마다 하나, &k=0.3 배율, &only=season,sea 그 틀만)
+//  &wm=1                    → 무료 계정 표시(워터마크)를 넣어 확인
 //  &char=1(&side=right)      → 점검용 캐릭터를 넣어 자캐 자리 확인 (없으면 빈 자캐 자리, &char=0이면 「자캐 없이」, &mark=0이면 머리 위 이름 끔)
 //  ?qa=og                    → 공유 미리보기 그림(1200×630) 구성. public/og-stream-schedule.png를 만들 때 쓴다.
 //  window.__qaExport()        → 화면의 첫 그림을 PNG data URL로 (저장 결과 확인용)
@@ -100,7 +101,7 @@ export default function QaView({ params }) {
     window.__qaExport = async (pixelRatio = 1) => {
       const node = ref.current
       const tpl = getTemplate(id)
-      const blob = await renderPng(node, { width: sz.w, height: sz.h, pixelRatio, fontKeys: tpl.fonts })
+      const blob = await renderPng(node, { width: sz.w, height: sz.h, pixelRatio, fontKeys: [...new Set([...tpl.fonts, 'pretendard'])] })
       return new Promise((resolve) => {
         const reader = new FileReader()
         reader.onload = () => resolve(reader.result)
@@ -136,7 +137,7 @@ export default function QaView({ params }) {
             <div style={{ marginTop: 24, fontSize: 24, lineHeight: 1.55, color: '#b7bdcc', fontWeight: 500 }}>
               일정만 적으면 주간 방송 스케줄표 완성.
               <br />
-              디자인 {CATEGORIES.length}가지 · {TEMPLATES.length}종, 워터마크 없음.
+              디자인 {CATEGORIES.length}가지 · {TEMPLATES.length}종, 무료로.
             </div>
           </div>
           <div style={{ position: 'absolute', left: 72, bottom: 44, fontSize: 19, fontWeight: 600, color: '#6b7386' }}>fehe.dev/utility/stream-schedule</div>
@@ -166,7 +167,7 @@ export default function QaView({ params }) {
 
   return (
     <div className="schedule-app" style={{ minHeight: 0, display: 'block' }}>
-      <ScheduleImage ref={ref} state={{ ...state, templateId: id }} />
+      <ScheduleImage ref={ref} state={{ ...state, templateId: id }} watermark={params.get('wm') === '1'} />
     </div>
   )
 }

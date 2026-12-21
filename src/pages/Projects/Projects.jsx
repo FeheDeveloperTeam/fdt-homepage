@@ -84,7 +84,7 @@ const PROJECTS = [
     photo: '/stream-schedule-icon.svg',
     icon: true,
     description: SEO_DATA['/utility/stream-schedule'].description,
-    features: ['게임 방송 테마 14가지 카테고리', '무료 템플릿 42종', '가로·정사각·세로·스토리 크기', '모든 템플릿에 자캐 넣기', '글자색 바꾸기', '디스코드 로그인·주 1회 무료 저장', '워터마크 없음', '처음 쓰는 사람용 사용법 안내', '포토샵식 프리미엄 편집기'],
+    features: ['계절·자연·스포츠·게임 테마 20가지 카테고리', '무료 템플릿 61종', '가로·정사각·세로·스토리 크기', '모든 템플릿에 자캐 넣기', '글자색 바꾸기', '디스코드 로그인·주 1회 무료 저장', '이용권 선물·선물 코드', '처음 쓰는 사람용 사용법 안내', '포토샵식 프리미엄 편집기'],
     link: '/utility/stream-schedule',
   },
   {

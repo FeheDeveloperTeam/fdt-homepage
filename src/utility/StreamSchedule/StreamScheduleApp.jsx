@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import MakerPage from './pages/MakerPage'
+import { GiftNotice } from './components/Premium'
 import { ensureFonts } from './fonts'
 import { AccountContext, useAccountState } from './account'
 import { SCHEDULE_PATH } from './scheduleMeta'
@@ -11,6 +12,8 @@ import './index.css'
 // 템플릿 점검 화면은 개발 모드에서만 쓴다. 배포 빌드에서는 이 import 자체가 빠진다.
 // 프리미엄 편집기는 따로 불러온다(메이커만 쓰는 사람은 받지 않음).
 const EditorPage = lazy(() => import('./pages/EditorPage'))
+// 운영자 화면(이용권 선물·관리)도 따로 불러온다.
+const AdminPage = lazy(() => import('./pages/AdminPage'))
 
 const QaView = import.meta.env.DEV ? lazy(() => import('./components/QaView')) : null
 
@@ -59,10 +62,20 @@ export default function StreamScheduleApp() {
               </Suspense>
             }
           />
+          <Route
+            path="/admin"
+            element={
+              <Suspense fallback={<p className="sm-loading">불러오는 중…</p>}>
+                <AdminPage />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<Navigate to={SCHEDULE_PATH} replace />} />
         </Routes>
       </main>
       <Footer />
+      {/* 운영자가 선물한 이용권이 있으면 한 번 알린다 */}
+      <GiftNotice account={account} />
     </div>
     </AccountContext.Provider>
   )

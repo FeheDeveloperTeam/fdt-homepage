@@ -44,6 +44,8 @@ export default function Stage({ state, actions, account, onLimit, onPremium }) {
   const quota = account?.quota
   const unlimited = Boolean(account?.active || quota?.unlimited)
   const locked = !unlimited && quota?.canSave === false
+  // 무료 계정 표시: 계정 상태를 다 불러온 뒤 이용권이 없을 때만(이용권 계정에 잠깐 보였다 사라지지 않게)
+  const watermark = !unlimited && !account?.loading
 
   useEffect(() => {
     if (!toast) return undefined
@@ -58,7 +60,7 @@ export default function Stage({ state, actions, account, onLimit, onPremium }) {
   const shownH = Math.max(0, Math.floor(size.h * scale))
 
   const makeBlob = (pixelRatio) =>
-    renderPng(imageRef.current, { width: size.w, height: size.h, pixelRatio, fontKeys: tpl.fonts })
+    renderPng(imageRef.current, { width: size.w, height: size.h, pixelRatio, fontKeys: !watermark ? tpl.fonts : [...new Set([...tpl.fonts, 'pretendard'])] })
 
   const fileName = (pixelRatio) => {
     const view = buildView(state)
@@ -152,7 +154,7 @@ export default function Stage({ state, actions, account, onLimit, onPremium }) {
       <div className="sm-viewport" ref={viewportRef}>
         <div className="sm-canvas" style={{ width: shownW, height: shownH }}>
           <div className="sm-canvas-scale" style={{ transform: `scale(${scale})` }}>
-            <ScheduleImage ref={imageRef} state={state} />
+            <ScheduleImage ref={imageRef} state={state} watermark={watermark} />
           </div>
           {state.charSlot !== false && state.char && <CharGrab imageRef={imageRef} state={state} size={size} scale={scale} update={actions.update} />}
         </div>
@@ -207,7 +209,7 @@ export default function Stage({ state, actions, account, onLimit, onPremium }) {
               다음 무료 저장은 <b>{formatKst(quota.nextAt)}</b>부터예요. 꾸미기는 계속할 수 있어요.
             </span>
           ) : (
-            <span>무료 계정은 {FREE_SAVE_DAYS}일에 한 번 저장할 수 있어요(PNG·2배·복사 중 하나).</span>
+            <span>무료 계정은 {FREE_SAVE_DAYS}일에 한 번 저장할 수 있고, 그림 귀퉁이에 작은 fehe.dev 표시가 들어가요.</span>
           )}
           <button type="button" className="sm-save-premium" onClick={onPremium}>
             이용권 안내

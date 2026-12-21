@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 export const SUPPORT_EMAIL = 'help@fehe.dev'
 export const MAKER_PATH = '/utility/stream-schedule'
 export const EDITOR_PATH = '/utility/stream-schedule/editor'
+export const ADMIN_PATH = '/utility/stream-schedule/admin'
 export const FREE_SAVE_DAYS = 7
 
 // 개발 서버 전용: localStorage 'ss-dev-account'에 {"user":{...},"pass":{...}}를 넣으면 로그인 없이 화면을 확인할 수 있다.
@@ -68,6 +69,51 @@ export async function claimSave() {
   if (!res.ok && res.status !== 429) throw new Error(data.error || '저장 횟수를 확인하지 못했어요. 잠시 뒤 다시 해 주세요.')
   return data
 }
+
+async function postJson(url, body) {
+  const res = await fetch(url, {
+    method: 'POST',
+    credentials: 'same-origin',
+    cache: 'no-store',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {}),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || '잠시 뒤 다시 해 주세요.')
+  return data
+}
+
+// 선물 코드 넣기(이용권 창). 성공하면 { pass, months, permanent }
+export async function redeemCode(code) {
+  if (devAccount()) {
+    const raw = JSON.parse(localStorage.getItem(DEV_KEY))
+    raw.pass = { active: true, permanent: false, endDate: '2027-01-21', daysLeft: 31 }
+    localStorage.setItem(DEV_KEY, JSON.stringify(raw))
+    return { pass: raw.pass, months: 1, permanent: false, code }
+  }
+  return postJson('/api/auth/me?action=schedule-redeem', { code })
+}
+
+// 받은 선물 알림을 닫았다고 적기
+export async function ackGift() {
+  if (devAccount()) {
+    const raw = JSON.parse(localStorage.getItem(DEV_KEY))
+    if (raw.pass) delete raw.pass.gift
+    localStorage.setItem(DEV_KEY, JSON.stringify(raw))
+    return
+  }
+  await postJson('/api/auth/me?action=schedule-gift-seen')
+}
+
+// 운영자 화면(/utility/stream-schedule/admin): 치유미 관리자 계정만 쓸 수 있는 API(/api/admin/coins?resource=schedule-pass)
+const ADMIN_API = '/api/admin/coins?resource=schedule-pass'
+export async function adminLoad() {
+  const res = await fetch(ADMIN_API, { credentials: 'same-origin', cache: 'no-store' })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || '목록을 불러오지 못했어요.')
+  return data
+}
+export const adminAction = (body) => postJson(ADMIN_API, body)
 
 export function passLabel(pass) {
   if (!pass?.active) return '이용권 없음'

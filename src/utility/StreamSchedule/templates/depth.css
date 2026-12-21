@@ -1,0 +1,80 @@
+/*
+  게임·방송 템플릿의 빛과 깊이(Depth.jsx). 색은 각 템플릿 팔레트 값에서 끌어오고, 세기는 밝은 바탕·어두운 바탕마다 다르다.
+   --dp-a, --dp-b : 역광·먼 불빛·앞 입자 색       --dp-light : 들어오는 빛 색       --dp-shade : 그늘 색
+   --dp-*-a       : 층마다 세기(불투명도)          --lx       : 빛 방향(1 = 왼쪽에서, -1 = 오른쪽에서, ScheduleImage가 정함)
+*/
+@scope (.schedule-app) {
+  .st {
+    --dp-light-a: 0.2; --dp-deep-a: 0.5; --dp-rim-a: 0.3; --dp-far-a: 0.45; --dp-near-a: 0.5; --dp-wash-a: 0.08;
+    --dp-card: rgb(0 0 0 / 0.42);
+    --dp-shade: #000;
+  }
+  .st[data-tone='light'] {
+    --dp-light-a: 0.55; --dp-deep-a: 0.12; --dp-rim-a: 0.2; --dp-far-a: 0.3; --dp-near-a: 0.38; --dp-wash-a: 0.22;
+    --dp-card: color-mix(in srgb, var(--ink) 18%, transparent);
+    --dp-shade: var(--ink);
+  }
+
+  .dp-back > * { position: absolute; inset: 0; pointer-events: none; }
+  .dp-light { opacity: var(--dp-light-a); }
+  .dp-deep { opacity: var(--dp-deep-a); }
+  .dp-rim { opacity: var(--dp-rim-a); }
+  .dp-far { opacity: var(--dp-far-a); }
+  .dp-far svg { display: block; }
+  .dp-beams { opacity: calc(var(--dp-far-a) * 0.5); overflow: visible; }
+  .dp-beams i {
+    position: absolute; top: -10%; transform-origin: 50% 0;
+    background: linear-gradient(to bottom, var(--dp-light), transparent 85%);
+    clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  }
+  .dp-a { fill: var(--dp-a); }
+  .dp-b { fill: var(--dp-b); }
+  .dp-ring { fill: none; stroke: var(--dp-light); opacity: 0.5; }
+  .dp-ember { fill: var(--dp-b); }
+
+  .dp-wash { position: absolute; inset: 0; opacity: var(--dp-wash-a); }
+  .dp-glare { position: absolute; inset: 0; opacity: 0.06; }
+  .dp-near { position: absolute; opacity: var(--dp-near-a); }
+  .dp-near svg { display: block; overflow: visible; }
+
+  /* 템플릿별 색 */
+  .st-esports { --dp-a: var(--accent); --dp-b: var(--accent2); --dp-light: color-mix(in srgb, var(--accent2) 35%, #fff); }
+  .st-hud { --dp-a: var(--accent); --dp-b: var(--ok); --dp-light: color-mix(in srgb, var(--ok) 30%, #fff); --dp-near-a: 0.35; }
+  .st-inventory { --dp-a: var(--frame); --dp-b: var(--r-epic); --dp-light: color-mix(in srgb, var(--frame) 45%, #fff); }
+  .st-quest { --dp-a: #ffb24d; --dp-b: #ff8a2a; --dp-light: #ffd9a0; --dp-light-a: 0.26; --dp-near-a: 0.7; }
+  .st-quest.pal-frost { --dp-a: #ffffff; --dp-b: #fff3d6; --dp-light: #ffffff; --dp-light-a: 0.45; --dp-deep-a: 0.25; --dp-card: rgb(20 35 55 / 0.35); --dp-shade: #1f2d3d; }
+  .st-arcade { --dp-a: var(--c1); --dp-b: var(--c5); --dp-light: color-mix(in srgb, var(--accent2) 35%, #fff); }
+  .st-pixel { --dp-a: var(--accent); --dp-b: var(--hp); --dp-light: var(--hi); }
+  .st-pixel[data-tone='light'] { --dp-a: var(--panel); --dp-b: var(--hi); --dp-light: var(--hi); --dp-far-a: 0.55; --dp-near-a: 0.5; }
+  .st-patch { --dp-a: var(--accent); --dp-b: var(--accent2); --dp-light: color-mix(in srgb, var(--accent) 30%, #fff); }
+  .st-neon { --dp-a: var(--accent); --dp-b: var(--accent2); --dp-light: color-mix(in srgb, var(--accent2) 45%, #fff); --dp-rim-a: 0.34; --dp-near-a: 0.3; }
+  .st-broadcast { --dp-a: var(--accent); --dp-b: #ffffff; --dp-light: #ffffff; }
+  .st-broadcast[data-tone='light'] { --dp-b: var(--accent); --dp-light: #fffaf0; }
+
+  .st-soccer { --dp-a: var(--accent); --dp-b: #ffffff; --dp-light: #fffbe8; --dp-near-a: 0.42; }
+  .st-baseball { --dp-a: var(--led); --dp-b: #ffffff; --dp-light: #fff6dc; }
+  .st-basketball { --dp-a: var(--accent); --dp-b: var(--date-bg); --dp-light: #fff1d8; }
+  /* 스포츠의 밝은 바탕은 줄 글자(--ink)가 흰색이라 그늘·그림자 색을 머리 글자색에서 딴다 */
+  .st:is(.st-soccer, .st-baseball, .st-basketball)[data-tone='light'] { --dp-shade: var(--head); --dp-card: color-mix(in srgb, var(--head) 24%, transparent); }
+  .st:is(.st-soccer, .st-basketball) .sp-day:not(.is-off), .st-baseball .sp-days { box-shadow: calc(var(--lx, 1) * 0.3em) 0.45em 0.9em -0.2em var(--dp-card); }
+  .st-soccer .sp-day:not(.is-off) { box-shadow: inset 0.3em 0 0 var(--accent), calc(var(--lx, 1) * 0.3em) 0.45em 0.9em -0.2em var(--dp-card); }
+  .st-baseball .sp-days { box-shadow: inset 0 0 2.5em rgb(0 0 0 / 0.55), calc(var(--lx, 1) * 0.5em) 0.8em 1.8em -0.3em var(--dp-card); }
+
+  /* 카드 그림자: 빛 반대쪽 아래로. 어두운 바탕은 위 가장자리에 빛 받는 얇은 선을 더해 떠 보이게 한다. */
+  .st-esports .es-days { filter: drop-shadow(calc(var(--lx, 1) * 0.3em) 0.45em 0.5em var(--dp-card)); }
+  .st-esports[data-tone='dark'] .es-day:not(.is-off) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1); }
+  .st-hud .hd-day, .st-hud .hd-op { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), calc(var(--lx, 1) * 0.3em) 0.45em 0.9em -0.2em var(--dp-card); }
+  .st-inventory .iv-day:not(.is-off):not(.is-empty) {
+    box-shadow: inset 0 0 0 0.22em var(--card), inset 0 0 0 0.28em color-mix(in srgb, var(--g) 30%, transparent),
+      calc(var(--lx, 1) * 0.3em) 0.5em 1em -0.2em var(--dp-card), 0 0 1.6em -0.6em color-mix(in srgb, var(--g) 55%, transparent);
+  }
+  .st-quest .qs-day { filter: drop-shadow(calc(var(--lx, 1) * 0.35em) 0.5em 0.45em rgb(0 0 0 / 0.5)); }
+  .st-arcade .ac-screen {
+    box-shadow: inset 0 0 5em rgba(0, 0, 0, 0.85), inset 0 0 0 0.3em rgba(0, 0, 0, 0.6), 0 0 0 0.35em color-mix(in srgb, var(--bg) 70%, #000),
+      calc(var(--lx, 1) * 0.7em) 1.1em 2.2em rgb(0 0 0 / 0.55);
+  }
+  .st-patch .pt-day, .st-patch .pt-hero { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), calc(var(--lx, 1) * 0.3em) 0.45em 1em -0.3em var(--dp-card); }
+  .st-patch .pt-extra { box-shadow: none; }
+  .st-neon .n-day:not(.is-off) { box-shadow: 0 0 1.4em -0.3em color-mix(in srgb, var(--c) 45%, transparent), calc(var(--lx, 1) * 0.3em) 0.5em 1em -0.2em rgb(0 0 0 / 0.5); }
+  .st-broadcast .bc-table { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), calc(var(--lx, 1) * 0.5em) 0.8em 1.8em -0.4em var(--dp-card); }
+}

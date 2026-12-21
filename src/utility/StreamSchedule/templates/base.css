@@ -40,6 +40,12 @@
   .st-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
   /* 맨 위 빛·그늘 막(계절·자연 템플릿의 NatureFront). 캐릭터를 앞에 둬도(z-index 3) 그 위를 덮는다. */
   .st-front { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+  /* 무료 계정 표시. 어느 바탕에서도 읽히게 반투명 어두운 알약 위 흰 글자로, 작고 옅게. */
+  .st-watermark {
+    position: absolute; z-index: 6; display: flex; align-items: center; gap: 0.4em; padding: 0.32em 0.75em 0.32em 0.6em;
+    font-family: 'Pretendard Variable', Pretendard, sans-serif; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; white-space: nowrap;
+    color: rgb(255 255 255 / 0.92); background: rgb(0 0 0 / 0.34); border-radius: 999px; opacity: 0.8; pointer-events: none;
+  }
 
   /* 방송 분류 색. 팔레트가 --tag-* 값을 정한다. */
   .st [data-tag] { --tag: var(--accent); }

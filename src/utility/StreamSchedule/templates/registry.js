@@ -13,6 +13,8 @@ import Quest from './Quest'
 import Arcade from './Arcade'
 import Patch from './Patch'
 import Nature, { ForestBackdrop, NatureFront, SeaBackdrop, SeasonBackdrop } from './Nature'
+import { DepthBack, DepthFront } from './Depth'
+import { Baseball, Basketball, Soccer, SportBack } from './Sports'
 
 // 카테고리 = 디자인 틀(레이아웃 컴포넌트 하나), 템플릿 = 카테고리 × 색 조합(팔레트).
 // 갤러리는 카테고리를 먼저 보여 주고, 고른 카테고리 안에서 색 조합을 고른다.
@@ -21,6 +23,7 @@ import Nature, { ForestBackdrop, NatureFront, SeaBackdrop, SeasonBackdrop } from
 export const MOODS = [
   { id: 'all', label: '전체' },
   { id: 'nature', label: '계절·자연' },
+  { id: 'sports', label: '스포츠' },
   { id: 'game', label: '게임 UI' },
   { id: 'retro', label: '레트로' },
   { id: 'bold', label: '강렬' },
@@ -97,6 +100,60 @@ const NATURE = [
   },
 ]
 
+const SPORTS = [
+  {
+    layout: 'soccer',
+    name: '축구 매치데이',
+    desc: '잔디 줄무늬와 경기장 선 위의 매치데이 포스터, 킥오프 시각은 작은 전광판',
+    mood: ['sports', 'bold'],
+    fonts: ['blackHanSans', 'bebasNeue', 'pretendard'],
+    mark: { font: "'Black Han Sans', sans-serif", weight: 400 },
+    component: Soccer,
+    backdrop: SportBack,
+    front: DepthFront,
+    modes: { wide: 'rows' },
+    palettes: [
+      { id: 'pitch', name: '한낮 경기장', dark: true, swatch: ['#2f8f3a', '#ffffff', '#ffd23f'], vars: { '--bg': '#2a8134', '--grass1': '#2f8f3a', '--grass2': '#2a8134', '--line-c': 'rgba(255, 255, 255, 0.3)', '--head': '#ffffff', '--head-muted': 'rgba(255, 255, 255, 0.8)', '--card': 'rgba(255, 255, 255, 0.95)', '--card-off': 'rgba(255, 255, 255, 0.55)', '--ink': '#13261a', '--muted': '#5c6b60', '--date-bg': '#13261a', '--date-ink': '#ffffff', '--time-bg': '#13261a', '--time-ink': '#ffd23f', '--accent': '#ffd23f', '--accent2': '#ffd23f', '--on-accent': '#13261a', '--mark-ink': '#ffffff', ...TAGS_VIVID } },
+      { id: 'night', name: '나이트 경기', dark: true, swatch: ['#0f3520', '#c6ff3d', '#eef7ef'], vars: { '--bg': '#0f3520', '--grass1': '#123d24', '--grass2': '#0f3520', '--line-c': 'rgba(200, 255, 210, 0.16)', '--head': '#f2fff4', '--head-muted': 'rgba(220, 240, 225, 0.72)', '--card': 'rgba(8, 22, 14, 0.82)', '--card-off': 'rgba(8, 22, 14, 0.45)', '--ink': '#eef7ef', '--muted': '#8fa695', '--date-bg': '#c6ff3d', '--date-ink': '#0b1a10', '--time-bg': 'rgba(198, 255, 61, 0.12)', '--time-ink': '#c6ff3d', '--accent': '#c6ff3d', '--accent2': '#c6ff3d', '--on-accent': '#0b1a10', '--mark-ink': '#c6ff3d', ...TAGS_NEON } },
+      { id: 'derby', name: '더비 매치', dark: true, swatch: ['#b3122c', '#ffffff', '#1d1d24'], vars: { '--bg': '#a20f27', '--grass1': '#b3122c', '--grass2': '#a50f28', '--line-c': 'rgba(255, 255, 255, 0.22)', '--head': '#ffffff', '--head-muted': 'rgba(255, 235, 238, 0.82)', '--card': '#fffaf8', '--card-off': 'rgba(255, 250, 248, 0.55)', '--ink': '#2a0d12', '--muted': '#7a5a60', '--date-bg': '#1d1d24', '--date-ink': '#ffffff', '--time-bg': '#1d1d24', '--time-ink': '#ffffff', '--accent': '#ffffff', '--accent2': '#ffd9de', '--on-accent': '#b3122c', '--mark-ink': '#ffffff', ...TAGS_VIVID } },
+    ],
+  },
+  {
+    layout: 'baseball',
+    name: '야구 전광판',
+    desc: '구장 전광판 한 장에 타순처럼 1~7번, 노란 전광 글자로 경기 시각',
+    mood: ['sports', 'retro'],
+    fonts: ['doHyeon', 'galmuri', 'pretendard'],
+    mark: { font: "'Do Hyeon', sans-serif", weight: 400 },
+    component: Baseball,
+    backdrop: SportBack,
+    front: DepthFront,
+    modes: { wide: 'rows' },
+    palettes: [
+      { id: 'classic', name: '구장 전광판', dark: true, swatch: ['#0c2a1f', '#ffd23f', '#c9c2a8'], vars: { '--bg': '#0e1c16', '--sky1': '#1b3428', '--sky2': 'rgba(255, 240, 200, 0.12)', '--board': '#0c2a1f', '--frame': '#c9c2a8', '--grid': 'rgba(255, 255, 255, 0.1)', '--head': '#f5f1e3', '--head-muted': '#b6c2b6', '--card': 'transparent', '--card-off': 'transparent', '--ink': '#f5f3e8', '--muted': '#7f9488', '--led': '#ffd23f', '--date-bg': 'transparent', '--date-ink': '#f5f3e8', '--time-bg': 'transparent', '--time-ink': '#ffd23f', '--accent': '#ffd23f', '--accent2': '#ffd23f', '--on-accent': '#0c2a1f', '--mark-ink': '#f5f1e3', ...TAGS_NEON } },
+      { id: 'led', name: 'LED 전광판', dark: true, swatch: ['#08090c', '#ff9b21', '#ff3b3b'], vars: { '--bg': '#050507', '--sky1': '#0d0f16', '--sky2': 'rgba(255, 160, 60, 0.1)', '--board': '#08090c', '--frame': '#2a2d36', '--grid': 'rgba(255, 170, 60, 0.14)', '--head': '#ffffff', '--head-muted': '#a5a9b6', '--card': 'transparent', '--card-off': 'transparent', '--ink': '#ffffff', '--muted': '#6c707c', '--led': '#ff9b21', '--date-bg': 'transparent', '--date-ink': '#ffffff', '--time-bg': 'transparent', '--time-ink': '#ff9b21', '--accent': '#ff3b3b', '--accent2': '#ff9b21', '--on-accent': '#ffffff', '--mark-ink': '#ff9b21', ...TAGS_NEON } },
+      { id: 'day', name: '데이 게임', swatch: ['#bcd8ee', '#1f3b6b', '#c8102e'], vars: { '--bg': '#d9e7f2', '--sky1': '#bcd8ee', '--sky2': 'rgba(255, 255, 255, 0.6)', '--board': '#1f3b6b', '--frame': '#f4efe2', '--grid': 'rgba(255, 255, 255, 0.14)', '--head': '#14284a', '--head-muted': '#4b6283', '--card': 'transparent', '--card-off': 'transparent', '--ink': '#ffffff', '--muted': '#9fb0cc', '--led': '#ffcf4a', '--date-bg': 'transparent', '--date-ink': '#ffffff', '--time-bg': 'transparent', '--time-ink': '#ffcf4a', '--accent': '#c8102e', '--accent2': '#c8102e', '--on-accent': '#ffffff', '--mark-ink': '#1f3b6b', ...TAGS_VIVID } },
+    ],
+  },
+  {
+    layout: 'basketball',
+    name: '농구 코트',
+    desc: '나무 바닥 코트와 3점 라인, 경기 시각은 빨간 샷클락 숫자',
+    mood: ['sports', 'bold'],
+    fonts: ['blackHanSans', 'orbitron', 'pretendard'],
+    mark: { font: "'Black Han Sans', sans-serif", weight: 400 },
+    component: Basketball,
+    backdrop: SportBack,
+    front: DepthFront,
+    modes: { wide: 'rows' },
+    palettes: [
+      { id: 'hardwood', name: '하드우드', swatch: ['#d39a5c', '#e8551a', '#18100a'], vars: { '--bg': '#c98d50', '--wood1': '#d39a5c', '--wood2': '#ca8f52', '--wood3': '#bd844a', '--line-c': 'rgba(255, 255, 255, 0.75)', '--paint': 'rgba(200, 60, 30, 0.28)', '--head': '#2b1608', '--head-muted': '#5e3a1c', '--card': 'rgba(24, 16, 10, 0.88)', '--card-off': 'rgba(24, 16, 10, 0.5)', '--ink': '#fff4e8', '--muted': '#b79b84', '--date-bg': '#e8551a', '--date-ink': '#ffffff', '--time-bg': '#0c0907', '--time-ink': '#ff3b2f', '--accent': '#e8551a', '--accent2': '#8f2a0a', '--on-accent': '#ffffff', '--mark-ink': '#2b1608', ...TAGS_VIVID } },
+      { id: 'street', name: '스트리트 코트', dark: true, swatch: ['#2a4b80', '#ffb000', '#ffffff'], vars: { '--bg': '#2a4b80', '--wood1': '#2c4f86', '--wood2': '#2a4b80', '--wood3': '#29497e', '--line-c': 'rgba(255, 255, 255, 0.55)', '--paint': 'rgba(255, 176, 0, 0.22)', '--head': '#ffffff', '--head-muted': 'rgba(230, 238, 255, 0.8)', '--card': 'rgba(10, 16, 32, 0.84)', '--card-off': 'rgba(10, 16, 32, 0.45)', '--ink': '#f1f5ff', '--muted': '#8e9bb8', '--date-bg': '#ffb000', '--date-ink': '#111827', '--time-bg': '#05070d', '--time-ink': '#ffb000', '--accent': '#ffb000', '--accent2': '#ffb000', '--on-accent': '#111827', '--mark-ink': '#ffb000', ...TAGS_NEON } },
+      { id: 'finals', name: '파이널', dark: true, swatch: ['#120f0c', '#f1c24b', '#ff3b2f'], vars: { '--bg': '#120f0c', '--wood1': '#17130f', '--wood2': '#14110d', '--wood3': '#100d0a', '--line-c': 'rgba(241, 194, 75, 0.45)', '--paint': 'rgba(241, 194, 75, 0.08)', '--head': '#fff7e6', '--head-muted': '#bba98a', '--card': 'rgba(255, 255, 255, 0.06)', '--card-off': 'rgba(255, 255, 255, 0.03)', '--ink': '#fff7e6', '--muted': '#9c8f78', '--date-bg': '#f1c24b', '--date-ink': '#1a1408', '--time-bg': '#000000', '--time-ink': '#ff3b2f', '--accent': '#f1c24b', '--accent2': '#f1c24b', '--on-accent': '#1a1408', '--mark-ink': '#f1c24b', ...TAGS_NEON } },
+    ],
+  },
+]
+
 const LAYOUTS = [
   {
     layout: 'patch',
@@ -106,6 +163,8 @@ const LAYOUTS = [
     mood: ['game', 'clean'],
     fonts: ['chakraPetch', 'pretendard'],
     component: Patch,
+    backdrop: DepthBack,
+    front: DepthFront,
     modes: { wide: 'rows' },
     palettes: [
       { id: 'launcher', name: '런처', dark: true, swatch: ['#0d1015', '#14c9a8', '#ffd166'], vars: { '--bg': '#0d1015', '--panel': '#151a22', '--line': '#252c38', '--ink': '#eef2f8', '--muted': '#8f99aa', '--accent': '#14b89a', '--accent-deep': '#0a5f63', '--accent2': '#ffd166', '--on-accent': '#ffffff', ...TAGS_NEON } },
@@ -121,6 +180,8 @@ const LAYOUTS = [
     mood: ['retro', 'game'],
     fonts: ['galmuri'],
     component: Arcade,
+    backdrop: DepthBack,
+    front: DepthFront,
     modes: { wide: 'rows' },
     palettes: [
       { id: 'rainbow', name: '오락실', dark: true, swatch: ['#05040a', '#ff3b5c', '#ffe04d'], vars: { '--bg': '#2a2530', '--screen': '#05040a', '--screen2': '#151029', '--ink': '#f5f5ff', '--muted': '#a29ebf', '--accent': '#ff3b5c', '--accent2': '#ffe04d', '--c1': '#ff5470', '--c2': '#ff9f1a', '--c3': '#ffe04d', '--c4': '#4dff88', '--c5': '#4de1ff', '--c6': '#8c9bff', '--c7': '#ff66f2' } },
@@ -136,6 +197,8 @@ const LAYOUTS = [
     mood: ['game'],
     fonts: ['nanumMyeongjo', 'gowunBatang'],
     component: Quest,
+    backdrop: DepthBack,
+    front: DepthFront,
     palettes: [
       { id: 'oak', name: '참나무', dark: true, swatch: ['#6b4423', '#f3e3bf', '#b3261e'], vars: { '--bg': '#5a3519', '--wood1': '#7a4b26', '--wood2': '#4a2b12', '--sign1': '#5a3417', '--sign2': '#3a200c', '--sign-ink': '#f6e7c8', '--paper': '#f5e6c4', '--paper2': '#e2c993', '--ink': '#3a2412', '--muted': '#7a5a3a', '--accent': '#b3261e', '--stamp': '#b3261e', '--glow': 'rgba(255, 200, 120, 0.2)', ...TAGS_VIVID } },
       { id: 'dungeon', name: '던전', dark: true, swatch: ['#2a2e35', '#e9dcbc', '#d9661e'], vars: { '--bg': '#22252b', '--wood1': '#3b4049', '--wood2': '#1c1f24', '--sign1': '#2c3038', '--sign2': '#15171b', '--sign-ink': '#f0d9a8', '--paper': '#ebdfc0', '--paper2': '#cdb88a', '--ink': '#2b2116', '--muted': '#6d5a40', '--accent': '#d9661e', '--stamp': '#a3261e', '--glow': 'rgba(255, 140, 40, 0.3)', ...TAGS_VIVID } },
@@ -150,6 +213,8 @@ const LAYOUTS = [
     mood: ['game'],
     fonts: ['nanumMyeongjo', 'pretendard'],
     component: Inventory,
+    backdrop: DepthBack,
+    front: DepthFront,
     palettes: [
       { id: 'classic', name: '클래식', dark: true, swatch: ['#121014', '#d6b06a', '#ffa033'], vars: { '--bg': '#0f0d10', '--card': '#1b181d', '--ink': '#f1ece4', '--muted': '#a69d93', '--frame': '#d6b06a', '--accent': '#d6b06a', '--r-common': '#c4c4c4', '--r-uncommon': '#62d46c', '--r-rare': '#4ea1ff', '--r-epic': '#b779ff', '--r-legendary': '#ffa033' } },
       { id: 'arcane', name: '아케인', dark: true, swatch: ['#0e0a1c', '#a98bff', '#4ea1ff'], vars: { '--bg': '#0b0817', '--card': '#16112a', '--ink': '#efeaff', '--muted': '#a49cc4', '--frame': '#a98bff', '--accent': '#a98bff', '--r-common': '#c4c4c4', '--r-uncommon': '#62d46c', '--r-rare': '#4ea1ff', '--r-epic': '#b779ff', '--r-legendary': '#ffa033' } },
@@ -164,6 +229,8 @@ const LAYOUTS = [
     mood: ['game'],
     fonts: ['chakraPetch', 'pretendard'],
     component: Hud,
+    backdrop: DepthBack,
+    front: DepthFront,
     modes: { wide: 'rows' },
     palettes: [
       { id: 'tactical', name: '택티컬', dark: true, swatch: ['#0b0e09', '#ff8a1f', '#9be15d'], vars: { '--bg': '#0b0e09', '--panel': 'rgba(200, 230, 160, 0.05)', '--line': 'rgba(200, 230, 160, 0.17)', '--ink': '#e6eedb', '--muted': '#9aa78b', '--accent': '#ff8a1f', '--ok': '#9be15d', ...TAGS_NEON } },
@@ -179,6 +246,8 @@ const LAYOUTS = [
     mood: ['game', 'bold'],
     fonts: ['blackHanSans', 'pretendard'],
     component: Esports,
+    backdrop: DepthBack,
+    front: DepthFront,
     palettes: [
       { id: 'champion', name: '챔피언스', dark: true, swatch: ['#070b1f', '#f5c542', '#3d6bff'], vars: { '--bg': '#070b1f', '--bg2': '#121a46', '--panel': 'rgba(255, 255, 255, 0.08)', '--panel2': 'rgba(255, 255, 255, 0.02)', '--ink': '#f4f6ff', '--muted': '#a3aad0', '--accent': '#f5c542', '--accent2': '#3d6bff', '--on-accent': '#13100a', ...TAGS_NEON } },
       { id: 'blaze', name: '블레이즈', dark: true, swatch: ['#0c0607', '#ff5a1f', '#ffb020'], vars: { '--bg': '#0c0607', '--bg2': '#2a0c0a', '--panel': 'rgba(255, 255, 255, 0.08)', '--panel2': 'rgba(255, 255, 255, 0.02)', '--ink': '#fff3ee', '--muted': '#c9a7a0', '--accent': '#ff5a1f', '--accent2': '#ffb020', '--on-accent': '#160603', ...TAGS_NEON } },
@@ -193,6 +262,8 @@ const LAYOUTS = [
     mood: ['bold', 'retro'],
     fonts: ['orbit', 'pretendard'],
     component: Neon,
+    backdrop: DepthBack,
+    front: DepthFront,
     palettes: [
       {
         id: 'cyber', name: '사이버', dark: true, swatch: ['#07040f', '#ff3fd8', '#31e7ff'],
@@ -239,6 +310,8 @@ const LAYOUTS = [
     mood: ['game', 'retro'],
     fonts: ['galmuri'],
     component: Pixel,
+    backdrop: DepthBack,
+    front: DepthFront,
     palettes: [
       {
         id: 'gameboy', name: '게임보이', swatch: ['#9bbc0f', '#306230', '#0f380f'],
@@ -320,6 +393,8 @@ const LAYOUTS = [
     mood: ['bold', 'clean'],
     fonts: ['pretendard', 'doHyeon'],
     component: Broadcast,
+    backdrop: DepthBack,
+    front: DepthFront,
     modes: { wide: 'rows' },
     palettes: [
       { id: 'onair', name: '온에어', dark: true, swatch: ['#0b0b0d', '#ff2d3d', '#ffffff'], vars: { '--bg': '#0b0b0d', '--panel': '#151518', '--ink': '#ffffff', '--muted': '#9d9da6', '--accent': '#ff2d3d', ...TAGS_NEON } },
@@ -328,10 +403,11 @@ const LAYOUTS = [
     ],
   },
   ...NATURE,
+  ...SPORTS,
 ]
 
-// 갤러리에 보이는 카테고리 순서. 계절·자연 틀을 맨 앞에, 그다음 게임 방송용 틀.
-const ORDER = ['season', 'forest', 'sea', 'esports', 'hud', 'inventory', 'quest', 'arcade', 'pixel', 'patch', 'neon', 'broadcast', 'pop', 'ticket', 'timeline', 'editorial', 'planner']
+// 갤러리에 보이는 카테고리 순서. 계절·자연 틀을 맨 앞에, 그다음 스포츠, 게임 방송용 틀.
+const ORDER = ['season', 'forest', 'sea', 'soccer', 'baseball', 'basketball', 'esports', 'hud', 'inventory', 'quest', 'arcade', 'pixel', 'patch', 'neon', 'broadcast', 'pop', 'ticket', 'timeline', 'editorial', 'planner']
 const rank = (l) => (ORDER.includes(l.layout) ? ORDER.indexOf(l.layout) : ORDER.length)
 const SORTED = [...LAYOUTS].sort((a, b) => rank(a) - rank(b))
 

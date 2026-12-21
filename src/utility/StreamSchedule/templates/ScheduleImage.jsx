@@ -182,8 +182,25 @@ function CharSlot({ fr, sz, stack, mask }) {
   )
 }
 
+// 무료 계정 표시(워터마크): 캐릭터 반대쪽 아래 귀퉁이에 작게. 이용권 계정은 넣지 않는다(Stage가 watermark를 정함).
+function Watermark({ sz, side }) {
+  const u = Math.min(sz.w, sz.h) / 1080
+  const left = side === 'right'
+  return (
+    <div className="st-watermark" aria-hidden="true" style={{ fontSize: Math.round(17 * u), bottom: Math.round(14 * u), [left ? 'left' : 'right']: Math.round(16 * u) }}>
+      <svg viewBox="0 0 16 16" width="1.1em" height="1.1em">
+        <rect x="1.5" y="2.5" width="13" height="12" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M1.5 6.5h13M5 1v3M11 1v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        <circle cx="11" cy="10.5" r="1.7" fill="#ff4d5e" />
+      </svg>
+      fehe.dev 방송 일정표
+    </div>
+  )
+}
+
 // 일정표 그림 한 장. 늘 실제 출력 크기로 그리고, 줄여 보이는 건 바깥 컨테이너가 맡는다.
-export default function ScheduleImage({ state, templateId, size, ref }) {
+// watermark: 이용권이 없는 계정이면 true(미리보기와 저장본 모두에 작은 표시).
+export default function ScheduleImage({ state, templateId, size, watermark = false, ref }) {
   const tpl = getTemplate(templateId ?? state.templateId)
   const sz = sizeOf(size ?? state.size)
   const view = useMemo(() => buildView(state), [state])
@@ -206,9 +223,10 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
     return (
       <div ref={ref} className={root.className} {...root.attrs} style={{ width: sz.w, height: sz.h, ...root.style, '--lx': -1 }}>
         {photo}
-        {Backdrop && <Backdrop palette={tpl.palette} w={sz.w} h={sz.h} />}
+        {Backdrop && <Backdrop layout={tpl.layout} palette={tpl.palette} w={sz.w} h={sz.h} />}
         <Layout state={state} view={view} size={sz.id} mode={root.mode} tpl={tpl} />
         {Front && <Front layout={tpl.layout} palette={tpl.palette} w={sz.w} h={sz.h} />}
+        {watermark && <Watermark sz={sz} />}
       </div>
     )
   }
@@ -230,7 +248,7 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
   return (
     <div ref={ref} className={`${root.className} st-frame`} {...root.attrs} data-frame={sz.id} data-char={layer} data-side={side} style={{ width: sz.w, height: sz.h, ...root.style, '--lx': side === 'right' ? -1 : 1 }}>
       {photo}
-      {Backdrop && <Backdrop palette={tpl.palette} w={sz.w} h={sz.h} side={side} col={fr.col} />}
+      {Backdrop && <Backdrop layout={tpl.layout} palette={tpl.palette} w={sz.w} h={sz.h} side={side} col={fr.col} />}
       {fr.mark && <CharMark mark={fr.mark} tpl={tpl} />}
       {state.char ? (
         <CharacterLayer src={state.char} flip={state.charFlip} box={fr.box} layer={layer} mask={mask} />
@@ -243,6 +261,7 @@ export default function ScheduleImage({ state, templateId, size, ref }) {
         </div>
       </div>
       {Front && <Front layout={tpl.layout} palette={tpl.palette} w={sz.w} h={sz.h} side={side} col={fr.col} />}
+      {watermark && <Watermark sz={sz} side={side} />}
     </div>
   )
 }
