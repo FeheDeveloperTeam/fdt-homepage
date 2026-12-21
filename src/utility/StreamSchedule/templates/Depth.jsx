@@ -23,6 +23,7 @@ const DEPTH = {
   soccer: { far: 'beams', near: 'sparks', rim: true },
   baseball: { far: 'beams', near: 'dust', rim: true },
   basketball: { far: 'bokeh', near: 'bokeh', rim: true },
+  rivals: { near: 'embers', rim: true },
 }
 
 const r1 = (n) => Math.round(n * 10) / 10

@@ -54,6 +54,8 @@
   .st-soccer { --dp-a: var(--accent); --dp-b: #ffffff; --dp-light: #fffbe8; --dp-near-a: 0.42; }
   .st-baseball { --dp-a: var(--led); --dp-b: #ffffff; --dp-light: #fff6dc; }
   .st-basketball { --dp-a: var(--accent); --dp-b: var(--date-bg); --dp-light: #fff1d8; }
+  .st-rivals { --dp-a: var(--foe); --dp-b: #ffd27a; --dp-light: #ffffff; --dp-near-a: 0.55; }
+  .st-rivals[data-tone='light'] { --dp-light-a: 0.35; --dp-rim-a: 0.14; --dp-near-a: 0.3; }
   /* 스포츠의 밝은 바탕은 줄 글자(--ink)가 흰색이라 그늘·그림자 색을 머리 글자색에서 딴다 */
   .st:is(.st-soccer, .st-baseball, .st-basketball)[data-tone='light'] { --dp-shade: var(--head); --dp-card: color-mix(in srgb, var(--head) 24%, transparent); }
   .st:is(.st-soccer, .st-basketball) .sp-day:not(.is-off), .st-baseball .sp-days { box-shadow: calc(var(--lx, 1) * 0.3em) 0.45em 0.9em -0.2em var(--dp-card); }

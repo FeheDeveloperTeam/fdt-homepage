@@ -1,0 +1,129 @@
+/*
+  라이벌 듀얼(Rivals.jsx) — 로블록스 FPS 「RIVALS」 팬 방송용 타일 경기장
+  팔레트 값: --sky1·--sky2(하늘), --t-front·--t-side·--t-floor·--t-top(타일 면), --seam(이음매와 + 표시), --cloud,
+            --foe(빨간 상대), --head·--line(머리 글자와 그 테두리), --card·--card-lip(요일 블록과 아래 두께), --date-bg·--date-ink
+*/
+@scope (.schedule-app) {
+  .st.st-rivals {
+    --display: 'Black Han Sans', 'Pretendard Variable', sans-serif;
+    --num: 'Russo One', 'Black Han Sans', sans-serif;
+    --mark-ink: var(--accent);
+    background: var(--bg);
+  }
+
+  /* ── 경기장 ── */
+  .st-rivals .rv-sky, .st-rivals .rv-arena, .st-rivals .rv-bounce { position: absolute; inset: 0; }
+  .st-rivals .rv-clouds {
+    position: absolute; opacity: var(--cloud-a, 0.95);
+    background:
+      radial-gradient(closest-side, var(--cloud) 62%, transparent) 4% 88% / 34% 46% no-repeat,
+      radial-gradient(closest-side, var(--cloud) 62%, transparent) 20% 58% / 26% 54% no-repeat,
+      radial-gradient(closest-side, var(--cloud) 62%, transparent) 38% 92% / 34% 40% no-repeat,
+      radial-gradient(closest-side, var(--cloud) 62%, transparent) 72% 30% / 24% 34% no-repeat,
+      radial-gradient(closest-side, var(--cloud) 62%, transparent) 84% 48% / 28% 38% no-repeat;
+  }
+  .st-rivals .rv-arena svg { position: absolute; inset: 0; overflow: visible; }
+  .st-rivals .is-front .rv-tile { fill: var(--t-front); }
+  .st-rivals .is-side .rv-tile { fill: var(--t-side); }
+  .st-rivals .is-floor .rv-tile { fill: var(--t-floor); }
+  .st-rivals .is-top .rv-tile { fill: var(--t-top); }
+  .st-rivals .rv-dim { fill: var(--t-dim); }
+  .st-rivals .rv-seam { fill: var(--seam); opacity: 0.55; }
+  .st-rivals .rv-plus { fill: var(--seam); }
+  .st-rivals .rv-haze { fill: var(--sky2); }
+  .st-rivals .rv-bounce { opacity: 0.26; }
+  /* 상대: 굵은 막대 팔다리 + 둥근 네모 몸. 같은 모양을 조금 크게 흰색으로 먼저 깔아 테두리를 만든다 */
+  .st-rivals .rv-foe rect { fill: var(--foe); }
+  .st-rivals .rv-foe line { stroke: var(--foe); stroke-width: 21; stroke-linecap: round; }
+  .st-rivals .rv-foe line[data-w='leg'] { stroke-width: 27; }
+  .st-rivals .rv-foe.is-line rect { fill: #fff; stroke: #fff; stroke-width: 8; stroke-linejoin: round; }
+  .st-rivals .rv-foe.is-line line { stroke: #fff; stroke-width: 29; }
+  .st-rivals .rv-foe.is-line line[data-w='leg'] { stroke-width: 35; }
+  .st-rivals .rv-foe-shadow { fill: var(--t-dim); opacity: 0.45; }
+  .st-rivals .rv-gun { fill: #1d2030; stroke: #fff; stroke-width: 2; }
+
+  /* 머리 위 이름과 제목: 상대처럼 흰 테두리를 두른 굵은 글자 */
+  .st-rivals > .st-mark, .st-rivals .rv-headline { -webkit-text-stroke: 0.13em var(--line); paint-order: stroke fill; }
+
+  /* ── 틀 ── */
+  .st-rivals .rv-wrap { display: flex; flex-direction: column; gap: 1.3em; padding: 2.5em 3em 2.2em; }
+  .st-rivals[data-size='square'] .rv-wrap { padding: 2.1em 2.2em 1.9em; gap: 1em; }
+  .st-rivals[data-size='portrait'] .rv-wrap { padding: 2.5em 2.3em 2.1em; gap: 1.1em; }
+  .st-rivals[data-size='story'] .rv-wrap { padding: 4em 2.1em 3em; gap: 1.3em; }
+
+  /* 머리 */
+  .st-rivals .rv-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.6em; }
+  .st-rivals .rv-titles { min-width: 0; }
+  .st-rivals .rv-kicker { display: flex; align-items: center; gap: 0.7em; font-size: 0.85em; white-space: nowrap; }
+  .st-rivals .rv-kicker span { padding: 0.32em 0.85em; font-family: var(--num); letter-spacing: 0.06em; color: var(--date-ink); background: var(--date-bg); border-radius: 0.35em; }
+  .st-rivals .rv-kicker b { padding: 0.28em 0.8em; font-weight: 800; color: var(--ink); background: var(--card); border-radius: 0.35em; }
+  .st-rivals .rv-headline { margin-top: 0.2em; font-family: var(--display); font-weight: 400; font-size: 4.3em; line-height: 1.08; color: var(--accent); }
+  .st-rivals[data-size='square'] .rv-headline { font-size: 3.2em; }
+  .st-rivals[data-size='portrait'] .rv-headline { font-size: 3.1em; }
+  .st-rivals[data-size='story'] .rv-headline { font-size: 3em; }
+  .st-rivals .rv-id { flex: none; display: flex; flex-direction: column; align-items: flex-end; padding: 0.45em 0.95em; line-height: 1.2; color: var(--date-ink); background: var(--date-bg); border-radius: 0.5em; white-space: nowrap; }
+  .st-rivals .rv-id b { font-family: var(--display); font-weight: 400; font-size: 1.6em; }
+  .st-rivals .rv-id span { font-size: 0.8em; font-weight: 700; opacity: 0.75; }
+  .st-rivals:is([data-size='portrait'], [data-size='story']) .rv-head { flex-direction: column-reverse; align-items: flex-start; gap: 0.9em; }
+  .st-rivals:is([data-size='portrait'], [data-size='story']) .rv-id { flex-direction: row; align-items: baseline; gap: 0.7em; }
+
+  /* 요일 블록: 아래에 두께가 보이는 타일 한 장 */
+  .st-rivals .rv-days { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 0.75em; }
+  .st-rivals .rv-day {
+    display: flex; align-items: stretch; min-width: 0; min-height: 0; color: var(--ink); background: var(--card); border-radius: 0.5em;
+    box-shadow: 0 0.28em 0 var(--card-lip), calc(var(--lx, 1) * 0.3em) 0.8em 1.1em -0.2em var(--dp-card);
+  }
+  .st-rivals .rv-date { flex: none; width: 5.6em; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--date-ink); background: var(--date-bg); border-radius: 0.5em 0 0 0.5em; }
+  .st-rivals .rv-date b { font-family: var(--display); font-weight: 400; font-size: 1.75em; line-height: 1.05; }
+  .st-rivals .rv-date span { font-family: var(--num); font-size: 0.72em; letter-spacing: 0.02em; white-space: nowrap; opacity: 0.85; }
+  .st-rivals .rv-day.is-off, .st-rivals .rv-day.is-empty { background: var(--card-off); box-shadow: none; }
+  .st-rivals .rv-day:is(.is-off, .is-empty) .rv-date { color: var(--ink); background: color-mix(in srgb, var(--ink) 14%, transparent); }
+
+  .st-rivals .rv-events { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.25em; padding: 0.35em 1.1em 0.35em 1em; }
+  .st-rivals .rv-ev { display: flex; align-items: center; gap: 0.75em; min-width: 0; }
+  .st-rivals .rv-time { flex: none; min-width: 3.1em; font-family: var(--num); font-size: 1.35em; line-height: 1.15; color: var(--accent); }
+  .st-rivals .rv-title { flex: 1; min-width: 0; font-size: 1.12em; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-rivals .rv-tag { flex: none; padding: 0.14em 0.7em; font-size: 0.72em; font-weight: 900; color: var(--tag-ink, #fff); background: var(--tag); border-radius: 0.35em; white-space: nowrap; }
+  .st-rivals:not([data-size='wide']) .rv-events[data-count='1'] .rv-time { font-size: 1.7em; }
+  .st-rivals:not([data-size='wide']) .rv-events[data-count='1'] .rv-title { font-size: 1.3em; }
+  .st-rivals .rv-events[data-count='3'] { gap: 0.12em; }
+  .st-rivals .rv-events[data-count='3'] .rv-time { min-width: 4.1em; font-size: 1.12em; }
+  .st-rivals .rv-events[data-count='3'] .rv-title { font-size: 1.02em; }
+  .st-rivals .rv-events[data-count='3'] .rv-tag { font-size: 0.62em; padding: 0.05em 0.55em; }
+  .st-rivals .rv-off { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.8em; padding: 0 1.1em; color: var(--ink); opacity: 0.72; }
+  .st-rivals .rv-off b { font-family: var(--num); font-weight: 400; font-size: 1.2em; white-space: nowrap; }
+  .st-rivals .rv-off span { font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* 가로형에서 자캐가 없을 때: 두 줄에 네 칸씩, 마지막 칸은 비워 경기장이 보인다 */
+  .st-rivals[data-size='wide'] .rv-days { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 1.2em 1em; }
+  .st-rivals[data-size='wide'] .rv-day { flex-direction: column; }
+  .st-rivals[data-size='wide'] .rv-date { width: auto; flex-direction: row; align-items: baseline; justify-content: space-between; padding: 0.4em 1em 0.35em; border-radius: 0.5em 0.5em 0 0; }
+  .st-rivals[data-size='wide'] .rv-date span { font-size: 0.9em; }
+  .st-rivals[data-size='wide'] .rv-events { justify-content: flex-start; gap: 0.7em; padding: 0.9em 1em; }
+  .st-rivals[data-size='wide'] .rv-ev { flex-wrap: wrap; gap: 0.15em 0.6em; }
+  .st-rivals[data-size='wide'] .rv-time { min-width: 0; }
+  .st-rivals[data-size='wide'] .rv-title { order: 3; flex: 1 0 100%; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+  .st-rivals[data-size='wide'] .rv-events[data-count='1'] { gap: 0.5em; }
+  .st-rivals[data-size='wide'] .rv-events[data-count='1'] .rv-time { font-size: 2.6em; }
+  .st-rivals[data-size='wide'] .rv-events[data-count='1'] .rv-title { font-size: 1.6em; }
+  .st-rivals[data-size='wide'] .rv-events[data-count='1'] .rv-tag { font-size: 0.9em; }
+  .st-rivals[data-size='wide'] .rv-events[data-count='2'] .rv-time { font-size: 1.7em; }
+  .st-rivals[data-size='wide'] .rv-events[data-count='2'] .rv-title { font-size: 1.25em; }
+  .st-rivals[data-size='wide'] .rv-events[data-count='3'] { gap: 0.45em; padding: 0.7em 1em; }
+  .st-rivals[data-size='wide'] .rv-events[data-count='3'] .rv-time { min-width: 0; font-size: 1.35em; }
+  .st-rivals[data-size='wide'] .rv-events[data-count='3'] .rv-title { -webkit-line-clamp: 1; font-size: 1.15em; }
+  .st-rivals[data-size='wide'] .rv-off { flex-direction: column; justify-content: center; gap: 0.15em; }
+  .st-rivals[data-size='wide'] .rv-off b { font-size: 1.7em; }
+
+  /* 아래 */
+  .st-rivals .rv-foot { display: flex; align-items: center; justify-content: space-between; gap: 1.2em; min-width: 0; padding: 0.5em 0.9em; color: var(--ink); background: var(--card-off); border-radius: 0.5em; }
+  .st-rivals .rv-notice { display: flex; align-items: center; gap: 0.75em; min-width: 0; font-size: 0.9em; font-weight: 700; }
+  .st-rivals .rv-notice b { flex: none; font-family: var(--num); font-weight: 400; color: var(--accent); }
+  .st-rivals .rv-notice span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .st-rivals .rv-platforms { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.2em 1.1em; flex: none; max-width: 50%; }
+  .st-rivals .rv-pf { display: flex; align-items: baseline; gap: 0.4em; white-space: nowrap; }
+  .st-rivals .rv-pf-name { font-size: 0.75em; font-weight: 900; color: var(--accent); }
+  .st-rivals .rv-pf-text { font-weight: 800; }
+  .st-rivals:not([data-size='wide']) .rv-foot { flex-direction: column; align-items: stretch; gap: 0.35em; }
+  .st-rivals:not([data-size='wide']) .rv-platforms { justify-content: flex-start; max-width: none; }
+}

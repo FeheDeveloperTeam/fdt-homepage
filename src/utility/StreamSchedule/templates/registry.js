@@ -15,6 +15,7 @@ import Patch from './Patch'
 import Nature, { ForestBackdrop, NatureFront, SeaBackdrop, SeasonBackdrop } from './Nature'
 import { DepthBack, DepthFront } from './Depth'
 import { Baseball, Basketball, Soccer, SportBack } from './Sports'
+import Rivals, { RivalsBack } from './Rivals'
 
 // 카테고리 = 디자인 틀(레이아웃 컴포넌트 하나), 템플릿 = 카테고리 × 색 조합(팔레트).
 // 갤러리는 카테고리를 먼저 보여 주고, 고른 카테고리 안에서 색 조합을 고른다.
@@ -404,10 +405,26 @@ const LAYOUTS = [
   },
   ...NATURE,
   ...SPORTS,
+  {
+    layout: 'rivals',
+    name: '라이벌 듀얼',
+    desc: '로블록스 라이벌 방송용. 파란 하늘 아래 타일 경기장과 흰 테두리를 두른 빨간 상대',
+    mood: ['game', 'bold'],
+    fonts: ['blackHanSans', 'russoOne', 'pretendard'],
+    mark: { font: "'Black Han Sans', sans-serif", weight: 400 },
+    component: Rivals,
+    backdrop: RivalsBack,
+    front: DepthFront,
+    palettes: [
+      { id: 'arena', name: '듀얼 아레나', swatch: ['#e4e2f4', '#f5142a', '#2b8cf0'], vars: { '--bg': '#d6d3ec', '--sky1': '#1f86f2', '--sky2': '#c4e4ff', '--cloud': '#ffffff', '--t-front': '#e9e7f6', '--t-side': '#b4b0da', '--t-floor': '#d9d6ee', '--t-top': '#f6f5fc', '--t-dim': '#7f7ab8', '--seam': '#8480b4', '--foe': '#ff1226', '--line': '#ffffff', '--card': '#ffffff', '--card-lip': '#aaa6d2', '--card-off': 'rgba(247, 246, 254, 0.86)', '--date-bg': '#1c1f38', '--date-ink': '#ffffff', '--ink': '#1c1f38', '--muted': '#5f6284', '--accent': '#ee1226', ...TAGS_VIVID } },
+      { id: 'frost', name: '프리즈', swatch: ['#d3f0fd', '#0a78d6', '#ff1226'], vars: { '--bg': '#bfe6f8', '--sky1': '#35b2f2', '--sky2': '#e6f8ff', '--cloud': '#ffffff', '--t-front': '#dcf3fd', '--t-side': '#8dcbec', '--t-floor': '#b7e2f6', '--t-top': '#f4fcff', '--t-dim': '#3f93c6', '--seam': '#58a5d0', '--foe': '#ff1226', '--line': '#ffffff', '--card': '#ffffff', '--card-lip': '#7fbfe0', '--card-off': 'rgba(244, 252, 255, 0.86)', '--date-bg': '#0a66bd', '--date-ink': '#ffffff', '--ink': '#0c2a44', '--muted': '#4a6f8c', '--accent': '#0a66bd', ...TAGS_VIVID } },
+      { id: 'night', name: '나이트 듀얼', dark: true, swatch: ['#1a1c3a', '#ff3347', '#6f74c9'], vars: { '--bg': '#141631', '--sky1': '#070a20', '--sky2': '#3a3a86', '--cloud': '#4d4fa0', '--cloud-a': '0.5', '--t-front': '#3b3e74', '--t-side': '#25274f', '--t-floor': '#2c2f5c', '--t-top': '#4f5394', '--t-dim': '#0c0e24', '--seam': '#7b80d6', '--foe': '#ff2438', '--line': '#ffffff', '--card': '#1a1c36', '--card-lip': '#0a0b1c', '--card-off': 'rgba(18, 20, 42, 0.78)', '--date-bg': '#e3142a', '--date-ink': '#ffffff', '--ink': '#f3f3ff', '--muted': '#a6a9d6', '--accent': '#ff4356', '--tag-ink': '#0b0b1a', ...TAGS_NEON } },
+    ],
+  },
 ]
 
-// 갤러리에 보이는 카테고리 순서. 계절·자연 틀을 맨 앞에, 그다음 스포츠, 게임 방송용 틀.
-const ORDER = ['season', 'forest', 'sea', 'soccer', 'baseball', 'basketball', 'esports', 'hud', 'inventory', 'quest', 'arcade', 'pixel', 'patch', 'neon', 'broadcast', 'pop', 'ticket', 'timeline', 'editorial', 'planner']
+// 갤러리에 보이는 카테고리 순서. 계절·자연 틀을 맨 앞에, 그다음 스포츠, 게임 방송용 틀(라이벌 듀얼부터).
+const ORDER = ['season', 'forest', 'sea', 'soccer', 'baseball', 'basketball', 'rivals', 'esports', 'hud', 'inventory', 'quest', 'arcade', 'pixel', 'patch', 'neon', 'broadcast', 'pop', 'ticket', 'timeline', 'editorial', 'planner']
 const rank = (l) => (ORDER.includes(l.layout) ? ORDER.indexOf(l.layout) : ORDER.length)
 const SORTED = [...LAYOUTS].sort((a, b) => rank(a) - rank(b))
 
