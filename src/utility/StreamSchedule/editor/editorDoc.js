@@ -5,6 +5,7 @@ import {
   DEFAULT_ADJ,
   DEFAULT_FX,
   NONE_PAINT,
+  color,
   cssPaint,
   linear,
   normalizeAdj,
@@ -192,12 +193,13 @@ export function makeElement(type, size, extra = {}) {
         gap: Math.round(12 * u),
         showDate: true,
         showTags: true,
+        autoFit: true,
         ...extra,
       }
     case 'template': {
       // 기존 템플릿 그림을 통째로 한 요소로. 비율은 출력 크기와 같게 둔다.
       const k = 0.62
-      return { ...base('template', '템플릿 그림', center(W * k, H * k)), templateId: 'esports-champion', radius: Math.round(20 * u), fx: shadowFx(30), ...extra }
+      return { ...base('template', '템플릿 그림', center(W * k, H * k)), templateId: 'esports-champion', showChar: false, radius: Math.round(20 * u), fx: shadowFx(30), ...extra }
     }
     default:
       throw new Error(`모르는 요소: ${type}`)
@@ -229,7 +231,7 @@ export function presetDoc(id, size, state) {
   const u = Math.min(W, H) / 1080
   if (id === 'template') {
     doc.bg = { ...doc.bg, fill: solid('#101018') }
-    doc.els.push({ ...makeElement('template', size), ...place(size, [0, 0, 1, 1]), templateId: state.templateId, radius: 0, fx: structuredClone(DEFAULT_FX), locked: true, name: '템플릿 그림(잠금)' })
+    doc.els.push({ ...makeElement('template', size), ...place(size, [0, 0, 1, 1]), templateId: state.templateId, showChar: Boolean(state.char), radius: 0, fx: structuredClone(DEFAULT_FX), locked: true, name: '템플릿 그림(잠금)' })
     return doc
   }
   if (id === 'neon') {
@@ -277,7 +279,41 @@ export function resizeDoc(doc, nextSize) {
   const kx = b.w / a.w
   const ky = b.h / a.h
   const k = Math.min(b.w, b.h) / Math.min(a.w, a.h)
-  return { ...doc, size: nextSize, els: doc.els.map((el) => scaleElement(el, kx, ky, k)) }
+  return { ...doc, size: nextSize, els: doc.els.map((el) => (keepsShape(el, a) ? moveElement(el, a, b, k) : scaleElement(el, kx, ky, k))) }
+}
+
+// 원·도형·스티커·그림·패스·돌아간 요소는 가로세로 따로 늘리면 찌그러지므로 비율을 지킨다(화면을 거의 다 덮는 것은 배경으로 보고 늘린다).
+function keepsShape(el, canvas) {
+  if (el.type === 'template' || (el.w >= canvas.w * 0.9 && el.h >= canvas.h * 0.9)) return false
+  if (el.type === 'line') return Boolean(el.rot) || el.w < canvas.w * 0.9
+  return Boolean(el.rot) || ['ellipse', 'shape', 'icon', 'image', 'path'].includes(el.type)
+}
+// 가운데 자리만 새 캔버스에 맞춰 옮기고 비율은 그대로. 화면 안에 있던 것은 새 화면 안에도 들어오게 줄이고 당긴다.
+function moveElement(el, a, b, k) {
+  const box = aabb(el)
+  const inside = box.x >= -a.w * 0.02 && box.y >= -a.h * 0.02 && box.x + box.w <= a.w * 1.02 && box.y + box.h <= a.h * 1.02
+  const s = inside ? Math.min(k, (b.w * 0.96) / box.w, (b.h * 0.96) / box.h) : k
+  const next = scaleElement(el, s, s, s)
+  let cx = ((el.x + el.w / 2) * b.w) / a.w
+  let cy = ((el.y + el.h / 2) * b.h) / a.h
+  if (inside) {
+    const hw = (box.w * s) / 2
+    const hh = (box.h * s) / 2
+    cx = Math.min(b.w - hw, Math.max(hw, cx))
+    cy = Math.min(b.h - hh, Math.max(hh, cy))
+  }
+  return { ...next, x: Math.round(cx - next.w / 2), y: Math.round(cy - next.h / 2) }
+}
+
+// 돌아간 요소까지 감싸는 반듯한 상자
+export function aabb(el) {
+  if (!el.rot) return { x: el.x, y: el.y, w: el.w, h: el.h }
+  const r = (el.rot * Math.PI) / 180
+  const c = Math.abs(Math.cos(r))
+  const s = Math.abs(Math.sin(r))
+  const w = el.w * c + el.h * s
+  const h = el.w * s + el.h * c
+  return { x: el.x + (el.w - w) / 2, y: el.y + (el.h - h) / 2, w, h }
 }
 
 // 요소를 기준점(0,0)에서 kx·ky배로. 글자·선·모서리는 k배.
@@ -289,10 +325,17 @@ export function scaleElement(el, kx, ky, k = Math.min(kx, ky), ox = 0, oy = 0) {
     w: Math.max(4, Math.round(el.w * kx)),
     h: Math.max(4, Math.round(el.h * ky)),
   }
-  if (el.size) next.size = Math.max(6, Math.round(el.size * k))
+  if (k === 1) return next
+  const by = (v) => Math.round(v * k * 10) / 10
+  if (el.size) next.size = Math.max(6, by(el.size))
   if (el.radius) next.radius = Math.round(el.radius * k)
   if (el.gap) next.gap = Math.round(el.gap * k)
-  if (el.stroke?.width) next.stroke = { ...el.stroke, width: Math.max(1, Math.round(el.stroke.width * k * 10) / 10) }
+  if (el.stroke?.width) next.stroke = { ...el.stroke, width: Math.max(0.5, by(el.stroke.width)) }
+  if (el.hl) next.hl = { ...el.hl, pad: by(el.hl.pad), radius: by(el.hl.radius) }
+  if (el.fx) {
+    const part = (p) => ({ ...p, blur: by(p.blur), ...(p.x !== undefined ? { x: by(p.x), y: by(p.y) } : null) })
+    next.fx = { shadow: part(el.fx.shadow), glow: part(el.fx.glow), inner: part(el.fx.inner), blur: by(el.fx.blur) }
+  }
   return next
 }
 
@@ -301,13 +344,23 @@ const DB_NAME = 'stream-schedule-editor'
 const STORE = 'docs'
 const KEY = 'current'
 
+let dbPromise = null // 저장할 때마다 새로 열지 않게 한 번 연 것을 계속 쓴다
 function openDb() {
-  return new Promise((resolve, reject) => {
+  dbPromise ??= new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, 1)
     req.onupgradeneeded = () => req.result.createObjectStore(STORE)
-    req.onsuccess = () => resolve(req.result)
-    req.onerror = () => reject(req.error)
+    req.onsuccess = () => {
+      req.result.onclose = () => {
+        dbPromise = null
+      }
+      resolve(req.result)
+    }
+    req.onerror = () => {
+      dbPromise = null
+      reject(req.error)
+    }
   })
+  return dbPromise
 }
 
 export async function loadDoc() {
@@ -331,6 +384,7 @@ export async function saveDoc(doc) {
       tx.objectStore(STORE).put(doc, KEY)
       tx.oncomplete = resolve
       tx.onerror = () => reject(tx.error)
+      tx.onabort = () => reject(tx.error)
     })
     return true
   } catch {
@@ -370,7 +424,10 @@ export function normalizeElement(raw, size) {
   const el = migrate(raw)
   const fresh = makeElement(el.type, size, el.type === 'shape' ? { kind: el.kind } : {})
   const merged = { ...fresh, ...el }
-  for (const key of ['x', 'y', 'w', 'h', 'rot', 'opacity']) merged[key] = num(merged[key], fresh[key])
+  for (const key of Object.keys(fresh)) if (typeof fresh[key] === 'number') merged[key] = num(merged[key], fresh[key])
+  merged.w = Math.max(4, merged.w)
+  merged.h = Math.max(4, merged.h)
+  merged.opacity = Math.min(100, Math.max(0, merged.opacity))
   if (typeof merged.id !== 'string') merged.id = newId()
   merged.name = String(merged.name || fresh.name).slice(0, 40)
   merged.blend = normalizeBlend(merged.blend)
@@ -379,6 +436,20 @@ export function normalizeElement(raw, size) {
   merged.groupId = typeof merged.groupId === 'string' ? merged.groupId : null
   if ('fill' in fresh) merged.fill = normalizePaint(merged.fill, fresh.fill.color)
   if ('stroke' in fresh) merged.stroke = normalizeStroke(merged.stroke, fresh.stroke.width)
+  if (merged.type === 'text') {
+    merged.text = String(merged.text ?? '')
+    merged.hl = { ...fresh.hl, ...merged.hl }
+    merged.hl = { on: merged.hl.on === true, color: color(merged.hl.color, fresh.hl.color), pad: num(merged.hl.pad, 14), radius: num(merged.hl.radius, 10) }
+  }
+  if (merged.type === 'schedule') {
+    for (const key of ['color', 'muted', 'accent', 'cardBg']) merged[key] = color(merged[key], fresh[key])
+    merged.columns = Math.min(7, Math.max(1, Math.round(merged.columns)))
+    if (!['list', 'grid'].includes(merged.layout)) merged.layout = 'list'
+  }
+  if (merged.type === 'image') {
+    const c = merged.crop && typeof merged.crop === 'object' ? merged.crop : {}
+    merged.crop = { zoom: num(c.zoom, 100), x: num(c.x, 50), y: num(c.y, 50) }
+  }
   if (merged.type === 'image' && merged.src && !isDataImage(merged.src)) merged.src = ''
   if (merged.type === 'path') merged.pts = (Array.isArray(merged.pts) ? merged.pts : []).slice(0, 4000).map(normalizePoint).filter(Boolean)
   if (merged.type === 'shape' && !SHAPE_KEYS.has(merged.kind)) merged.kind = 'star'
@@ -391,6 +462,12 @@ export function normalizeDoc(raw) {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.els)) return null
   const size = ['wide', 'square', 'portrait', 'story'].includes(raw.size) ? raw.size : 'wide'
   const els = raw.els.slice(0, 400).map((el) => normalizeElement(el, size)).filter(Boolean)
+  // 같은 id가 둘이면 하나를 고쳐도 둘 다 바뀌므로 새로 붙인다.
+  const seen = new Set()
+  for (const el of els) {
+    if (seen.has(el.id)) el.id = newId()
+    seen.add(el.id)
+  }
   const rawBg = raw.bg && typeof raw.bg === 'object' ? raw.bg : {}
   const fallback = emptyDoc(size).bg
   const fill = rawBg.fill ? normalizePaint(rawBg.fill, '#14121f') : typeof rawBg.color === 'string' ? (rawBg.color2 ? linear(rawBg.color, rawBg.color2, rawBg.angle ?? 135) : solid(rawBg.color)) : fallback.fill

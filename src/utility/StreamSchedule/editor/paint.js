@@ -54,8 +54,8 @@ export const ADJ_PRESETS = [
 ]
 
 const clamp = (n, lo, hi, d) => (Number.isFinite(Number(n)) ? Math.min(hi, Math.max(lo, Number(n))) : d)
-const isColor = (v) => typeof v === 'string' && v.length < 40 && /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|transparent)$/i.test(v.trim())
-const color = (v, d) => (isColor(v) ? v.trim() : d)
+export const isColor = (v) => typeof v === 'string' && v.length < 40 && /^(#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\([\d\s.,%]+\)|transparent)$/i.test(v.trim())
+export const color = (v, d) => (isColor(v) ? v.trim() : d)
 
 export function normalizePaint(p, fallback = '#ffffff') {
   if (typeof p === 'string') return solid(color(p, fallback))
@@ -105,10 +105,10 @@ export const normalizeBlend = (b) => (BLEND_KEYS.has(b) ? b : 'normal')
 export function withAlpha(c, alpha) {
   const a = Math.max(0, Math.min(100, alpha)) / 100
   const hex = String(c).trim()
-  const m = hex.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)
+  const m = hex.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i)
   if (m) {
-    const h = m[1].length === 3 ? m[1].replace(/./g, (x) => x + x) : m[1]
-    const n = parseInt(h, 16)
+    const h = m[1].length < 6 ? m[1].replace(/./g, (x) => x + x) : m[1]
+    const n = parseInt(h.slice(0, 6), 16)
     return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`
   }
   const r = hex.match(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i)
@@ -171,5 +171,8 @@ export function svgPaint(p, id) {
   if (p.type === 'solid') return { fill: p.color, def: null }
   return { fill: `url(#${id})`, def: { id, paint: p } }
 }
+
+// 「동그라미」 점선은 길이 0인 조각을 둥근 끝으로 그리는 것이라, 선 끝이 평평하면 아무것도 안 보인다.
+export const capFor = (dash, cap) => (dash === 'dotted' ? 'round' : cap || 'round')
 
 export const dashArray = (dash, width) => (dash === 'dashed' ? `${width * 3} ${width * 2}` : dash === 'dotted' ? `0.01 ${width * 2}` : undefined)

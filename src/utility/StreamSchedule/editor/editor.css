@@ -43,11 +43,18 @@
   .fx-seg button.is-on { background: var(--panel); color: var(--ink); box-shadow: var(--shadow-sm); }
 
 
-  .fx-msg { margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: 650; }
-  .fx-msg.is-ok { color: #1f8a5c; background: color-mix(in srgb, #1f8a5c 10%, transparent); }
-  .fx-msg.is-error { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+  /* 알림은 화면 아래에 띄운다(줄로 끼워 넣으면 나타날 때마다 캔버스가 밀린다). */
+  .fx-msg {
+    position: fixed; left: 50%; bottom: 28px; z-index: 90; translate: -50% 0; max-width: min(640px, calc(100vw - 32px)); margin: 0; padding: 10px 16px;
+    border-radius: 12px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); box-shadow: var(--shadow-lg);
+    font-size: 14px; font-weight: 650; pointer-events: none;
+  }
+  .fx-msg.is-error { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+  .fx-saved { font-size: 12.5px; font-weight: 650; color: var(--muted); white-space: nowrap; }
+  .fx-saved.is-error { color: var(--danger); }
 
-  .fx-body { display: grid; grid-template-columns: 52px 228px minmax(0, 1fr) 312px; grid-template-rows: minmax(0, 1fr); gap: 10px; flex: none; min-height: 640px; height: calc(100vh - var(--header-h) - 150px); }
+  .fx-body { position: relative; display: grid; grid-template-columns: 52px 228px minmax(0, 1fr) 312px; grid-template-rows: minmax(0, 1fr); gap: 10px; flex: none; min-height: 460px; height: calc(100vh - var(--header-h) - 150px); }
+  .fx-body.has-drawer { grid-template-columns: 52px 228px minmax(0, 1fr) 420px; }
   .fx-left, .fx-right {
     display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: auto; padding: 12px;
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg);
@@ -129,18 +136,19 @@
   .fx-bgimg i { position: absolute; inset: 0; }
   .fx-el { position: absolute; cursor: move; touch-action: none; }
   .fx-el.is-locked { cursor: default; pointer-events: none; }
-  .fx-text { width: 100%; height: 100%; white-space: pre-wrap; margin: 0; }
+  .fx-text { position: relative; width: 100%; height: 100%; white-space: pre-wrap; margin: 0; }
+  .fx-text-outline { position: absolute; inset: 0; }
   .fx-shape, .fx-tpl { width: 100%; height: 100%; }
   .fx-tpl { overflow: hidden; }
   .fx-icon { display: block; width: 100%; height: 100%; overflow: visible; }
   .fx-img { display: block; width: 100%; height: 100%; max-width: none; user-select: none; pointer-events: none; }
   .fx-placeholder {
     display: grid; place-content: center; gap: 4px; width: 100%; height: 100%; text-align: center; color: #8a7fb8;
-    border: 4px dashed rgb(138 127 184 / 0.6); border-radius: 24px; background: rgb(138 127 184 / 0.1); font-size: 40px; font-weight: 800;
+    border: 4px dashed rgb(138 127 184 / 0.6); border-radius: 24px; background: rgb(138 127 184 / 0.1); font-weight: 800; overflow: hidden;
   }
   /* 자리 표시는 편집 화면에만. 저장할 때는 숨긴다(EditorPage가 저장하는 동안 is-exporting을 붙임). */
   .fx-page.is-exporting .fx-placeholder { visibility: hidden; }
-  .fx-placeholder small { font-size: 24px; font-weight: 600; opacity: 0.75; }
+  .fx-placeholder small { font-size: 0.6em; font-weight: 600; opacity: 0.75; }
 
   /* 주간 일정 블록 */
   .fx-sched { display: grid; width: 100%; height: 100%; }
@@ -194,11 +202,12 @@
   .fx-dropdown button:disabled, .fx-ctx button:disabled { opacity: 0.4; cursor: default; }
   .fx-dropdown kbd, .fx-ctx kbd { font: inherit; font-size: 11px; color: var(--muted); }
   .fx-dropdown hr, .fx-ctx hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--line); }
-  .fx-ctx { max-height: 70vh; overflow: auto; }
+  .fx-ctx { position: fixed; z-index: 85; max-height: calc(100vh - 16px); overflow: auto; }
+  .fx-menu-shade { position: fixed; inset: 0; z-index: 29; }
 
   /* ── 도구 옵션 줄 ── */
   .fx-optbar {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 44px; padding: 6px 14px;
+    display: flex; align-items: center; gap: 8px 14px; min-height: 44px; padding: 6px 14px; white-space: nowrap;
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-md); font-size: 13px;
   }
   .fx-opt-tool { font-weight: 900; color: var(--accent); }
@@ -207,7 +216,8 @@
   .fx-opt-select select, .fx-opt-grid select { height: 28px; padding: 0 6px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); font: inherit; font-size: 12px; }
   .fx-opt-range input { width: 110px; accent-color: var(--accent); }
   .fx-opt-range b { color: var(--ink); }
-  .fx-opt-hint { flex: 1; min-width: 200px; font-size: 12px; color: var(--muted); }
+  /* 도움말이 길어도 두 줄이 되지 않게 한다(줄 수가 바뀌면 캔버스가 밀린다). */
+  .fx-opt-hint { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--muted); }
   .fx-opt-grid { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 
   /* ── 도구 막대 ── */
@@ -237,6 +247,8 @@
   .fx-shape-grid svg { width: 22px; height: 22px; }
   .fx-layers li.is-grouped { box-shadow: inset 3px 0 0 #a07bff; }
   .fx-layers li.is-group-start { margin-top: 4px; }
+  .fx-layers li.is-over-top { box-shadow: 0 -2px 0 0 var(--accent); }
+  .fx-layers li.is-over-bottom { box-shadow: 0 2px 0 0 var(--accent); }
   .fx-layer-rename { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--accent); background: var(--panel-2); color: var(--ink); font: inherit; font-size: 13px; }
 
   /* ── 속성 칸 덧붙임 ── */
@@ -290,12 +302,12 @@
   .fx-text.is-v-top { justify-content: flex-start; }
   .fx-text.is-v-middle { justify-content: center; }
   .fx-text.is-v-bottom { justify-content: flex-end; }
-  .fx-text-body { display: block; width: 100%; white-space: pre-wrap; }
+  .fx-text-body { position: relative; display: block; width: 100%; white-space: pre-wrap; }
   .fx-hl { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .fx-imgbox { position: relative; width: 100%; height: 100%; overflow: hidden; }
   .fx-bgimg-pic { position: absolute; inset: -2%; background-size: cover; background-position: center; }
   .fx-page.is-transparent { background: none !important; }
-  .fx-page.is-transparent .fx-bgimg { display: none; }
+  .fx-page.is-transparent .fx-bgimg, .fx-page .is-left-out { display: none; }
 
   /* ── 캔버스 도구 표시 ── */
   .fx-area.is-panning, .fx-stage.is-panning, .fx-stage.is-panning * { cursor: grab !important; }
@@ -315,6 +327,8 @@
   .fx-nodes { position: absolute; pointer-events: none; }
   .fx-node { position: absolute; background: #fff; border: 1.5px solid #2f8bff; pointer-events: auto; cursor: move; }
   .fx-node.is-on { background: #2f8bff; }
+  .fx-node-add { position: absolute; border: 1.5px solid #2f8bff; border-radius: 50%; background: rgb(255 255 255 / 0.55); pointer-events: auto; cursor: copy; }
+  .fx-node-add:hover { background: #2f8bff; }
   .fx-node-h { position: absolute; border-radius: 50%; background: #ff3bd4; pointer-events: auto; cursor: pointer; }
   .fx-draft { position: absolute; border: 1.5px dashed #2f8bff; background: rgb(47 139 255 / 0.08); }
   .fx-draft.is-ellipse { border-radius: 50%; }
@@ -325,6 +339,13 @@
   .fx-export-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; }
   .fx-export-row > span { min-width: 40px; color: var(--muted); }
   .fx-export .fx-start-foot .fx-btn--soft:last-child { margin-left: auto; }
+
+  /* ── 일정 내용 고치기 칸 ── */
+  .fx-drawer {
+    position: absolute; z-index: 20; top: 0; right: 0; bottom: 0; width: min(420px, 100%); display: flex; flex-direction: column; gap: 10px; padding: 12px; overflow: auto;
+    background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+  }
+  .fx-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
   /* ── 시작 창 ── */
   .fx-start-back {
@@ -356,9 +377,11 @@
 
 
   @media (max-width: 1100px) {
-    .fx-body { grid-template-columns: 1fr; height: auto; }
+    .fx-body, .fx-body.has-drawer { grid-template-columns: 1fr; height: auto; }
     .fx-rail { flex-direction: row; flex-wrap: wrap; justify-content: center; order: -2; padding: 6px; }
+    .fx-optbar { flex-wrap: wrap; }
     .fx-opt-hint { display: none; }
+    .fx-drawer { position: fixed; inset: 0; z-index: 70; width: 100%; border-radius: 0; }
     .fx-area { min-height: 60vh; order: -1; }
     .fx-left, .fx-right { max-height: none; }
     .fx-mobile-note { display: block; }

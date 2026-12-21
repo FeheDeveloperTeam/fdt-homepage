@@ -16,17 +16,38 @@ import {
 
 const daysBetween = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 86400000)
 
+// 아직 저장하지 않은 최신 상태. 메이커 ↔ 편집기로 넘어갈 때 새 화면이 옛 화면의 정리(저장)보다 먼저 그려지므로
+// 저장소가 아니라 여기서 이어받아야 방금 고친 내용이 사라지지 않는다.
+let unsaved = null
+
 // 편집 상태와 바꾸는 함수들. 바뀔 때마다 잠깐 기다렸다가 브라우저(localStorage)에 저장한다.
 export function useScheduleState() {
-  const [state, setState] = useState(loadState)
+  const [state, setState] = useState(() => unsaved ?? loadState())
   const [storageFull, setStorageFull] = useState(false)
   const timer = useRef(0)
+  const first = useRef(state)
 
   useEffect(() => {
+    if (first.current !== state) unsaved = state
     clearTimeout(timer.current)
-    timer.current = setTimeout(() => setStorageFull(!saveState(state)), 400)
+    timer.current = setTimeout(() => {
+      if (unsaved === state) unsaved = null
+      setStorageFull(!saveState(state))
+    }, 400)
     return () => clearTimeout(timer.current)
   }, [state])
+
+  // 고치자마자 다른 화면으로 가거나 창을 닫아도 마지막 내용이 남게 한다.
+  useEffect(() => {
+    const flush = () => {
+      if (unsaved) saveState(unsaved)
+    }
+    window.addEventListener('pagehide', flush)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      flush()
+    }
+  }, [])
 
   const update = useCallback((patch) => {
     setState((s) => ({ ...s, ...(typeof patch === 'function' ? patch(s) : patch) }))

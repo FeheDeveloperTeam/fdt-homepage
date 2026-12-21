@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { SIZES, buildView, loadState, newId, readImageFile, sizeOf } from '../scheduleData'
+import { SIZES, buildView, newId, readImageFile, sizeOf } from '../scheduleData'
+import { useScheduleState } from '../useScheduleState'
+import InfoPanel from '../components/InfoPanel'
+import SchedulePanel from '../components/SchedulePanel'
 import { getTemplate } from '../templates/registry'
 import { copyImage, downloadBlob, renderPng } from '../exportImage'
 import { ensureFonts } from '../fonts'
@@ -8,14 +11,13 @@ import { MAKER_PATH } from '../account'
 import Canvas from './Canvas'
 import Inspector from './Inspector'
 import { Layers, ToolRail, Toolbox } from './Panels'
-import { EDITOR_FONTS, PRESETS, docFontKeys, docFromFile, docToFile, loadDoc, makeElement, presetDoc, resizeDoc, saveDoc } from './editorDoc'
+import { EDITOR_FONTS, PRESETS, aabb, docFontKeys, docFromFile, docToFile, loadDoc, makeElement, presetDoc, resizeDoc, saveDoc } from './editorDoc'
 import { SHAPE_KINDS } from './shapes'
-import { TOOL_KEYS, withGroups } from './tools'
+import { TOOL_KEYS, isTextField, keyOf, ownsKey, withGroups } from './tools'
 import './editor.css'
 
 const HISTORY_MAX = 100
 const CLIP_MARK = 'fehe-stream-schedule-editor:elements'
-const isTyping = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)
 // 스타일 복사·붙이기로 옮기는 값(요소에 그 값이 있을 때만 붙인다)
 const STYLE_KEYS = ['fill', 'stroke', 'fx', 'adj', 'blend', 'opacity', 'font', 'size', 'weight', 'italic', 'underline', 'strike', 'upper', 'align', 'vAlign', 'lineHeight', 'letterSpacing', 'hl', 'radius', 'cap', 'mask']
 
@@ -53,7 +55,32 @@ async function convertBlob(png, type) {
     ctx.fillRect(0, 0, canvas.width, canvas.height)
   }
   ctx.drawImage(bitmap, 0, 0)
-  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('그림 형식을 바꾸지 못했어요.'))), type, 0.93))
+  // Safari처럼 WEBP를 못 만드는 브라우저는 말없이 PNG를 주므로 형식까지 확인한다.
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b && b.type === type ? resolve(b) : reject(new Error('이 브라우저는 이 형식으로 저장하지 못해요. PNG로 저장해 주세요.'))), type, 0.93))
+}
+
+// 고른 요소만 내보낼 때: 효과(그림자·빛·흐림)가 잘리지 않을 만큼 여유를 두고 잘라 낸다.
+function exportBox(els, W, H) {
+  const boxes = els.map((el) => {
+    const b = aabb(el)
+    const fx = el.fx
+    const pad = Math.ceil(2 + (el.stroke?.width || 0) + fx.blur * 2 + (fx.glow.on ? fx.glow.blur * 2 : 0) + (fx.shadow.on ? fx.shadow.blur * 2 + Math.max(Math.abs(fx.shadow.x), Math.abs(fx.shadow.y)) : 0))
+    return { x0: b.x - pad, y0: b.y - pad, x1: b.x + b.w + pad, y1: b.y + b.h + pad }
+  })
+  const x = Math.max(0, Math.floor(Math.min(...boxes.map((b) => b.x0))))
+  const y = Math.max(0, Math.floor(Math.min(...boxes.map((b) => b.y0))))
+  const x1 = Math.min(W, Math.ceil(Math.max(...boxes.map((b) => b.x1))))
+  const y1 = Math.min(H, Math.ceil(Math.max(...boxes.map((b) => b.y1))))
+  return { x, y, w: x1 - x, h: y1 - y }
+}
+async function cropBlob(png, box, scale) {
+  if (box.w < 1 || box.h < 1) throw new Error('고른 요소가 캔버스 밖에 있어요.')
+  const bitmap = await createImageBitmap(png)
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(box.w * scale)
+  canvas.height = Math.round(box.h * scale)
+  canvas.getContext('2d').drawImage(bitmap, -box.x * scale, -box.y * scale)
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('그림을 자르지 못했어요.'))), 'image/png'))
 }
 
 const FORMATS = [
@@ -64,7 +91,7 @@ const FORMATS = [
 
 // 프리미엄 편집기 본체. 이용권이 확인된 뒤에만 불러온다(EditorPage가 잠금 화면을 먼저 보여 준다).
 export default function EditorWorkspace() {
-  const [state] = useState(loadState) // 메이커에 적은 일정(읽기만)
+  const { state, storageFull, actions: scheduleActions } = useScheduleState() // 메이커와 같은 일정(여기서도 고칠 수 있다)
   const view = useMemo(() => buildView(state), [state])
   const [doc, setDocState] = useState(null)
   const [loaded, setLoaded] = useState(false)
@@ -83,6 +110,8 @@ export default function EditorWorkspace() {
   const [exportOpen, setExportOpen] = useState(false)
   const [message, setMessage] = useState(null)
   const [styleClip, setStyleClip] = useState(null)
+  const [saved, setSaved] = useState('saved') // 자동 저장 상태: saving·saved·error
+  const [infoOpen, setInfoOpen] = useState(false) // 일정 내용 고치기 칸
   const [, setTick] = useState(0) // 실행 취소 버튼 상태를 다시 그리려고
   const docRef = useRef(null)
   const past = useRef([])
@@ -93,6 +122,15 @@ export default function EditorWorkspace() {
   const pageRef = useRef(null)
   const openRef = useRef(null)
   const panRef = useRef(null)
+  const busyRef = useRef(false) // 캔버스에서 끄는 중
+  const marqueeRef = useRef(null)
+  const savedDoc = useRef(null) // 마지막으로 저장된(또는 불러온) 문서
+  const dirtyRef = useRef(false)
+  const sizeTrip = useRef({ base: null, last: null })
+  const pickRef = useRef(null) // 그림 요소를 두 번 눌렀을 때 여는 파일 고르기
+  const pickId = useRef(null)
+  const zoomRef = useRef(zoom)
+  const anchorRef = useRef(null) // 확대할 때 커서 아래에 그대로 둘 문서 위 점
 
   docRef.current = doc
   const panning = tool === 'hand' || spaceDown
@@ -100,8 +138,9 @@ export default function EditorWorkspace() {
   // 처음: 브라우저에 남은 작업을 불러오고, 없으면 시작 구성을 고르게 한다.
   useEffect(() => {
     ensureFonts(EDITOR_FONTS.map((f) => f.key))
-    loadDoc().then((saved) => {
-      if (saved) setDocState(saved)
+    loadDoc().then((last) => {
+      savedDoc.current = last
+      if (last) setDocState(last)
       else setStarting(true)
       setLoaded(true)
     })
@@ -109,10 +148,40 @@ export default function EditorWorkspace() {
 
   // 바뀌면 잠시 뒤 저장(IndexedDB)
   useEffect(() => {
-    if (!doc) return undefined
-    const t = setTimeout(() => saveDoc(doc), 500)
+    if (!doc || savedDoc.current === doc) return undefined
+    dirtyRef.current = true
+    setSaved('saving')
+    const t = setTimeout(async () => {
+      dirtyRef.current = false
+      const ok = await saveDoc(doc)
+      if (ok) savedDoc.current = doc
+      if (docRef.current === doc) setSaved(ok ? 'saved' : 'error')
+    }, 500)
     return () => clearTimeout(t)
   }, [doc])
+
+  // 고치자마자 메이커로 돌아가거나 탭을 닫아도 마지막 변경이 남게 바로 저장한다.
+  useEffect(() => {
+    const flush = () => {
+      if (!dirtyRef.current || !docRef.current) return
+      dirtyRef.current = false
+      saveDoc(docRef.current)
+    }
+    const onHide = () => document.visibilityState === 'hidden' && flush()
+    // 그림 파일을 캔버스 바깥에 떨어뜨려도 브라우저가 그 파일을 열어 편집기를 떠나지 않게 한다.
+    const noDrop = (e) => [...(e.dataTransfer?.types || [])].includes('Files') && e.preventDefault()
+    window.addEventListener('pagehide', flush)
+    document.addEventListener('visibilitychange', onHide)
+    window.addEventListener('dragover', noDrop)
+    window.addEventListener('drop', noDrop)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      document.removeEventListener('visibilitychange', onHide)
+      window.removeEventListener('dragover', noDrop)
+      window.removeEventListener('drop', noDrop)
+      flush()
+    }
+  }, [])
 
   useEffect(() => {
     if (!message) return undefined
@@ -145,6 +214,7 @@ export default function EditorWorkspace() {
 
   const restore = (next) => {
     setDocState(next)
+    setEditingId(null)
     setSelected((ids) => ids.filter((id) => next.els.some((el) => el.id === id)))
     setNodeEditId(null)
     lastKey.current = { key: null, at: 0 }
@@ -178,10 +248,46 @@ export default function EditorWorkspace() {
     return () => ro.disconnect()
   }, [fit, fitZoom, doc?.size, loaded])
 
-  const zoomBy = (k) => {
+  // 확대·축소: 커서(없으면 화면 한가운데) 아래에 있던 곳이 그 자리에 그대로 있게 한다.
+  zoomRef.current = zoom
+  const zoomBy = useCallback((k, cx, cy) => {
+    const area = areaRef.current
+    const stage = area?.querySelector('.fx-stage')
+    if (!stage) return
+    const z0 = anchorRef.current?.z ?? zoomRef.current
+    const z = Math.max(0.05, Math.min(8, Math.round(z0 * k * 1000) / 1000))
+    if (z === z0) return
+    const a = area.getBoundingClientRect()
+    const s = stage.getBoundingClientRect()
+    const px = cx ?? a.left + area.clientWidth / 2
+    const py = cy ?? a.top + area.clientHeight / 2
+    const at = anchorRef.current ?? { x: (px - s.left) / zoomRef.current, y: (py - s.top) / zoomRef.current }
+    anchorRef.current = { ...at, px, py, z }
     setFit(false)
-    setZoom((z) => Math.max(0.05, Math.min(4, Math.round(z * k * 100) / 100)))
-  }
+    setZoom(z)
+  }, [])
+  useLayoutEffect(() => {
+    const a = anchorRef.current
+    anchorRef.current = null
+    const area = areaRef.current
+    const stage = area?.querySelector('.fx-stage')
+    if (!a || !stage) return
+    const s = stage.getBoundingClientRect()
+    area.scrollLeft += s.left + a.x * zoom - a.px
+    area.scrollTop += s.top + a.y * zoom - a.py
+  }, [zoom])
+
+  // Ctrl+휠은 React의 onWheel로 받으면 막을 수 없어(passive) 브라우저 화면까지 같이 커진다. 직접 붙인다.
+  useEffect(() => {
+    const area = areaRef.current
+    const onWheel = (e) => {
+      if (!e.ctrlKey && !e.metaKey) return
+      e.preventDefault()
+      zoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 400), e.clientX, e.clientY)
+    }
+    area.addEventListener('wheel', onWheel, { passive: false })
+    return () => area.removeEventListener('wheel', onWheel)
+  }, [zoomBy])
 
   // ── 요소 다루기 ──
   const selEls = doc ? doc.els.filter((el) => selected.includes(el.id)) : []
@@ -189,6 +295,8 @@ export default function EditorWorkspace() {
 
   const editEl = useCallback(
     (id, patch, key) => {
+      const cur = docRef.current?.els.find((el) => el.id === id)
+      if (!cur || Object.entries(patch).every(([k, v]) => cur[k] === v)) return // 바뀐 게 없으면 기록하지 않는다
       checkpoint(key ? `${id}:${key}` : null)
       setDocState((d) => ({ ...d, els: d.els.map((el) => (el.id === id ? { ...el, ...patch } : el)) }))
     },
@@ -255,7 +363,11 @@ export default function EditorWorkspace() {
   }
 
   const remove = () => {
-    if (!selected.length) return
+    if (!selEls.length) return
+    if (selEls.every((el) => el.locked)) {
+      say('잠긴 요소예요. 잠금을 풀고(Ctrl+Shift+L) 지워 주세요.', 'error')
+      return
+    }
     change((d) => ({ ...d, els: d.els.filter((el) => !selected.includes(el.id) || el.locked) }))
     setSelected([])
     setNodeEditId(null)
@@ -283,6 +395,9 @@ export default function EditorWorkspace() {
     if (selEls.length) clipboard.current = selEls.map((el) => structuredClone(el))
   }
 
+  // 오른쪽 메뉴의 복사도 시스템 클립보드에 표시를 남긴다(Ctrl+V가 예전에 복사한 글을 붙이지 않게).
+  const markClipboard = () => navigator.clipboard?.writeText?.(CLIP_MARK).catch(() => {})
+
   const pasteEls = () => {
     if (!clipboard.current.length) return
     const copies = cloneEls(clipboard.current, 30)
@@ -297,18 +412,20 @@ export default function EditorWorkspace() {
     const box =
       els.length > 1
         ? {
-            x0: Math.min(...els.map((e) => e.x)),
-            y0: Math.min(...els.map((e) => e.y)),
-            x1: Math.max(...els.map((e) => e.x + e.w)),
-            y1: Math.max(...els.map((e) => e.y + e.h)),
+            x0: Math.min(...els.map((e) => aabb(e).x)),
+            y0: Math.min(...els.map((e) => aabb(e).y)),
+            x1: Math.max(...els.map((e) => aabb(e).x + aabb(e).w)),
+            y1: Math.max(...els.map((e) => aabb(e).y + aabb(e).h)),
           }
         : { x0: 0, y0: 0, x1: W, y1: H }
+    // 돌아간 요소는 눈에 보이는 바깥 상자로 맞춘다.
     const pos = (el) => {
-      if (key === 'left') return { x: box.x0 }
-      if (key === 'right') return { x: box.x1 - el.w }
+      const b = aabb(el)
+      if (key === 'left') return { x: Math.round(box.x0 + el.x - b.x) }
+      if (key === 'right') return { x: Math.round(box.x1 - b.w + el.x - b.x) }
       if (key === 'hcenter') return { x: Math.round((box.x0 + box.x1 - el.w) / 2) }
-      if (key === 'top') return { y: box.y0 }
-      if (key === 'bottom') return { y: box.y1 - el.h }
+      if (key === 'top') return { y: Math.round(box.y0 + el.y - b.y) }
+      if (key === 'bottom') return { y: Math.round(box.y1 - b.h + el.y - b.y) }
       return { y: Math.round((box.y0 + box.y1 - el.h) / 2) }
     }
     const ids = els.map((el) => el.id)
@@ -320,15 +437,15 @@ export default function EditorWorkspace() {
     if (els.length < 3) return
     const p = axis === 'x' ? 'x' : 'y'
     const s = axis === 'x' ? 'w' : 'h'
-    const sorted = [...els].sort((a, b) => a[p] - b[p])
-    const start = sorted[0][p]
-    const end = sorted.at(-1)[p] + sorted.at(-1)[s]
-    const gap = (end - start - sorted.reduce((n, el) => n + el[s], 0)) / (sorted.length - 1)
+    const sorted = els.map((el) => ({ el, b: aabb(el) })).sort((a, b) => a.b[p] - b.b[p])
+    const start = sorted[0].b[p]
+    const end = sorted.at(-1).b[p] + sorted.at(-1).b[s]
+    const gap = (end - start - sorted.reduce((n, { b }) => n + b[s], 0)) / (sorted.length - 1)
     const next = new Map()
     let cur = start
-    for (const el of sorted) {
-      next.set(el.id, Math.round(cur))
-      cur += el[s] + gap
+    for (const { el, b } of sorted) {
+      next.set(el.id, Math.round(cur + el[p] - b[p]))
+      cur += b[s] + gap
     }
     change((d) => ({ ...d, els: d.els.map((el) => (next.has(el.id) ? { ...el, [p]: next.get(el.id) } : el)) }))
   }
@@ -371,7 +488,13 @@ export default function EditorWorkspace() {
 
   const ungroup = () => {
     if (!selEls.some((el) => el.groupId)) return
-    change((d) => ({ ...d, els: d.els.map((el) => (selected.includes(el.id) ? { ...el, groupId: null } : el)) }))
+    change((d) => {
+      const els = d.els.map((el) => (selected.includes(el.id) ? { ...el, groupId: null } : el))
+      // 하나만 남은 그룹은 그룹이 아니다.
+      const count = new Map()
+      for (const el of els) if (el.groupId) count.set(el.groupId, (count.get(el.groupId) || 0) + 1)
+      return { ...d, els: els.map((el) => (el.groupId && count.get(el.groupId) < 2 ? { ...el, groupId: null } : el)) }
+    })
   }
 
   const flip = (axis) => {
@@ -394,6 +517,7 @@ export default function EditorWorkspace() {
       els: d.els.map((el) => {
         if (!selected.includes(el.id) || el.locked) return el
         const patch = Object.fromEntries(Object.entries(styleClip).filter(([k]) => k in el).map(([k, v]) => [k, structuredClone(v)]))
+        if (el.type === 'text' && patch.fill?.type === 'none') delete patch.fill // 글자가 안 보이게 되지 않도록
         return { ...el, ...patch }
       }),
     }))
@@ -427,8 +551,40 @@ export default function EditorWorkspace() {
     else setSelected(withGroups(doc.els, [id]))
   }
 
+  // 글 상자를 지금 글에 딱 맞춘다(화면에 그려진 글의 실제 크기로).
+  const fitText = (id) => {
+    const el = docRef.current?.els.find((x) => x.id === id)
+    const body = pageRef.current?.querySelector(`[data-id="${CSS.escape(id)}"] > .fx-fxwrap > .fx-text > .fx-text-body`)
+    if (!el || !body) return
+    const range = document.createRange()
+    range.selectNodeContents(body)
+    // 돌아간 글은 화면 상자가 기울어져 가로를 잴 수 없으므로 높이만 맞춘다.
+    const w = el.rot ? el.w : Math.min(el.w, Math.ceil(range.getBoundingClientRect().width / zoomRef.current) + 4)
+    const h = Math.ceil(body.offsetHeight)
+    const x = el.align === 'center' ? el.x + (el.w - w) / 2 : el.align === 'right' ? el.x + el.w - w : el.x
+    const y = el.vAlign === 'middle' ? el.y + (el.h - h) / 2 : el.vAlign === 'bottom' ? el.y + el.h - h : el.y
+    editEl(id, { x: Math.round(x), y: Math.round(y), w, h })
+  }
+
+  // 그림 요소를 두 번 누르거나 빈 자리에 파일을 놓으면 그 자리에 그림을 넣는다.
+  const pickImage = (id) => {
+    pickId.current = id
+    pickRef.current?.click()
+  }
+  const setImage = async (id, file) => {
+    try {
+      const src = await readImageFile(file, 2400, 0.92, { trim: true })
+      editEl(id, { src, placeholder: false })
+      setSelected([id])
+    } catch (err) {
+      say(err.message, 'error')
+    }
+  }
+
   const actions = {
     align,
+    fitText,
+    openInfo: () => setInfoOpen(true),
     distribute,
     duplicate,
     remove,
@@ -446,15 +602,23 @@ export default function EditorWorkspace() {
   // ── 단축키 ──
   useEffect(() => {
     const onKey = (e) => {
+      if (e.key === 'Escape' && starting && docRef.current) setStarting(false)
       if (!docRef.current || starting || exportOpen) return
-      if (isTyping(document.activeElement) || editingId) return
+      if (e.key === 'Escape' && (menu || fileOpen)) {
+        setMenu(null)
+        setFileOpen(false)
+        return
+      }
+      if (editingId || ownsKey(document.activeElement, e)) return
       const mod = e.ctrlKey || e.metaKey
-      const k = e.key.toLowerCase()
+      const k = keyOf(e)
+      if (e.key === 'Alt') e.preventDefault() // Alt+끌기 뒤에 브라우저 메뉴로 초점이 넘어가지 않게
       if (e.code === 'Space' && !mod) {
         e.preventDefault()
         if (!e.repeat) setSpaceDown(true)
         return
       }
+      if (busyRef.current) return // 끄는 중에 지우거나 되돌리면 꼬인다
       setMenu(null)
       if (mod && k === 'z') {
         e.preventDefault()
@@ -478,6 +642,7 @@ export default function EditorWorkspace() {
         else group()
       } else if (mod && k === 'a') {
         e.preventDefault()
+        setNodeEditId(null)
         setSelected(docRef.current.els.filter((el) => !el.locked && !el.hidden).map((el) => el.id))
       } else if (mod && k === 's') {
         e.preventDefault()
@@ -491,15 +656,15 @@ export default function EditorWorkspace() {
       } else if (mod && k === '0') {
         e.preventDefault()
         setFit(true)
-      } else if (mod && (k === '=' || k === '+')) {
+      } else if (mod && k === '=') {
         e.preventDefault()
         zoomBy(1.2)
       } else if (mod && k === '-') {
         e.preventDefault()
         zoomBy(1 / 1.2)
-      } else if (mod && (e.key === ']' || e.key === '[')) {
+      } else if (mod && (k === ']' || k === '[')) {
         e.preventDefault()
-        reorder(e.key === ']' ? (e.shiftKey ? 'front' : 'forward') : e.shiftKey ? 'back' : 'backward')
+        reorder(k === ']' ? (e.shiftKey ? 'front' : 'forward') : e.shiftKey ? 'back' : 'backward')
       } else if (mod && e.shiftKey && k === 'l') {
         e.preventDefault()
         toggleLock()
@@ -526,7 +691,7 @@ export default function EditorWorkspace() {
           e.preventDefault()
           setNodeEditId(selEls[0].id)
         }
-      } else if (e.key.startsWith('Arrow') && selected.length) {
+      } else if (e.key.startsWith('Arrow') && selEls.some((el) => !el.locked)) {
         e.preventDefault()
         const n = e.shiftKey ? 10 : 1
         const dx = e.key === 'ArrowLeft' ? -n : e.key === 'ArrowRight' ? n : 0
@@ -540,14 +705,15 @@ export default function EditorWorkspace() {
     }
     const onBlur = () => setSpaceDown(false)
     // 복사: 시스템 클립보드에 표시를 남겨, 나중에 밖에서 복사한 그림과 구분한다.
+    const blocked = () => isTextField(document.activeElement) || editingId || starting || exportOpen
     const onCopy = (e) => {
-      if (isTyping(document.activeElement) || editingId || !selEls.length) return
+      if (blocked() || !selEls.length) return
       copy()
       e.clipboardData?.setData('text/plain', CLIP_MARK)
       e.preventDefault()
     }
     const onCut = (e) => {
-      if (isTyping(document.activeElement) || editingId || !selEls.length) return
+      if (blocked() || !selEls.length) return
       copy()
       e.clipboardData?.setData('text/plain', CLIP_MARK)
       e.preventDefault()
@@ -555,7 +721,7 @@ export default function EditorWorkspace() {
     }
     // 붙여넣기: 그림 파일이면 그림으로, 아니면 복사해 둔 요소를
     const onPaste = (e) => {
-      if (isTyping(document.activeElement) || editingId || !docRef.current) return
+      if (blocked() || !docRef.current) return
       const file = [...(e.clipboardData?.files || [])].find((f) => f.type.startsWith('image/'))
       if (file) {
         e.preventDefault()
@@ -564,7 +730,12 @@ export default function EditorWorkspace() {
           .catch((err) => say(err.message, 'error'))
         return
       }
-      if (clipboard.current.length) {
+      // 밖에서 복사한 글이면 글자 요소로, 아니면 편집기에서 복사해 둔 요소로
+      const text = e.clipboardData?.getData('text/plain') || ''
+      if (text.trim() && text !== CLIP_MARK) {
+        e.preventDefault()
+        insert([makeElement('text', docRef.current.size, { text: text.trim().slice(0, 500) })])
+      } else if (clipboard.current.length) {
         e.preventDefault()
         pasteEls()
       }
@@ -585,9 +756,8 @@ export default function EditorWorkspace() {
     }
   })
 
-  // 손 도구·Space: 끌어서 화면 옮기기
+  // 손 도구·Space·휠 버튼: 끌어서 화면 옮기기
   const startPan = (e) => {
-    if (!panning || e.button !== 0) return
     const area = areaRef.current
     panRef.current = { x: e.clientX, y: e.clientY, sl: area.scrollLeft, st: area.scrollTop }
     area.setPointerCapture?.(e.pointerId)
@@ -611,6 +781,9 @@ export default function EditorWorkspace() {
     }
     const rect = pageRef.current?.getBoundingClientRect()
     const at = rect ? { x: (e.clientX - rect.left) / zoom, y: (e.clientY - rect.top) / zoom } : null
+    // 비어 있는 그림 자리 위에 놓으면 그 자리를 채운다.
+    const slot = at && docRef.current?.els.findLast((el) => el.type === 'image' && !el.src && !el.hidden && !el.locked && at.x > el.x && at.x < el.x + el.w && at.y > el.y && at.y < el.y + el.h)
+    if (slot) await setImage(slot.id, files.shift())
     for (const [i, file] of files.slice(0, 8).entries()) {
       try {
         await addImage(await readImageFile(file, 2400, 0.92), { at: at && { x: at.x + i * 30, y: at.y + i * 30 } })
@@ -625,6 +798,7 @@ export default function EditorWorkspace() {
     if (doc) checkpoint()
     setDocState(presetDoc(presetId, size, state))
     setSelected([])
+    setEditingId(null)
     setNodeEditId(null)
     setStarting(false)
     setFit(true)
@@ -632,7 +806,12 @@ export default function EditorWorkspace() {
 
   const changeSize = (size) => {
     if (!doc || size === doc.size) return
-    change((d) => resizeDoc(d, size))
+    // 고치지 않고 크기만 이리저리 바꿔 볼 때는 늘 처음 배치에서 계산한다(되돌아오면 원래 배치 그대로).
+    if (sizeTrip.current.last !== doc) sizeTrip.current.base = doc
+    const { base } = sizeTrip.current
+    const next = size === base.size ? base : resizeDoc(base, size)
+    sizeTrip.current.last = next
+    change(() => next)
     setFit(true)
   }
 
@@ -649,6 +828,7 @@ export default function EditorWorkspace() {
       if (docRef.current) checkpoint()
       setDocState(next)
       setSelected([])
+      setEditingId(null)
       setNodeEditId(null)
       setStarting(false)
       setFit(true)
@@ -660,18 +840,23 @@ export default function EditorWorkspace() {
   }
 
   // ── 그림으로 내보내기 ── 내보내는 동안만 자리 표시(빈 그림 칸)를 숨기고, 투명 배경이면 배경을 뺀다.
-  const renderBlob = async ({ scale = 1, transparent = false, type = 'image/png' } = {}) => {
+  // only가 있으면 그 요소들만 투명 바탕으로 그려 잘라 낸다.
+  const renderBlob = async ({ scale = 1, transparent = false, type = 'image/png', only = null } = {}) => {
     const page = pageRef.current
     const d = docRef.current
     const { w, h } = sizeOf(d.size)
     setEditingId(null)
     page.classList.add('is-exporting')
-    if (transparent) page.classList.add('is-transparent')
+    if (transparent || only) page.classList.add('is-transparent')
+    const leftOut = only ? [...page.children].filter((node) => node.dataset.id && !only.includes(node.dataset.id)) : []
+    leftOut.forEach((node) => node.classList.add('is-left-out'))
     try {
       const fontKeys = docFontKeys(d, (id) => getTemplate(id).fonts)
       const png = await renderPng(page, { width: w, height: h, pixelRatio: scale, fontKeys })
-      return await convertBlob(png, type)
+      const cut = only ? await cropBlob(png, exportBox(d.els.filter((el) => only.includes(el.id) && !el.hidden), w, h), scale) : png
+      return await convertBlob(cut, type)
     } finally {
+      leftOut.forEach((node) => node.classList.remove('is-left-out'))
       page.classList.remove('is-exporting', 'is-transparent')
     }
   }
@@ -693,14 +878,19 @@ export default function EditorWorkspace() {
   })
 
   const onContext = (e, id) => {
-    const area = areaRef.current.getBoundingClientRect()
-    setMenu({ x: Math.min(e.clientX - area.left, area.width - 220), y: Math.min(e.clientY - area.top, area.height - 320), id })
+    setMenu({ x: e.clientX, y: e.clientY, id })
   }
 
   const opt = (patch) => setToolOpts((o) => ({ ...o, ...patch }))
 
+  // 버튼을 마우스로 누른 뒤에는 초점을 놓아, 이어서 누르는 Space·Enter가 그 버튼을 또 누르지 않게 한다.
+  const releaseFocus = (e) => {
+    const el = document.activeElement
+    if (e.detail > 0 && el && (['BUTTON', 'SUMMARY'].includes(el.tagName) || el.type === 'checkbox') && e.currentTarget.contains(el)) el.blur()
+  }
+
   return (
-    <div className="fx-page-wrap">
+    <div className="fx-page-wrap" onClick={releaseFocus}>
       <div className="fx-topbar">
         <Link className="fx-back" to={MAKER_PATH}>
           ← 메이커
@@ -713,8 +903,9 @@ export default function EditorWorkspace() {
           <button type="button" className="fx-btn fx-btn--soft" onClick={() => setFileOpen((o) => !o)} aria-expanded={fileOpen}>
             파일 ▾
           </button>
+          {fileOpen && <div className="fx-menu-shade" onPointerDown={() => setFileOpen(false)} />}
           {fileOpen && (
-            <div className="fx-dropdown" onMouseLeave={() => setFileOpen(false)}>
+            <div className="fx-dropdown">
               <button type="button" onClick={() => (setStarting(true), setFileOpen(false))}>
                 새로 시작…
               </button>
@@ -774,6 +965,14 @@ export default function EditorWorkspace() {
           </button>
         </div>
         <div className="fx-top-right">
+          {doc && (
+            <span className={`fx-saved is-${saved}`} role="status" title="작업은 이 브라우저에 저장돼요. 다른 PC로 옮기려면 「파일 → 프로젝트 파일로 저장」을 쓰세요.">
+              {saved === 'saving' ? '저장 중…' : saved === 'error' ? '자동 저장 실패 · 프로젝트 파일로 저장해 주세요' : '자동 저장됨'}
+            </span>
+          )}
+          <button type="button" className={`fx-btn fx-btn--soft${infoOpen ? ' is-on' : ''}`} onClick={() => setInfoOpen((o) => !o)} aria-expanded={infoOpen}>
+            일정 내용
+          </button>
           <button type="button" className="fx-btn fx-btn--primary" onClick={() => setExportOpen(true)} disabled={!doc}>
             내보내기
           </button>
@@ -787,7 +986,7 @@ export default function EditorWorkspace() {
         </p>
       )}
 
-      <div className="fx-body">
+      <div className={`fx-body${infoOpen ? ' has-drawer' : ''}`}>
         <ToolRail
           tool={tool}
           setTool={(t) => {
@@ -803,26 +1002,29 @@ export default function EditorWorkspace() {
         <div
           className={`fx-area${panning ? ' is-panning' : ''}`}
           ref={areaRef}
-          onWheel={(e) => {
-            if (!e.ctrlKey && !e.metaKey) return
-            e.preventDefault()
-            zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1)
+          onPointerDownCapture={() => {
+            // 속성 칸에 남은 초점을 먼저 놓아야 적던 값이 확정되고, Delete·화살표가 캔버스로 간다.
+            const el = document.activeElement
+            if (el && el !== document.body && !areaRef.current.contains(el)) el.blur()
           }}
+          onMouseDown={(e) => e.button === 1 && e.preventDefault()}
           onPointerDown={(e) => {
-            setMenu(null)
-            setFileOpen(false)
-            if (panning) {
+            if ((panning && e.button === 0) || e.button === 1) {
               startPan(e)
               return
             }
-            if (e.target === e.currentTarget) {
-              setSelected([])
-              setEditingId(null)
-              setNodeEditId(null)
-            }
+            const area = e.currentTarget
+            const rect = area.getBoundingClientRect()
+            const onScrollbar = e.clientX > rect.left + area.clientWidth || e.clientY > rect.top + area.clientHeight
+            if (e.target !== area || onScrollbar || e.button !== 0) return
+            if (doc && tool === 'select') marqueeRef.current?.(e)
+            else setSelected([])
           }}
           onPointerMove={movePan}
           onPointerUp={() => {
+            panRef.current = null
+          }}
+          onPointerCancel={() => {
             panRef.current = null
           }}
           onDragOver={(e) => {
@@ -852,8 +1054,22 @@ export default function EditorWorkspace() {
               nodeEditId={nodeEditId}
               setNodeEditId={setNodeEditId}
               onContext={onContext}
+              onPickImage={pickImage}
+              busyRef={busyRef}
+              marqueeRef={marqueeRef}
             />
           )}
+          <input
+            ref={pickRef}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ''
+              if (file && pickId.current) setImage(pickId.current, file)
+            }}
+          />
           {menu && (
             <ContextMenu
               menu={menu}
@@ -863,8 +1079,8 @@ export default function EditorWorkspace() {
               grid={grid}
               close={() => setMenu(null)}
               run={{
-                copy,
-                cut: () => (copy(), remove()),
+                copy: () => (copy(), markClipboard()),
+                cut: () => (copy(), markClipboard(), remove()),
                 paste: pasteEls,
                 duplicate,
                 remove,
@@ -889,11 +1105,12 @@ export default function EditorWorkspace() {
           {doc && <Inspector doc={doc} selEls={selEls} edit={editEl} editMany={editMany} editDoc={editDoc} actions={actions} state={state} />}
           {doc && <KeysHelp />}
         </aside>
+        {infoOpen && <InfoDrawer state={state} actions={scheduleActions} storageFull={storageFull} onClose={() => setInfoOpen(false)} />}
       </div>
       <p className="fx-mobile-note">편집기는 마우스와 키보드가 있는 PC 화면에서 쓰기 가장 좋아요.</p>
 
       {starting && <StartDialog canClose={Boolean(doc)} onClose={() => setStarting(false)} onPick={start} initialSize={doc?.size || state.size} />}
-      {exportOpen && doc && <ExportDialog size={doc.size} render={renderBlob} onClose={() => setExportOpen(false)} say={say} />}
+      {exportOpen && doc && <ExportDialog size={doc.size} picked={selEls.filter((el) => !el.hidden).map((el) => el.id)} render={renderBlob} onClose={() => setExportOpen(false)} say={say} />}
     </div>
   )
 }
@@ -1005,6 +1222,25 @@ function OptionsBar({ tool, opts, opt, grid, setGrid }) {
 }
 
 function ContextMenu({ menu, selEls, hasClip, hasStyle, grid, close, run }) {
+  const ref = useRef(null)
+  const [pos, setPos] = useState(null)
+  // 누른 자리에 띄우되 화면 밖으로 나가면 안쪽으로 당긴다.
+  useLayoutEffect(() => {
+    const { offsetWidth: w, offsetHeight: h } = ref.current
+    setPos({ left: Math.max(8, Math.min(menu.x, window.innerWidth - w - 8)), top: Math.max(8, Math.min(menu.y, window.innerHeight - h - 8)) })
+  }, [menu])
+  // 메뉴 바깥 어디를 누르거나 굴려도 닫는다.
+  useEffect(() => {
+    const away = (e) => !ref.current?.contains(e.target) && close()
+    window.addEventListener('pointerdown', away, true)
+    window.addEventListener('wheel', away, { passive: true })
+    window.addEventListener('resize', close)
+    return () => {
+      window.removeEventListener('pointerdown', away, true)
+      window.removeEventListener('wheel', away)
+      window.removeEventListener('resize', close)
+    }
+  })
   const one = selEls.length === 1 ? selEls[0] : null
   const grouped = selEls.some((el) => el.groupId)
   const item = (label, fn, key, disabled = false) => (
@@ -1021,7 +1257,7 @@ function ContextMenu({ menu, selEls, hasClip, hasStyle, grid, close, run }) {
     </button>
   )
   return (
-    <div className="fx-ctx" style={{ left: menu.x, top: menu.y }} onPointerDown={(e) => e.stopPropagation()} onContextMenu={(e) => e.preventDefault()} role="menu">
+    <div ref={ref} className="fx-ctx" style={pos ?? { left: menu.x, top: menu.y, visibility: 'hidden' }} onPointerDown={(e) => e.stopPropagation()} onContextMenu={(e) => e.preventDefault()} role="menu">
       {menu.id && selEls.length ? (
         <>
           {one?.type === 'text' && item('글자 고치기', run.editText, 'Enter')}
@@ -1059,7 +1295,8 @@ function ContextMenu({ menu, selEls, hasClip, hasStyle, grid, close, run }) {
   )
 }
 
-function ExportDialog({ size, render, onClose, say }) {
+function ExportDialog({ size, picked, render, onClose, say }) {
+  const [onlyPicked, setOnlyPicked] = useState(false)
   const [format, setFormat] = useState('png')
   const [scale, setScale] = useState(1)
   const [transparent, setTransparent] = useState(false)
@@ -1067,7 +1304,8 @@ function ExportDialog({ size, render, onClose, say }) {
   const { w, h } = sizeOf(size)
   const [, , type] = FORMATS.find(([id]) => id === format)
   const canTransparent = format !== 'jpg'
-  const opts = { scale, type, transparent: canTransparent && transparent }
+  const only = onlyPicked && picked.length ? picked : null // 고른 요소만(투명 바탕으로 잘라서)
+  const opts = { scale, type, transparent: canTransparent && transparent, only }
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
@@ -1079,7 +1317,7 @@ function ExportDialog({ size, render, onClose, say }) {
     setBusy('save')
     try {
       const blob = await render(opts)
-      downloadBlob(blob, `방송일정표-편집기-${size}${scale > 1 ? `@${scale}x` : ''}.${format}`)
+      downloadBlob(blob, `방송일정표-${only ? '고른요소' : `편집기-${size}`}${scale > 1 ? `@${scale}x` : ''}.${format}`)
       say(`${format.toUpperCase()}로 저장했어요.`)
       onClose()
     } catch (err) {
@@ -1122,13 +1360,26 @@ function ExportDialog({ size, render, onClose, say }) {
           <div className="fx-seg" role="radiogroup" aria-label="배율">
             {[1, 2, 3].map((n) => (
               <button key={n} type="button" role="radio" aria-checked={scale === n} className={scale === n ? 'is-on' : ''} onClick={() => setScale(n)}>
-                {n}배 <small>{w * n}×{h * n}</small>
+                {n}배 {!only && <small>{w * n}×{h * n}</small>}
               </button>
             ))}
           </div>
         </div>
-        <label className={`fx-check${canTransparent ? '' : ' is-disabled'}`}>
-          <input type="checkbox" checked={canTransparent && transparent} disabled={!canTransparent} onChange={(e) => setTransparent(e.target.checked)} /> 배경 투명하게
+        {picked.length > 0 && (
+          <div className="fx-export-row">
+            <span>범위</span>
+            <div className="fx-seg" role="radiogroup" aria-label="범위">
+              <button type="button" role="radio" aria-checked={!onlyPicked} className={onlyPicked ? '' : 'is-on'} onClick={() => setOnlyPicked(false)}>
+                전체 그림
+              </button>
+              <button type="button" role="radio" aria-checked={onlyPicked} className={onlyPicked ? 'is-on' : ''} onClick={() => setOnlyPicked(true)}>
+                고른 요소만 <small>{picked.length}개</small>
+              </button>
+            </div>
+          </div>
+        )}
+        <label className={`fx-check${canTransparent && !only ? '' : ' is-disabled'}`}>
+          <input type="checkbox" checked={canTransparent && (transparent || Boolean(only))} disabled={!canTransparent || Boolean(only)} onChange={(e) => setTransparent(e.target.checked)} /> 배경 투명하게
           {!canTransparent && <small>(JPG는 투명 배경이 없어요)</small>}
         </label>
         <p className="fx-start-lead">
@@ -1162,7 +1413,7 @@ function KeysHelp() {
           <kbd>V</kbd> 고르기 · <kbd>H</kbd> 손 · <kbd>T</kbd> 글자 · <kbd>R</kbd> 사각형 · <kbd>O</kbd> 원 · <kbd>U</kbd> 도형 · <kbd>L</kbd> 선 · <kbd>P</kbd> 펜 · <kbd>B</kbd> 붓
         </li>
         <li>
-          <kbd>Space</kbd>+끌기 화면 옮기기 · <kbd>Ctrl</kbd>+휠 확대 · <kbd>Ctrl</kbd>+<kbd>0</kbd> 맞추기
+          <kbd>Space</kbd>+끌기(또는 휠 버튼) 화면 옮기기 · <kbd>Ctrl</kbd>+휠 커서 자리 확대 · <kbd>Ctrl</kbd>+<kbd>0</kbd> 맞추기
         </li>
         <li>
           <kbd>Ctrl</kbd>+<kbd>Z</kbd> 실행 취소 · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> 다시
@@ -1180,13 +1431,39 @@ function KeysHelp() {
           <kbd>Ctrl</kbd>+<kbd>]</kbd>/<kbd>[</kbd> 앞·뒤로 (<kbd>Shift</kbd> 맨 앞·뒤) · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> 잠금
         </li>
         <li>
-          끌 때 <kbd>Shift</kbd> 한 방향 · <kbd>Alt</kbd> 복제 · 크기 조절 중 <kbd>Shift</kbd> 비율 · 글자는 <kbd>Alt</kbd>로 크기까지
+          끌 때 <kbd>Shift</kbd> 한 방향 · <kbd>Alt</kbd> 복제 · 크기 조절 중 <kbd>Shift</kbd> 비율, <kbd>Alt</kbd> 가운데 기준, <kbd>Ctrl</kbd> 맞춤선 끄기 · 글자는 <kbd>Alt</kbd>로 크기까지
         </li>
         <li>
           <kbd>Ctrl</kbd>+<kbd>S</kbd> 프로젝트 저장 · <kbd>Ctrl</kbd>+<kbd>E</kbd> 내보내기 · <kbd>Ctrl</kbd>+<kbd>'</kbd> 격자
         </li>
       </ul>
     </details>
+  )
+}
+
+// 일정 내용(메이커와 같은 값)을 편집기 안에서 바로 고치는 칸
+function InfoDrawer({ state, actions, storageFull, onClose }) {
+  const [tab, setTab] = useState('schedule')
+  return (
+    <aside className="fx-drawer" aria-label="일정 내용">
+      <div className="fx-drawer-head">
+        <div className="fx-seg" role="tablist" aria-label="일정 내용">
+          {[
+            ['schedule', '일정'],
+            ['info', '정보'],
+          ].map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : ''} onClick={() => setTab(id)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="fx-iconbtn" onClick={onClose} aria-label="닫기">
+          ×
+        </button>
+      </div>
+      <p className="fx-tip">메이커와 같은 내용이에요. 고치면 캔버스에 바로 보여요.</p>
+      {tab === 'schedule' ? <SchedulePanel state={state} actions={actions} /> : <InfoPanel state={state} actions={actions} storageFull={storageFull} />}
+    </aside>
   )
 }
 

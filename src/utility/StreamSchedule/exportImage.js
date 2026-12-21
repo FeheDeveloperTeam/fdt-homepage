@@ -58,7 +58,8 @@ function withExactStyles(run) {
             const value = target.getPropertyValue(name)
             text += `${name}:${SIZE_PROPS.test(name) ? exactSize(value) : value}${priority ? ' !important' : ''};`
           }
-          if (keepOneLine) text += 'white-space:nowrap;'
+          // 띄어쓰기를 여러 칸 넣은 글(pre-wrap)은 pre로 묶어야 저장본에서 한 칸으로 줄지 않는다.
+          if (keepOneLine) text += `white-space:${cs.whiteSpace.includes('pre') ? 'pre' : 'nowrap'};`
           if (keepOneRow) text += 'flex-wrap:nowrap;'
           return text
         }

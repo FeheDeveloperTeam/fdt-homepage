@@ -1,7 +1,7 @@
 import ScheduleImage from '../templates/ScheduleImage'
 import { sizeOf } from '../scheduleData'
 import { ICONS, fontOf, resolveTokens, textStyle } from './editorDoc'
-import { cssPaint, dashArray, filterOf, gradientVector, innerShadowOf, svgPaint } from './paint'
+import { capFor, cssPaint, dashArray, filterOf, gradientVector, innerShadowOf, svgPaint } from './paint'
 import { maskUrl, pathD, shapePath } from './shapes'
 
 // 요소 하나의 겉모습. 편집 화면과 PNG 저장이 같은 그림을 쓰도록 상호작용은 넣지 않는다.
@@ -24,6 +24,29 @@ export function GradientDef({ id, paint }) {
   )
 }
 
+// 일정이 많은 날도 칸 밖으로 잘리지 않게, 가장 빽빽한 날이 들어갈 만큼 글자를 줄이는 비율(0.4~1)
+const widthEm = (text) => [...text].reduce((n, ch) => n + (ch === ' ' ? 0.3 : /[\u1100-\uffdc]/.test(ch) ? 0.92 : 0.62), 0)
+function fitScale(el, days) {
+  if (el.autoFit === false) return 1
+  const grid = el.layout === 'grid'
+  const rows = grid ? Math.ceil(days.length / el.columns) : days.length
+  const cellH = (el.h - el.gap * (rows - 1)) / rows
+  const cellW = grid ? (el.w - el.gap * (el.columns - 1)) / el.columns : el.w
+  const need = (k) => {
+    const em = el.size * k
+    const inner = Math.max(1, cellW / em - 1.6)
+    const heights = days.map((d) => {
+      const n = Math.max(1, d.events.length)
+      if (!grid) return 0.7 + Math.max(el.showDate ? 2.1 : 1.3, n * 1.25 + (n - 1) * 0.15)
+      const events = d.events.reduce((sum, e) => sum + (e.time ? 1.35 : 0) + Math.ceil(widthEm(e.title) / inner + 0.04) * 1.25 + (el.showTags && e.tagLabel ? 1.15 : 0), 0)
+      return 1.6 + 1.45 + 0.5 + Math.max(1.25, events + (n - 1) * 0.15)
+    })
+    return Math.max(...heights) * em
+  }
+  for (let k = 1; k > 0.4; k -= 0.04) if (need(k) <= cellH) return k
+  return 0.4
+}
+
 function ScheduleBlock({ el, state, view }) {
   const font = fontOf(el.font)
   const grid = el.layout === 'grid'
@@ -33,14 +56,14 @@ function ScheduleBlock({ el, state, view }) {
       className={`fx-sched is-${el.layout}`}
       style={{
         fontFamily: font.family,
-        fontSize: el.size,
+        fontSize: Math.round(el.size * fitScale(el, days) * 10) / 10,
         color: el.color,
         gap: el.gap,
         '--ed-accent': el.accent,
         '--ed-muted': el.muted,
         '--ed-card': el.cardBg,
         '--ed-radius': `${el.radius}px`,
-        ...(grid ? { gridTemplateColumns: `repeat(${el.columns}, minmax(0, 1fr))` } : { gridTemplateRows: `repeat(${days.length}, minmax(0, 1fr))` }),
+        ...(grid ? { gridTemplateColumns: `repeat(${el.columns}, minmax(0, 1fr))`, gridAutoRows: 'minmax(0, 1fr)' } : { gridTemplateRows: `repeat(${days.length}, minmax(0, 1fr))` }),
       }}
     >
       {days.map((d) => (
@@ -92,7 +115,7 @@ function CurvedText({ el, text }) {
       <text
         fill={paint.fill}
         stroke={el.stroke.width > 0 ? el.stroke.color : undefined}
-        strokeWidth={el.stroke.width > 0 ? el.stroke.width * 2 : undefined}
+        strokeWidth={el.stroke.width > 0 ? el.stroke.width : undefined}
         strokeLinejoin="round"
         paintOrder="stroke fill"
         textAnchor={anchor[0]}
@@ -114,17 +137,29 @@ function TextView({ el, state, view, editing }) {
   const gradient = el.fill.type !== 'solid' && el.fill.type !== 'none'
   const useGradient = gradient && !el.hl.on
   const ink = el.fill.type === 'none' ? 'transparent' : gradient ? (useGradient ? 'transparent' : el.fill.stops[0].c) : el.fill.color
+  // 그라데이션 글자는 글자 자체가 투명하고 배경이 비쳐 보이는 것이라, 외곽선을 같이 그리면 안쪽까지 덮인다.
+  // 외곽선만 그린 글자를 뒤에 한 겹 더 깐다.
+  const outlineBehind = useGradient && el.stroke.width > 0
   return (
     <div
       className={`fx-text is-v-${el.vAlign}`}
       style={{ ...textStyle(el), visibility: editing ? 'hidden' : undefined }}
     >
+      {outlineBehind && (
+        <div className="fx-text-outline" aria-hidden="true">
+          <div className={`fx-text is-v-${el.vAlign}`}>
+            <div className="fx-text-body" style={{ color: el.stroke.color, WebkitTextStroke: `${el.stroke.width}px ${el.stroke.color}` }}>
+              {text}
+            </div>
+          </div>
+        </div>
+      )}
       <div
         className="fx-text-body"
         style={{
           color: ink,
           ...(useGradient ? { backgroundImage: cssPaint(el.fill), WebkitBackgroundClip: 'text', backgroundClip: 'text' } : null),
-          WebkitTextStroke: el.stroke.width > 0 ? `${el.stroke.width}px ${el.stroke.color}` : undefined,
+          WebkitTextStroke: el.stroke.width > 0 && !outlineBehind ? `${el.stroke.width}px ${el.stroke.color}` : undefined,
           paintOrder: 'stroke fill',
         }}
       >
@@ -159,7 +194,7 @@ function SvgShape({ el, d, evenOdd = false, viewBox, preserve }) {
         strokeWidth={sw > 0 ? sw : undefined}
         strokeDasharray={sw > 0 ? dashArray(el.stroke.dash, sw) : undefined}
         strokeLinejoin={el.stroke?.join || 'round'}
-        strokeLinecap={el.cap || 'round'}
+        strokeLinecap={capFor(el.stroke?.dash, el.cap)}
         vectorEffect={preserve === 'none' ? 'non-scaling-stroke' : undefined}
       />
     </svg>
@@ -186,7 +221,7 @@ function LineView({ el }) {
   const x2 = el.endCap === 'arrow' ? w - size * 1.05 : el.endCap === 'dot' ? w - size * 0.45 : w
   return (
     <svg className="fx-svg" viewBox={`0 0 ${w} ${h}`} width="100%" height="100%" overflow="visible">
-      <line x1={x1} y1={y} x2={x2} y2={y} stroke={el.stroke.color} strokeWidth={sw} strokeLinecap={el.cap} strokeDasharray={dashArray(el.stroke.dash, sw)} />
+      <line x1={x1} y1={y} x2={x2} y2={y} stroke={el.stroke.color} strokeWidth={sw} strokeLinecap={capFor(el.stroke.dash, el.cap)} strokeDasharray={dashArray(el.stroke.dash, sw)} />
       {capShape(el.startCap, 0, y, -1, size, el.stroke.color)}
       {capShape(el.endCap, w, y, 1, size, el.stroke.color)}
     </svg>
@@ -196,9 +231,9 @@ function LineView({ el }) {
 function ImageView({ el }) {
   if (!el.src) {
     return (
-      <div className="fx-placeholder">
+      <div className="fx-placeholder" style={{ fontSize: Math.max(10, Math.min(40, el.w / 9, el.h / 4)) }}>
         <span>{el.placeholder ? '자캐·그림 자리' : '그림'}</span>
-        <small>오른쪽 「그림 올리기」</small>
+        {el.h > 140 && <small>두 번 눌러 그림 올리기</small>}
       </div>
     )
   }
@@ -264,7 +299,7 @@ function Content({ el, state, view, docSize, editing }) {
       return (
         <div className="fx-tpl" style={{ borderRadius: el.radius }}>
           <div style={{ transform: `scale(${el.w / sz.w}, ${el.h / sz.h})`, transformOrigin: '0 0' }}>
-            <ScheduleImage state={{ ...state, char: '', charSlot: false }} templateId={el.templateId} size={docSize} />
+            <ScheduleImage state={el.showChar && state.char ? state : { ...state, char: '', charSlot: false }} templateId={el.templateId} size={docSize} />
           </div>
         </div>
       )

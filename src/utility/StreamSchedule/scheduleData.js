@@ -333,7 +333,7 @@ export function readImageFile(file, maxSide, quality = 0.86, { trim = false } = 
       canvas.getContext('2d').drawImage(img, box.x, box.y, box.w, box.h, 0, 0, w, h)
       URL.revokeObjectURL(url)
       // 투명 배경 PNG(로고 등)는 PNG로 두고, 나머지는 JPEG로 줄인다.
-      const keepAlpha = file.type === 'image/png' || file.type === 'image/webp' || file.type === 'image/gif'
+      const keepAlpha = ['image/png', 'image/webp', 'image/gif', 'image/svg+xml', 'image/avif'].includes(file.type)
       resolve(canvas.toDataURL(keepAlpha ? 'image/png' : 'image/jpeg', quality))
     }
     img.onerror = () => {

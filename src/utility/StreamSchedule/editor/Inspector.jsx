@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { readImageFile } from '../scheduleData'
 import { CATEGORIES, templatesOf } from '../templates/registry'
 import { EDITOR_FONTS, FONT_GROUPS, ICONS, TOKENS } from './editorDoc'
-import { ADJ_FIELDS, ADJ_PRESETS, BLEND_MODES, DEFAULT_ADJ, cssPaint } from './paint'
+import { ADJ_FIELDS, ADJ_PRESETS, BLEND_MODES, DEFAULT_ADJ, cssPaint, isColor } from './paint'
 import { MASKS, SHAPE_KINDS, shapePath } from './shapes'
 
 // 오른쪽 속성 칸. 고른 요소가 없으면 배경, 하나면 그 요소, 여러 개면 정렬·그룹·공통 속성.
@@ -10,13 +10,16 @@ import { MASKS, SHAPE_KINDS, shapePath } from './shapes'
 // ── 색 도우미 ──
 const toHex = (value) => {
   const v = String(value || '')
-  if (/^#[0-9a-f]{6}$/i.test(v)) return v
-  if (/^#[0-9a-f]{3}$/i.test(v)) return `#${v.slice(1).replace(/./g, (x) => x + x)}`
+  if (/^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(v)) return v.slice(0, 7)
+  if (/^#[0-9a-f]{3,4}$/i.test(v)) return `#${v.slice(1, 4).replace(/./g, (x) => x + x)}`
   const m = v.match(/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/)
   if (m) return `#${[m[1], m[2], m[3]].map((n) => Number(n).toString(16).padStart(2, '0')).join('')}`
   return '#000000'
 }
 const alphaOf = (value) => {
+  if (value === 'transparent') return 0
+  const h = /^#(?:[0-9a-f]{3}([0-9a-f])|[0-9a-f]{6}([0-9a-f]{2}))$/i.exec(String(value || ''))
+  if (h) return Math.round((parseInt(h[1] ? h[1] + h[1] : h[2], 16) / 255) * 100)
   const m = String(value || '').match(/rgba\([^)]*,\s*([\d.]+)\)/)
   return m ? Math.round(Number(m[1]) * 100) : 100
 }
@@ -45,19 +48,40 @@ const rememberColor = (c) => {
 }
 
 // ── 입력 부품 ──
-function Num({ label, value, onChange, min = -99999, max = 99999, step = 1, suffix }) {
+// 적는 동안은 적은 글자를 그대로 두고, 범위에 드는 값만 바로 반영한다(「120」을 적는 중의 「1」이 최솟값으로 튀지 않게).
+// 나가거나 Enter를 누르면 범위에 맞춰 확정한다. live=false면 확정할 때만 반영한다.
+function Num({ label, value, onChange, min = -99999, max = 99999, step = 1, suffix, live = true }) {
+  const [draft, setDraft] = useState(null)
+  const shown = Number.isFinite(value) ? Math.round(value * 10) / 10 : 0
+  const send = (n) => {
+    if (n !== shown) onChange(n)
+  }
+  const commit = () => {
+    if (draft !== null && draft.trim() !== '' && Number.isFinite(Number(draft))) send(Math.min(max, Math.max(min, Number(draft))))
+    setDraft(null)
+  }
   return (
     <label className="fx-num">
       <span>{label}</span>
       <input
         type="number"
-        value={Number.isFinite(value) ? Math.round(value * 10) / 10 : 0}
+        value={draft ?? shown}
         min={min}
         max={max}
         step={step}
         onChange={(e) => {
-          const n = Number(e.target.value)
-          if (Number.isFinite(n)) onChange(Math.min(max, Math.max(min, n)))
+          const raw = e.target.value
+          const typed = Boolean(e.nativeEvent.inputType) // 위아래 화살표로 바꾼 값은 inputType이 없다
+          setDraft(typed ? raw : null)
+          const n = Number(raw)
+          if ((live || !typed) && raw !== '' && n >= min && n <= max) send(n)
+        }}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' && e.key !== 'Escape') return
+          e.stopPropagation()
+          if (e.key === 'Enter') e.currentTarget.blur()
+          else setDraft(null)
         }}
       />
       {suffix && <em>{suffix}</em>}
@@ -78,6 +102,17 @@ function Range({ label, value, onChange, min, max, step = 1, suffix = '' }) {
 
 function ColorField({ label, value, onChange, alpha = true }) {
   const [open, setOpen] = useState(false)
+  const [draft, setDraft] = useState(null) // 적는 중인 색(올바른 색이 될 때만 반영한다)
+  const typeColor = (raw) => {
+    setDraft(raw)
+    const v = raw.trim()
+    const c = /^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) ? `#${v}` : v
+    if (isColor(c)) onChange(c)
+  }
+  const endTyping = () => {
+    if (draft !== null && isColor(value)) rememberColor(value)
+    setDraft(null)
+  }
   const hex = toHex(value)
   const a = alphaOf(value)
   const pick = (c) => {
@@ -90,7 +125,21 @@ function ColorField({ label, value, onChange, alpha = true }) {
       <div className="fx-color">
         {label && <span>{label}</span>}
         <button type="button" className="fx-chip" style={{ '--c': value || 'transparent' }} onClick={() => setOpen((o) => !o)} aria-label={`${label || '색'} 고르기`} />
-        <input className="fx-hex" type="text" value={value || ''} maxLength={30} onChange={(e) => onChange(e.target.value)} onBlur={(e) => e.target.value && rememberColor(e.target.value)} />
+        <input
+          className="fx-hex"
+          type="text"
+          value={draft ?? value ?? ''}
+          maxLength={30}
+          spellCheck="false"
+          aria-label={`${label || '색'} 값`}
+          onChange={(e) => typeColor(e.target.value)}
+          onBlur={endTyping}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter') return
+            e.stopPropagation()
+            e.currentTarget.blur()
+          }}
+        />
         {eyedropper && (
           <button
             type="button"
@@ -119,7 +168,7 @@ function ColorField({ label, value, onChange, alpha = true }) {
             {alpha && (
               <label className="fx-range fx-range--inline">
                 <span>
-                  투명도 <b>{a}%</b>
+                  불투명도 <b>{a}%</b>
                 </span>
                 <input type="range" min={0} max={100} value={a} onChange={(e) => onChange(rgba(hex, Number(e.target.value)))} />
               </label>
@@ -185,10 +234,13 @@ function ImageButton({ label, onPick, maxSide = 2000, trim = false }) {
   )
 }
 
-function Section({ title, children, open = true, badge }) {
+// 접고 편 상태는 사용자가 누른 대로 기억한다(값이 바뀌었다고 저절로 접히지 않게).
+const sectionChoice = new Map()
+function Section({ title, id = title, children, open = true, badge }) {
+  const [isOpen, setOpen] = useState(() => sectionChoice.get(id) ?? open)
   return (
-    <details className="fx-sec" open={open}>
-      <summary>
+    <details className="fx-sec" open={isOpen} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary onClick={() => sectionChoice.set(id, !isOpen)}>
         {title}
         {badge && <em>{badge}</em>}
       </summary>
@@ -200,14 +252,34 @@ function Section({ title, children, open = true, badge }) {
 // 칠: 없음·단색·선형·원형 그라데이션, 색 멈춤점 2~6개
 function PaintField({ value, onChange, allowNone = true }) {
   const p = value
-  const set = (patch, key) => onChange({ ...p, ...patch }, key)
+  // 단색의 색과 그라데이션 첫 색을 같이 맞춰 둬서, 「없음」이나 다른 종류로 갔다 와도 고른 색이 남는다.
+  const set = (patch, key) => {
+    const next = { ...p, ...patch }
+    if (patch.color) next.stops = next.stops.map((s, i) => (i === 0 ? { ...s, c: patch.color } : s))
+    else if (patch.stops) next.color = [...next.stops].sort((a, b) => a.p - b.p)[0].c
+    onChange(next, key)
+  }
+  const setType = (type) => {
+    if (type === p.type) return
+    set(p.type === 'solid' || p.type === 'none' ? { type, color: p.color } : { type, stops: p.stops })
+  }
+  // 새 색은 가장 넓게 빈 곳 가운데에, 양옆 색을 섞어서 넣는다.
+  const addStop = () => {
+    const s = [...p.stops].sort((a, b) => a.p - b.p)
+    let at = 0
+    for (let i = 1; i < s.length - 1; i++) if (s[i + 1].p - s[i].p > s[at + 1].p - s[at].p) at = i
+    const [x, y] = [s[at], s[at + 1]].map((q) => parseInt(toHex(q.c).slice(1), 16))
+    const mix = [16, 8, 0].map((n) => Math.round((((x >> n) & 255) + ((y >> n) & 255)) / 2).toString(16).padStart(2, '0')).join('')
+    s.splice(at + 1, 0, { c: `#${mix}`, p: Math.round((s[at].p + s[at + 1].p) / 2) })
+    set({ stops: s })
+  }
   const setStop = (i, patch, key) => set({ stops: p.stops.map((s, j) => (j === i ? { ...s, ...patch } : s)) }, key)
   return (
     <div className="fx-paint">
       <Seg
         label="칠 종류"
         value={p.type}
-        onChange={(type) => set(type === 'solid' ? { type, color: p.type === 'solid' ? p.color : p.stops[0].c } : type === 'none' ? { type } : { type, stops: p.type === 'solid' ? [{ c: p.color, p: 0 }, { c: p.stops[1]?.c || '#ffffff', p: 100 }] : p.stops })}
+        onChange={setType}
         options={[...(allowNone ? [['none', '없음']] : []), ['solid', '단색'], ['linear', '선형'], ['radial', '원형']]}
       />
       {p.type === 'solid' && <ColorField value={p.color} onChange={(color) => set({ color }, 'fill')} />}
@@ -227,7 +299,7 @@ function PaintField({ value, onChange, allowNone = true }) {
           ))}
           <div className="fx-row">
             {p.stops.length < 6 && (
-              <button type="button" className="fx-mini" onClick={() => set({ stops: [...p.stops, { c: '#ffffff', p: 50 }].sort((a, b) => a.p - b.p) })}>
+              <button type="button" className="fx-mini" onClick={addStop}>
                 + 색 더하기
               </button>
             )}
@@ -424,7 +496,7 @@ export default function Inspector({ doc, selEls, edit, editMany, editDoc, action
   }
 
   const align = (
-    <Section title={selEls.length > 1 ? `${selEls.length}개 정렬` : '캔버스에 맞추기'}>
+    <Section id="align" title={selEls.length > 1 ? `${selEls.length}개 정렬` : '캔버스에 맞추기'}>
       <div className="fx-icons-row">
         {ALIGNS.map(([key, label, d]) => (
           <button key={key} type="button" className="fx-iconbtn" title={label} aria-label={label} onClick={() => actions.align(key)}>
@@ -460,7 +532,7 @@ export default function Inspector({ doc, selEls, edit, editMany, editDoc, action
     const grouped = selEls.every((el) => el.groupId && el.groupId === selEls[0].groupId)
     const first = selEls[0]
     return (
-      <div className="fx-inspector">
+      <div className="fx-inspector" key="many">
         {align}
         <Section title="함께 바꾸기">
           <div className="fx-row">
@@ -495,13 +567,13 @@ export default function Inspector({ doc, selEls, edit, editMany, editDoc, action
   const set = (patch, key) => edit(el.id, patch, key)
 
   return (
-    <div className="fx-inspector">
+    <div className="fx-inspector" key={el.id}>
       <Section title="위치·크기">
         <div className="fx-grid2">
           <Num label="X" value={el.x} onChange={(x) => set({ x }, 'x')} />
           <Num label="Y" value={el.y} onChange={(y) => set({ y }, 'y')} />
-          <Num label="너비" value={el.w} min={4} onChange={(w) => set(el.type === 'template' || el.lockRatio ? { w, h: Math.round((w / el.w) * el.h) } : { w }, 'w')} />
-          <Num label="높이" value={el.h} min={4} onChange={(h) => set(el.type === 'template' || el.lockRatio ? { h, w: Math.round((h / el.h) * el.w) } : { h }, 'h')} />
+          <Num label="너비" value={el.w} min={4} live={false} onChange={(w) => set(el.type === 'template' || el.lockRatio ? { w, h: Math.round((w / el.w) * el.h) } : { w }, 'w')} />
+          <Num label="높이" value={el.h} min={4} live={false} onChange={(h) => set(el.type === 'template' || el.lockRatio ? { h, w: Math.round((h / el.h) * el.w) } : { h }, 'h')} />
           <Num label="회전" value={el.rot} min={-180} max={180} suffix="°" onChange={(rot) => set({ rot }, 'rot')} />
         </div>
         <div className="fx-row">
@@ -578,6 +650,9 @@ export default function Inspector({ doc, selEls, edit, editMany, editDoc, action
               ['bottom', '아래'],
             ]}
           />
+          <button type="button" className="fx-btn fx-btn--soft" onClick={() => actions.fitText(el.id)} disabled={Boolean(el.curve)}>
+            상자를 글에 맞추기
+          </button>
           <Range label="줄 간격" value={el.lineHeight} min={60} max={240} suffix="%" onChange={(lineHeight) => set({ lineHeight }, 'lh')} />
           <Range label="자간" value={el.letterSpacing} min={-20} max={80} onChange={(letterSpacing) => set({ letterSpacing }, 'ls')} />
           <Range label="휘어 쓰기(한 줄)" value={el.curve} min={-100} max={100} onChange={(curve) => set({ curve }, 'curve')} />
@@ -634,7 +709,7 @@ export default function Inspector({ doc, selEls, edit, editMany, editDoc, action
 
       {['rect', 'ellipse', 'shape', 'icon', 'path', 'line'].includes(el.type) && (
         <Section title={el.type === 'line' || el.type === 'path' ? '선' : '테두리(선)'}>
-          <StrokeField value={el.stroke} max={el.type === 'icon' ? 6 : 80} dash={el.type !== 'icon'} onChange={(stroke, key) => set({ stroke }, key)} />
+          <StrokeField value={el.stroke} max={el.type === 'icon' ? 40 : 80} dash={el.type !== 'icon'} onChange={(stroke, key) => set({ stroke }, key)} />
           {(el.type === 'line' || el.type === 'path') && (
             <Seg
               label="선 끝"
@@ -675,7 +750,7 @@ export default function Inspector({ doc, selEls, edit, editMany, editDoc, action
               <button type="button" className="fx-btn fx-btn--soft" onClick={() => actions.editNodes(el.id)}>
                 ✎ 점 편집 (두 번 누르기)
               </button>
-              <p className="fx-tip">점 편집: 점을 끌어 옮기고, 손잡이로 곡선을 바꿔요(Alt는 손잡이 따로). 점을 두 번 누르면 곡선↔꺾인 점, Delete로 점 지우기, Esc로 끝.</p>
+              <p className="fx-tip">점 편집: 점을 끌어 옮기고, 손잡이로 곡선을 바꿔요(Alt는 손잡이 따로). 선 가운데 작은 점을 누르면 점이 하나 늘고, 점을 두 번 누르면 곡선↔꺾인 점, Delete로 점 지우기, Esc로 끝.</p>
             </>
           )}
         </Section>
@@ -733,7 +808,10 @@ export default function Inspector({ doc, selEls, edit, editMany, editDoc, action
 
       {el.type === 'schedule' && (
         <Section title="주간 일정">
-          <p className="fx-tip">일정 내용은 메이커의 「일정」 탭에 적은 것이 그대로 들어와요.</p>
+          <button type="button" className="fx-btn fx-btn--soft" onClick={actions.openInfo}>
+            일정 내용 고치기
+          </button>
+          <Check label="칸에 맞게 글자 줄이기" checked={el.autoFit !== false} onChange={(autoFit) => set({ autoFit })} />
           <Seg
             label="모양"
             value={el.layout}
@@ -773,6 +851,7 @@ export default function Inspector({ doc, selEls, edit, editMany, editDoc, action
               ))}
             </select>
           </label>
+          {state.char && <Check label="메이커의 자캐 함께 보이기" checked={el.showChar} onChange={(showChar) => set({ showChar })} />}
           <Range label="모서리 둥글기" value={el.radius} min={0} max={160} onChange={(radius) => set({ radius }, 'radius')} />
           <p className="fx-tip">비율은 출력 크기와 같게 유지돼요. 잠금을 풀면 크기·위치를 바꿀 수 있어요.</p>
         </Section>

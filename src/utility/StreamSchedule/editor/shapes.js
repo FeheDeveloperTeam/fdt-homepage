@@ -139,6 +139,33 @@ export function fitPath(absPts, minSize = 4) {
   return { x: x0, y: y0, w, h, pts }
 }
 
+// 점 index 뒤의 선 한가운데에 점 하나를 끼운다(모양은 그대로, 곡선은 드 카스텔조로 나눔).
+export function insertPoint(pts, index) {
+  const a = pts[index]
+  const bi = (index + 1) % pts.length
+  const b = pts[bi]
+  const mid = (p, q) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 })
+  const curved = a.ox !== undefined || b.ix !== undefined
+  const c1 = { x: a.ox ?? a.x, y: a.oy ?? a.y }
+  const c2 = { x: b.ix ?? b.x, y: b.iy ?? b.y }
+  const [p01, p12, p23] = [mid(a, c1), mid(c1, c2), mid(c2, b)]
+  const [l, r] = [mid(p01, p12), mid(p12, p23)]
+  const m = mid(l, r)
+  const out = pts.map((p, i) => {
+    if (!curved) return p
+    if (i === index) return { ...p, ox: p01.x, oy: p01.y }
+    if (i === bi) return { ...p, ix: p23.x, iy: p23.y }
+    return p
+  })
+  out.splice(index + 1, 0, curved ? { x: m.x, y: m.y, ix: l.x, iy: l.y, ox: r.x, oy: r.y } : mid(a, b))
+  return out
+}
+// 그 선의 한가운데 자리(점 끼우기 손잡이를 둘 곳)
+export function segmentMid(pts, index) {
+  const p = insertPoint(pts, index)[index + 1]
+  return { x: p.x, y: p.y }
+}
+
 // 붓으로 그린 점을 줄이고(Ramer–Douglas–Peucker) 부드러운 곡선 손잡이(Catmull-Rom)를 붙인다.
 function simplify(points, eps) {
   if (points.length < 3) return points

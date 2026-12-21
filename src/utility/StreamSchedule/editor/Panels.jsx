@@ -138,7 +138,9 @@ export function Toolbox({ add, hasChar }) {
 export function Layers({ doc, selected, select, editEl, move }) {
   const list = [...doc.els].reverse() // 위에 그려지는 것이 목록 위
   const [dragId, setDragId] = useState(null)
+  const [overId, setOverId] = useState(null)
   const [renaming, setRenaming] = useState(null)
+  const cancelRename = useRef(false)
   return (
     <div className="fx-layers">
       <p className="fx-panel-title">
@@ -149,15 +151,30 @@ export function Layers({ doc, selected, select, editEl, move }) {
         {list.map((el, i) => {
           const prev = list[i - 1]
           const groupStart = el.groupId && prev?.groupId !== el.groupId
+          // 끌어 놓을 자리: 아래에 있던 것을 끌어 올리면 이 줄 위로, 위에 있던 것을 내리면 이 줄 아래로 들어간다.
+          const over = dragId && overId === el.id && dragId !== el.id ? (list.findIndex((x) => x.id === dragId) > i ? ' is-over-top' : ' is-over-bottom') : ''
           return (
             <li
               key={el.id}
-              className={`${selected.includes(el.id) ? 'is-on' : ''}${el.hidden ? ' is-hidden' : ''}${dragId === el.id ? ' is-drag' : ''}${el.groupId ? ' is-grouped' : ''}${groupStart ? ' is-group-start' : ''}`}
+              className={`${selected.includes(el.id) ? 'is-on' : ''}${el.hidden ? ' is-hidden' : ''}${dragId === el.id ? ' is-drag' : ''}${el.groupId ? ' is-grouped' : ''}${groupStart ? ' is-group-start' : ''}${over}`}
               draggable={renaming !== el.id}
-              onDragStart={() => setDragId(el.id)}
-              onDragEnd={() => setDragId(null)}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={() => {
+              onDragStart={(e) => {
+                e.dataTransfer.setData('text/plain', el.name) // Firefox는 넣을 값이 있어야 끌기를 시작한다
+                e.dataTransfer.effectAllowed = 'move'
+                setDragId(el.id)
+              }}
+              onDragEnd={() => {
+                setDragId(null)
+                setOverId(null)
+              }}
+              onDragOver={(e) => {
+                if (!dragId) return
+                e.preventDefault()
+                setOverId(el.id)
+              }}
+              onDrop={(e) => {
+                e.preventDefault()
+                setOverId(null)
                 if (dragId && dragId !== el.id) move(dragId, el.id)
                 setDragId(null)
               }}
@@ -168,13 +185,17 @@ export function Layers({ doc, selected, select, editEl, move }) {
                   defaultValue={el.name}
                   maxLength={40}
                   autoFocus
+                  onFocus={(e) => e.target.select()}
                   onBlur={(e) => {
-                    editEl(el.id, { name: e.target.value.trim() || el.name })
+                    if (!cancelRename.current) editEl(el.id, { name: e.target.value.trim() || el.name })
+                    cancelRename.current = false
                     setRenaming(null)
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') e.currentTarget.blur()
-                    if (e.key === 'Escape') setRenaming(null)
+                    if (e.key !== 'Enter' && e.key !== 'Escape') return
+                    e.stopPropagation()
+                    cancelRename.current = e.key === 'Escape'
+                    e.currentTarget.blur()
                   }}
                 />
               ) : (
