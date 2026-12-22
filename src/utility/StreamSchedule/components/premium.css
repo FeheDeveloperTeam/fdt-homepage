@@ -30,12 +30,43 @@
   .pm-title { margin: -8px 0 0; padding-right: 30px; font-size: 22px; font-weight: 850; letter-spacing: -0.025em; line-height: 1.3; }
   .pm-lead { margin: -6px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--muted); }
   .pm-lead b { color: var(--ink); }
-  .pm-features { list-style: none; margin: 0; padding: 14px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; border-block: 1px solid var(--line); }
-  .pm-features li { display: flex; gap: 9px; }
-  .pm-features svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: #8b5cf6; }
-  .pm-features span { display: flex; flex-direction: column; gap: 1px; }
-  .pm-features strong { font-size: 14px; font-weight: 750; }
+  /* 프리미엄 혜택 칸: 칸마다 색 두 가지(--c1·--c2)로 테두리·아이콘·빛을 칠하고, 빛이 칸을 차례로 지나간다(--i로 시차). */
+  .pm-features { list-style: none; margin: 0; padding: 4px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pm-features li {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 12px; padding: 12px 13px; border-radius: 13px;
+    border: 1.5px solid transparent;
+    background:
+      radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--c1) 16%, transparent), transparent 60%) padding-box,
+      linear-gradient(var(--panel), var(--panel)) padding-box,
+      linear-gradient(135deg, var(--c1), var(--c2)) border-box;
+    box-shadow: 0 6px 20px -10px var(--c1);
+    animation: pm-feat-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 60ms);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .pm-features li::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--c2) 22%, transparent) 50%, transparent 65%);
+    transform: translateX(-120%);
+    animation: pm-feat-shine 5s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.35s);
+  }
+  .pm-features li:hover { transform: translateY(-2px); box-shadow: 0 10px 26px -8px var(--c1); }
+  .pm-features li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pm-feat-icon {
+    display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 11px; color: #fff;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 4px 14px -3px var(--c1);
+  }
+  .pm-feat-icon svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.25)); }
+  .pm-features li > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .pm-features strong {
+    font-size: 14.5px; font-weight: 850; width: fit-content;
+    background: linear-gradient(90deg, var(--c1), var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
   .pm-features small { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+  @keyframes pm-feat-in { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes pm-feat-shine { 0%, 60% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
   .pm-status { font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
   .pm-status p { margin: 0; }
   .pm-ok { color: #1f8a5c; }
@@ -59,8 +90,53 @@
   .pm-card--mail svg { width: 22px; height: 22px; }
   .pm-card--mail strong { font-size: 14px; }
   .pm-card--mail:hover { border-color: var(--ink-soft); }
-  .pm-card--patreon { color: #fff; background: #f1465a; }
-  .pm-card--patreon:hover { background: #d93a4d; }
+  /* Patreon 후원 칸: 도는 테두리(index.css의 @property --sm-cta-angle 사용) + 지나가는 빛 + 반짝이. 움직임 줄이기면 index.css 규칙이 끈다. */
+  .pm-card--patreon {
+    position: relative; isolation: isolate; overflow: hidden; gap: 14px; padding: 14px 14px 14px 13px; border-radius: 14px; color: #fff;
+    border: 1.5px solid transparent;
+    background:
+      radial-gradient(120% 160% at 0% 0%, rgb(255 255 255 / 0.22), transparent 50%) padding-box,
+      linear-gradient(120deg, #ff424d, #ff3d8b 55%, #ff7a45) padding-box,
+      conic-gradient(from var(--sm-cta-angle), #ffd36b, #ffffff, #ff8fc4, #ffd36b, #ff6a4d, #ffd36b) border-box;
+    box-shadow: 0 10px 30px -8px rgb(255 66 77 / 0.75), 0 0 40px -10px rgb(255 61 139 / 0.7);
+    animation: sm-cta-spin 4s linear infinite, pm-patreon-glow 2.8s ease-in-out infinite;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .pm-card--patreon::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.2) 47%, rgb(255 255 255 / 0.42) 50%, rgb(255 255 255 / 0.2) 53%, transparent 65%);
+    transform: translateX(-120%);
+    animation: sm-cta-shine 3.2s ease-in-out infinite;
+  }
+  .pm-card--patreon:hover { transform: translateY(-2px); box-shadow: 0 14px 38px -8px rgb(255 66 77 / 0.9), 0 0 52px -8px rgb(255 61 139 / 0.85); animation-duration: 1.8s, 2.8s; }
+  .pm-card--patreon:focus-visible { outline: 2px solid #ffd36b; outline-offset: 3px; }
+  .pm-patreon-logo {
+    position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; color: #ff424d;
+    background: #fff; box-shadow: 0 4px 14px -3px rgb(120 0 30 / 0.55), inset 0 -2px 0 rgb(255 66 77 / 0.15);
+  }
+  .pm-card--patreon .pm-patreon-logo svg { width: 24px; height: 24px; }
+  .pm-spark {
+    position: absolute; width: 10px; height: 10px; background: #ffe9a8;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    animation: sm-cta-twinkle 2s ease-in-out infinite;
+  }
+  .pm-spark--a { top: -3px; right: -4px; }
+  .pm-spark--b { bottom: 1px; left: -4px; width: 7px; height: 7px; animation-delay: 1s; }
+  .pm-patreon-text { flex: 1; }
+  .pm-card--patreon .pm-patreon-text strong { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 850; text-shadow: 0 1px 2px rgb(120 0 30 / 0.35); }
+  .pm-card--patreon .pm-patreon-text small { opacity: 0.95; }
+  .pm-patreon-price {
+    padding: 2px 8px; border-radius: 999px; font-style: normal; font-size: 11px; font-weight: 900; letter-spacing: 0.02em; color: #5a1020; text-shadow: none;
+    background: linear-gradient(90deg, #fff2c2, #ffd36b, #ffb0d4, #fff2c2) 0 0 / 200% 100%;
+    box-shadow: 0 0 12px rgb(255 211 107 / 0.75);
+    animation: sm-cta-pro 2.4s linear infinite;
+  }
+  .pm-patreon-go {
+    display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; color: #ff424d; background: #fff;
+    box-shadow: 0 3px 10px -2px rgb(120 0 30 / 0.5); transition: transform 0.18s ease;
+  }
+  .pm-card--patreon:hover .pm-patreon-go { transform: translateX(3px); }
+  @keyframes pm-patreon-glow { 50% { box-shadow: 0 12px 36px -8px rgb(255 66 77 / 0.95), 0 0 50px -8px rgb(255 61 139 / 0.85); } }
   .pm-steps { margin: 0 0 6px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
   .pm-steps a { color: inherit; font-weight: 750; }
   .pm-ask-note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }

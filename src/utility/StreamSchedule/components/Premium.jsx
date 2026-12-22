@@ -101,19 +101,14 @@ export function GemIcon() {
   )
 }
 
+// 혜택 칸마다 아이콘(24×24 path)과 색 두 가지(그라데이션)를 둔다.
 const PREMIUM_FEATURES = [
-  ['저장 무제한', '메이커와 편집기 모두 PNG·JPG·WEBP를 원하는 만큼 저장'],
-  ['자유 편집기', '펜·붓·도형·그라데이션·효과·보정·혼합 모드·마스크·레이어'],
-  ['자캐 여러 장', '캐릭터를 원하는 크기·위치에 몇 장이든, 자르고 색 보정까지'],
-  ['일정 자동 연결', '메이커에 적은 일정·이름·채널이 그대로 들어와요'],
-  ['워터마크 없음', '무료 저장에 들어가는 작은 fehe.dev 표시 없이 깔끔하게'],
+  ['저장 무제한', '메이커와 편집기 모두 PNG·JPG·WEBP를 원하는 만큼 저장', 'M7.2 8.6C4.6 8.6 3 10.2 3 12s1.6 3.4 4.2 3.4c3.6 0 6-6.8 9.6-6.8 2.6 0 4.2 1.6 4.2 3.4s-1.6 3.4-4.2 3.4c-3.6 0-6-6.8-9.6-6.8Z', '#8b5cff', '#43d9ff'],
+  ['자유 편집기', '펜·붓·도형·그라데이션·효과·보정·혼합 모드·마스크·레이어', 'M12 3.5 19 9l-3 9H8L5 9zM12 3.5V12m0 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2ZM8 18h8v2.5H8z', '#ff4fb8', '#8b5cff'],
+  ['자캐 여러 장', '캐릭터를 원하는 크기·위치에 몇 장이든, 자르고 색 보정까지', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3.5 19c.9-3 3-4.6 5.5-4.6s4.6 1.6 5.5 4.6M16 11.2a2.6 2.6 0 1 0 0-5.2M17.5 14.6c1.7.5 2.8 2 3.2 4.4', '#ff9f43', '#ff4fb8'],
+  ['일정 자동 연결', '메이커에 적은 일정·이름·채널이 그대로 들어와요', 'M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1.2 1.2M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1.2-1.2', '#20c997', '#43d9ff'],
+  ['워터마크 없음', '무료 저장에 들어가는 작은 fehe.dev 표시 없이 깔끔하게', 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z', '#ffc24a', '#ff6a4d'],
 ]
-
-const CHECK = (
-  <svg viewBox="0 0 16 16" aria-hidden="true">
-    <path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
 
 // 선물 코드 넣는 칸. 운영자가 만든 코드(XXXX-XXXX-XXXX)를 넣으면 그 기간만큼 이용권이 들어온다.
 function RedeemBox({ account }) {
@@ -270,9 +265,13 @@ export function PremiumPanel({ account, onClose, reason = 'info' }) {
       )}
 
       <ul className="pm-features">
-        {PREMIUM_FEATURES.map(([t, d]) => (
-          <li key={t}>
-            {CHECK}
+        {PREMIUM_FEATURES.map(([t, d, icon, c1, c2], i) => (
+          <li key={t} style={{ '--c1': c1, '--c2': c2, '--i': i }}>
+            <span className="pm-feat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d={icon} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
             <span>
               <strong>{t}</strong>
               <small>{d}</small>
@@ -317,13 +316,24 @@ export function PremiumPanel({ account, onClose, reason = 'info' }) {
             <>
               <p className="pm-ask-title">Patreon으로 후원하고 바로 받기</p>
               <a className="pm-card pm-card--patreon" href={PATREON_URL} target="_blank" rel="noreferrer">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="14.6" cy="9.6" r="6.6" fill="currentColor" />
-                  <rect x="3" y="3" width="3.6" height="18" rx="0.6" fill="currentColor" />
-                </svg>
-                <span>
-                  <strong>Patreon에서 후원하기</strong>
+                <span className="pm-patreon-logo" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="14.6" cy="9.6" r="6.6" fill="currentColor" />
+                    <rect x="3" y="3" width="3.6" height="18" rx="0.6" fill="currentColor" />
+                  </svg>
+                  <i className="pm-spark pm-spark--a" />
+                  <i className="pm-spark pm-spark--b" />
+                </span>
+                <span className="pm-patreon-text">
+                  <strong>
+                    Patreon에서 후원하기 <em className="pm-patreon-price">월 $3</em>
+                  </strong>
                   <small>후원하는 동안 자동으로 이용권이 켜져요</small>
+                </span>
+                <span className="pm-patreon-go" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="16" height="16">
+                    <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </span>
               </a>
               <ol className="pm-steps">
