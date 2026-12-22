@@ -117,7 +117,7 @@ export const adminAction = (body) => postJson(ADMIN_API, body)
 
 // Patreon 후원 페이지. 비워 두면 이용권 창에 Patreon 칸을 보이지 않는다.
 // 후원하고 Patreon에서 디스코드를 연결하면 서포트 서버에서 후원자 역할이 생기고, 그 역할로 이용권이 켜진다(api/_lib/schedulePatron.js).
-export const PATREON_URL = ''
+export const PATREON_URL = 'https://www.patreon.com/fehe'
 
 export function passLabel(pass) {
   if (!pass?.active) return '이용권 없음'
