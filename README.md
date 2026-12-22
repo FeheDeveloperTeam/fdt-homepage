@@ -72,6 +72,10 @@ npm run build
 npm start
 ```
 
+## 라이선스
+
+이 저장소와 fehe.dev의 소스 코드·디자인·그림·문서는 FeheDeveloperTeam(FDT)의 저작물이며 오픈 소스가 아닙니다. 허락 없이 복제·수정·배포·상업적 이용·AI 학습에 쓸 수 없습니다. 자세한 내용은 [LICENSE](LICENSE)(한국어·영어)를 보고, 이용 허락은 help@fehe.dev로 문의해 주세요. 제3자 패키지와 글꼴(예: `public/fonts/galmuri`의 OFL)은 각자의 라이선스를 따릅니다.
+
 ## 개발 문서
 
 라우트, 디렉터리 역할, API·인증·데이터 흐름, 변경 시 주의점은 [프로젝트 가이드](docs/PROJECT_GUIDE.md)에 정리되어 있습니다. 다음 세션에서 작업을 시작할 때 이 문서를 먼저 확인하세요.

@@ -6,6 +6,8 @@
 
 이 저장소는 `www.fehe.dev`에서 제공하는 여러 화면을 하나의 Vite/React SPA로 묶고, 필요한 백엔드 기능을 같은 저장소의 Node.js 핸들러로 제공합니다.
 
+라이선스: 공개 저장소이지만 오픈 소스가 아닙니다. 루트 `LICENSE`(한국어·영어, All rights reserved — 복제·수정·배포·상업적 이용·AI 학습 금지, GitHub 열람·포크와 이용자가 메이커로 만든 결과물 사용만 허용)와 `package.json`의 `"license": "UNLICENSED"`를 따릅니다. 제3자 패키지·글꼴(갈무리 OFL 등)은 각자의 라이선스를 따르므로, 새 글꼴·그림을 넣을 때 그 라이선스 파일을 함께 둡니다.
+
 | 영역 | 역할 | 진입 코드 |
 | --- | --- | --- |
 | FDT 메인 | 팀·서비스·프로젝트·문의 소개 | `src/App.jsx`, `src/pages/`, `src/components/` |

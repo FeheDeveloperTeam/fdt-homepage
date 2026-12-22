@@ -1,0 +1,70 @@
+Copyright (c) 2026 FeheDeveloperTeam (FDT). All rights reserved.
+
+================================================================================
+한국어
+================================================================================
+
+저작권 및 이용 제한 안내
+
+이 저장소(fdt-homepage)와 이를 바탕으로 운영되는 웹사이트 fehe.dev의 소스 코드, 디자인,
+템플릿, 그림, 아이콘, 문서, 텍스트 등 모든 내용(이하 「본 저작물」)의 저작권은
+FeheDeveloperTeam(FDT)에 있습니다.
+
+본 저작물은 오픈 소스가 아닙니다. FDT의 사전 서면 허락 없이 아래 행위를 할 수 없습니다.
+
+  1. 본 저작물의 전부 또는 일부를 복제·복사하는 행위
+  2. 본 저작물을 수정하거나 이를 바탕으로 2차적 저작물을 만드는 행위
+  3. 본 저작물을 배포·게시·공유·판매·대여하거나 다른 서비스에 사용하는 행위
+  4. 본 저작물을 상업적 목적으로 이용하는 행위
+  5. 본 저작물을 인공지능 학습·데이터 수집에 이용하는 행위
+
+다만 다음은 허용됩니다.
+
+  - GitHub 이용약관에 따라 GitHub 안에서 이 저장소를 열람하거나 포크(fork)하는 행위.
+    단, 포크한 저장소도 이 안내의 제한을 그대로 따릅니다.
+  - fehe.dev의 방송 일정표 메이커 등 공개 기능을 사용해 이용자가 직접 만든 결과물
+    (예: 일정표 이미지)을 이용자가 사용하는 행위. 이는 사이트 안내와 약관을 따릅니다.
+
+본 저장소에 포함되거나 함께 쓰이는 제3자 구성 요소(npm 패키지, 글꼴 등)는 각자의 라이선스를
+따릅니다. 예: public/fonts/galmuri의 갈무리 글꼴은 SIL Open Font License 1.1(OFL.txt)을 따릅니다.
+
+이를 어기면 관련 법령에 따라 민사·형사상 책임을 물을 수 있습니다.
+이용 허락이 필요하면 help@fehe.dev로 문의해 주세요.
+
+한국어판과 영어판의 내용이 다를 때에는 한국어판을 따릅니다.
+
+================================================================================
+English
+================================================================================
+
+Copyright and Usage Restrictions
+
+All content of this repository (fdt-homepage) and of the website fehe.dev that runs
+on it, including but not limited to source code, designs, templates, images, icons,
+documentation, and text (the "Work"), is the copyrighted property of
+FeheDeveloperTeam (FDT).
+
+The Work is NOT open source. Without prior written permission from FDT, you may not:
+
+  1. Reproduce or copy the Work, in whole or in part;
+  2. Modify the Work or create derivative works based on it;
+  3. Distribute, publish, share, sell, lease, or use the Work in any other service;
+  4. Use the Work for any commercial purpose;
+  5. Use the Work to train artificial intelligence models or for data collection.
+
+The following are permitted:
+
+  - Viewing and forking this repository on GitHub as allowed by the GitHub Terms of
+    Service. Any fork remains subject to all restrictions in this notice.
+  - Using results you create yourself with fehe.dev's public features, such as the
+    Stream Schedule Maker (for example, your schedule images), subject to the site's
+    notices and terms.
+
+Third-party components included in or used with this repository (npm packages, fonts,
+etc.) are governed by their own licenses. For example, the Galmuri font in
+public/fonts/galmuri is licensed under the SIL Open Font License 1.1 (OFL.txt).
+
+Violations may result in civil and criminal liability under applicable law.
+For permission requests, contact help@fehe.dev.
+
+If the Korean and English versions differ, the Korean version prevails.
