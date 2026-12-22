@@ -50,6 +50,7 @@ npm run dev
 | 기능 | 변수 |
 | --- | --- |
 | Discord OAuth·봇 API | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_TOKEN`, `SESSION_SECRET` |
+| 방송 일정표 Patreon 후원 이용권 | `SCHEDULE_PATRON_ROLE_IDS` (서포트 서버 후원자 역할 ID, 비우면 꺼짐) |
 | 방송 일정표 전용 Discord 로그인 | `DISCORD_SCHEDULE_CLIENT_ID`, `DISCORD_SCHEDULE_CLIENT_SECRET` (없으면 치유미 앱으로 로그인) |
 | 초기 관리자 | `ADMIN_DISCORD_IDS` (쉼표로 구분, 선택 사항) |
 | Cloudflare Turnstile | `VITE_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` |

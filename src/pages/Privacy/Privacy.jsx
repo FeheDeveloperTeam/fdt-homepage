@@ -6,7 +6,7 @@ import styles from './Privacy.module.css'
 
 // fehe.dev 웹사이트 전체의 개인정보 처리방침. 치유미 봇은 별도 방침(/DiscordBot/Chiyumi/privacy)을 따른다.
 // 사이트가 실제로 처리하는 정보(코드 기준)가 바뀌면 이 문서와 「최종 수정일」을 함께 고친다.
-const UPDATED = '2026년 12월 16일'
+const UPDATED = '2026년 12월 22일'
 
 function Privacy() {
   return (
@@ -43,7 +43,9 @@ function Privacy() {
             ID·이름과 마지막 저장 일시, 저장 횟수를 FDT의 Google 스프레드시트에 기록합니다(일정 내용이나 그림은 기록하지
             않습니다). 이용권을 받으면 Discord 사용자 ID·이름과 이용 기간(시작일·만료일), 운영자 메모를 같은 스프레드시트에
             기록하며, 이용권 관리와 결제 문의 확인에만 사용합니다. 이 기록은 이용이 끝난 뒤에도 확인을 위해 보관될 수 있으며,
-            삭제를 원하시면 아래 문의처로 요청해 주세요.
+            삭제를 원하시면 아래 문의처로 요청해 주세요. Patreon으로 후원하는 경우 결제와 후원 정보는 Patreon이 처리하고, FDT는
+            결제 정보를 받지 않습니다. Patreon의 Discord 연동이 FDT 서포트 Discord 서버에서 후원자 역할을 주고 빼며, 사이트는
+            이용권을 확인할 때 로그인한 Discord 사용자 ID로 그 서버에서 해당 역할이 있는지만 확인합니다(기록하지 않음).
           </p>
 
           <h2>3. 자동으로 처리되는 정보</h2>
@@ -98,7 +100,7 @@ function Privacy() {
 
           <h2>6. 외부 서비스</h2>
           <p>
-            일부 페이지는 YouTube 동영상, Cloudflare Turnstile(로그인 전 사람 확인), Discord 로그인 등 외부 서비스를
+            일부 페이지는 YouTube 동영상, Cloudflare Turnstile(로그인 전 사람 확인), Discord 로그인, Patreon(방송 일정표 이용권 후원) 등 외부 서비스를
             사용합니다. 이 서비스들은 각 제공자의 개인정보 처리방침에 따라 정보를 처리할 수 있습니다.
           </p>
 

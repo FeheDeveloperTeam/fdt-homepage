@@ -21,6 +21,7 @@ import {
 } from './premiumSheets.js'
 import { randomInt } from 'node:crypto'
 import { fetchDiscordProfile } from './discordApi.js'
+import { isSchedulePatron } from './schedulePatron.js'
 import { isDiscordId } from './validate.js'
 
 export const SCHEDULE_PASS_TAB = '일정표이용권'
@@ -93,12 +94,26 @@ async function readPasses() {
   return summarize(await readTab(SCHEDULE_PASS_TAB, SCHEDULE_PASS_HEADER))
 }
 
+// 이용권 확인 순서: 운영자 → 시트(선물·운영자가 준 이용권) → Patreon 후원자 역할(schedulePatron.js).
+// 시트 이용권이 살아 있으면 그것을 보여 주고(만료일이 보이게), 없을 때만 후원자 역할을 본다.
+// 시트를 못 읽어도 후원자는 쓸 수 있게 하고, 후원자도 아니면 시트 오류를 그대로 올린다.
 export async function getSchedulePass(userId) {
   if (SCHEDULE_PASS_OWNER_IDS.has(String(userId))) return OWNER_PASS
-  const found = (await readPasses()).find((p) => p.userId === userId)
-  if (!found) return NO_PASS
-  const { active, permanent, startDate, endDate, daysLeft, gift } = found
-  return { active, permanent, startDate, endDate, daysLeft, gift }
+  let sheetPass = NO_PASS
+  let sheetError = null
+  try {
+    const found = (await readPasses()).find((p) => p.userId === userId)
+    if (found) {
+      const { active, permanent, startDate, endDate, daysLeft, gift } = found
+      sheetPass = { active, permanent, startDate, endDate, daysLeft, gift }
+    }
+  } catch (err) {
+    sheetError = err
+  }
+  if (sheetPass.active) return sheetPass
+  if (await isSchedulePatron(userId)) return { ...NO_PASS, active: true, patron: true, gift: sheetPass.gift ?? null }
+  if (sheetError) throw sheetError
+  return sheetPass
 }
 
 async function getTabSheetId() {

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { PREMIUM_APPLY_URL } from '../../../DiscordBot/Chiyumi/premiumApply'
-import { FREE_SAVE_DAYS, SUPPORT_EMAIL, ackGift, formatKst, passLabel, redeemCode, userNameOf } from '../account'
+import { FREE_SAVE_DAYS, PATREON_URL, SUPPORT_EMAIL, ackGift, formatKst, passLabel, redeemCode, userNameOf } from '../account'
 import './premium.css'
 
 // 디스코드 로그인 버튼과 프리미엄 이용권·결제 문의 창. 메이커와 편집기가 같이 쓴다.
 // 이용권은 디스코드 계정마다 관리자가 구글 시트 「일정표이용권」 탭에 준다(api/_lib/schedulePass.js).
-// 결제는 치유미 서포트 서버나 help@fehe.dev로 문의받는다.
+// 결제는 Patreon 후원(서포트 서버 후원자 역할로 자동 적용, account.js PATREON_URL)이나 치유미 서포트 서버·help@fehe.dev 문의로 받는다.
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY
 
 // ── 디스코드 로그인(사람 확인 후) ──
@@ -299,6 +299,33 @@ export function PremiumPanel({ account, onClose, reason = 'info' }) {
 
       {!active && (
         <div className="pm-ask">
+          {PATREON_URL && (
+            <>
+              <p className="pm-ask-title">Patreon으로 후원하고 바로 받기</p>
+              <a className="pm-card pm-card--patreon" href={PATREON_URL} target="_blank" rel="noreferrer">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="14.6" cy="9.6" r="6.6" fill="currentColor" />
+                  <rect x="3" y="3" width="3.6" height="18" rx="0.6" fill="currentColor" />
+                </svg>
+                <span>
+                  <strong>Patreon에서 후원하기</strong>
+                  <small>후원하는 동안 자동으로 이용권이 켜져요</small>
+                </span>
+              </a>
+              <ol className="pm-steps">
+                <li>Patreon에서 후원하고, Patreon 설정에서 디스코드 계정을 연결해요.</li>
+                <li>
+                  <a href={PREMIUM_APPLY_URL} target="_blank" rel="noreferrer">
+                    서포트 서버
+                  </a>
+                  에 들어와 있으면 후원자 역할이 자동으로 생겨요.
+                </li>
+                <li>
+                  {user ? '지금 로그인한' : '여기에 로그인할'} 디스코드 계정과 같은 계정이어야 해요. 역할이 생긴 뒤 페이지를 새로 고치면 바로 적용돼요.
+                </li>
+              </ol>
+            </>
+          )}
           <p className="pm-ask-title">결제 · 이용권 문의</p>
           <div className="pm-ask-cards">
             <a className="pm-card pm-card--discord" href={PREMIUM_APPLY_URL} target="_blank" rel="noreferrer">

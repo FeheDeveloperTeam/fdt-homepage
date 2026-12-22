@@ -115,10 +115,15 @@ export async function adminLoad() {
 }
 export const adminAction = (body) => postJson(ADMIN_API, body)
 
+// Patreon 후원 페이지. 비워 두면 이용권 창에 Patreon 칸을 보이지 않는다.
+// 후원하고 Patreon에서 디스코드를 연결하면 서포트 서버에서 후원자 역할이 생기고, 그 역할로 이용권이 켜진다(api/_lib/schedulePatron.js).
+export const PATREON_URL = ''
+
 export function passLabel(pass) {
   if (!pass?.active) return '이용권 없음'
   if (pass.owner) return '운영자 · 무제한'
   if (pass.permanent) return '영구 이용권'
+  if (pass.patron) return 'Patreon 후원'
   return `${pass.endDate}까지 (${pass.daysLeft === 0 ? '오늘까지' : `${pass.daysLeft}일 남음`})`
 }
 
@@ -137,6 +142,7 @@ export function statusLabel({ pass, active, quota }) {
   if (active) {
     if (pass?.owner) return '운영자 · 저장 무제한'
     if (pass?.permanent) return '프리미엄 · 저장 무제한'
+    if (pass?.patron) return '프리미엄 · Patreon 후원'
     return `프리미엄 · ${pass.endDate}까지`
   }
   if (quota?.canSave === false && quota.nextAt) return `무료 · 다음 저장 ${formatKst(quota.nextAt)}`
