@@ -33,6 +33,7 @@ const QA_BUST = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(QA_BUST_S
 // 개발 모드 전용 점검 화면(배포 빌드에는 빠진다).
 //  ?qa=<템플릿 id>&size=wide  → 그 템플릿을 실제 크기로 한 장 (&data=long 긴 글, &data=max 글자 수 제한 끝까지 + 하루 3개씩)
 //  ?qa=sheet&size=wide        → 모든 템플릿을 작게 한 화면에 (&one=1 레이아웃마다 하나, &k=0.3 배율, &only=season,sea 그 틀만)
+//  (&data=max는 끝 시간·휴방 사유도 끝까지 채운다. &range=0이면 끝 시간 없이)
 //  &wm=1                    → 무료 계정 표시(워터마크)를 넣어 확인
 //  &char=1(&side=right)      → 점검용 캐릭터를 넣어 자캐 자리 확인 (없으면 빈 자캐 자리, &char=0이면 「자캐 없이」, &mark=0이면 머리 위 이름 끔)
 //  ?qa=og                    → 공유 미리보기 그림(1200×630) 구성. public/og-stream-schedule.png를 만들 때 쓴다.
@@ -75,9 +76,11 @@ export default function QaView({ params }) {
       ],
       days: base.days.map((d, i) => ({
         off: i === 2,
+        offReason: fill(LIMITS.offReason, '병원에서건강검진받고와요요'),
         events: Array.from({ length: 3 }, (_, k) => ({
           id: newId(),
           time: ['오후 11시', '20:00', '24:00'][k].slice(0, LIMITS.time),
+          end: params.get('range') === '0' ? '' : ['오전 01시', '23:30', '26:00'][k].slice(0, LIMITS.time),
           title: fill(LIMITS.eventTitle, '시청자참여내전랭크승급전도전하는날입니다'),
           tag: ['custom', 'scrim', 'tourney'][k],
           tagText: fill(LIMITS.tagText, '대회본선'),

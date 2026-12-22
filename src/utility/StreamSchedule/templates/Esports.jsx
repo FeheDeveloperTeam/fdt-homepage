@@ -1,4 +1,4 @@
-import { Platforms } from './parts'
+import { OffWhy, Platforms, Time } from './parts'
 import { dayClass } from './util'
 import './esports.css'
 
@@ -46,6 +46,7 @@ export default function Esports({ state, view, size }) {
               <div className="es-off">
                 <b>NO MATCH</b>
                 <span>{state.offLabel}</span>
+                <OffWhy day={day} p="es" />
               </div>
             ) : day.empty ? (
               <div className="es-off">
@@ -56,7 +57,7 @@ export default function Esports({ state, view, size }) {
               <ul className="es-events" data-count={day.events.length}>
                 {day.events.map((e) => (
                   <li key={e.id} className="es-ev" data-tag={e.tagKey}>
-                    {e.time && <span className="es-time">{e.time}</span>}
+                    <Time e={e} p="es" />
                     <span className="es-title">{e.title}</span>
                     {e.tagLabel && <span className="es-tag">{e.tagLabel}</span>}
                   </li>

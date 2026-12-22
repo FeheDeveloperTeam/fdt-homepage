@@ -1,4 +1,4 @@
-import { Events, Platforms } from './parts'
+import { Events, OffWhy, Platforms } from './parts'
 import { dayClass } from './util'
 import './planner.css'
 
@@ -32,6 +32,7 @@ export default function Planner({ state, view }) {
             {day.off ? (
               <div className="pl-off">
                 <span>{state.offLabel}</span>
+                <OffWhy day={day} p="pl" />
               </div>
             ) : day.empty ? (
               <div className="pl-off">

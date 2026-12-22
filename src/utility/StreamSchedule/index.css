@@ -240,10 +240,16 @@
   .sm-day-name.is-sun { color: #e5484d; }
   .sm-day-name.is-sat { color: #3a6ff0; }
   .sm-evs { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-  .sm-ev { display: grid; grid-template-columns: 74px minmax(0, 1fr) 84px 30px; gap: 5px; align-items: center; }
+  /* 한 방송 = 두 줄: 「시작 ~ 끝 · 분류 · 지우기」 위에, 제목은 아래 한 줄을 다 쓴다. */
+  .sm-ev { display: grid; grid-template-columns: 72px 12px 72px minmax(0, 1fr) 30px; gap: 5px; align-items: center; }
+  .sm-ev + .sm-ev { padding-top: 8px; border-top: 1px dashed var(--line); }
   .sm-ev .sm-input { height: 36px; background: var(--panel); font-size: 13.5px; }
-  .sm-ev-time { text-align: center; padding: 0 6px; font-variant-numeric: tabular-nums; }
-  .sm-ev-custom { grid-column: 2 / 4; }
+  .sm-ev-time { min-width: 0; text-align: center; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .sm-ev-end::placeholder { font-size: 12px; }
+  .sm-ev-tilde { text-align: center; font-weight: 800; color: var(--muted); }
+  .sm-ev-titlebox { grid-column: 1 / -1; grid-row: 2; }
+  .sm-ev-custom { grid-column: 1 / -1; }
+  .sm-off-reason { width: 100%; height: 34px; margin-top: 8px; font-size: 13px; background: var(--panel); }
   .sm-add {
     margin-top: 7px; width: 100%; height: 32px; border-radius: 8px;
     font-size: 13px; font-weight: 750; color: var(--accent);
@@ -471,7 +477,7 @@
     .sm-current { width: 100%; justify-content: space-between; }
     .sm-export { width: 100%; }
     .sm-export .sm-btn { flex: 1; padding: 0 8px; font-size: 13px; }
-    .sm-ev { grid-template-columns: 64px minmax(0, 1fr) 74px 28px; gap: 4px; }
+    .sm-ev { grid-template-columns: 64px 10px 64px minmax(0, 1fr) 28px; gap: 4px; }
     .sm-platform { grid-template-columns: 96px minmax(0, 1fr) 28px; }
     .sm-thumbs--story { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }

@@ -65,7 +65,7 @@ export function useScheduleState() {
       updateDay(i, (d) =>
         d.events.length >= MAX_EVENTS
           ? d
-          : { ...d, off: false, events: [...d.events, { id: newId(), time: '', title: '', tag: 'none', tagText: '' }] },
+          : { ...d, off: false, events: [...d.events, { id: newId(), time: '', end: '', title: '', tag: 'none', tagText: '' }] },
       ),
     removeEvent: (i, id) => updateDay(i, (d) => ({ ...d, events: d.events.filter((e) => e.id !== id) })),
     editEvent: (i, id, patch) =>

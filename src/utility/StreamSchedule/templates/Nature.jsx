@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Events, Platforms } from './parts'
+import { Events, OffWhy, Platforms } from './parts'
 import { dayClass, seeded } from './util'
 import './nature.css'
 
@@ -70,7 +70,10 @@ export default function Nature({ state, view, tpl, framed }) {
             </div>
             <div className="nt-body">
               {day.off ? (
-                <p className="nt-off">{state.offLabel}</p>
+                <>
+                  <p className="nt-off">{state.offLabel}</p>
+                  <OffWhy day={day} p="nt" />
+                </>
               ) : day.empty ? (
                 <p className="nt-off">미정</p>
               ) : (

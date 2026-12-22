@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Platforms } from './parts'
+import { OffWhy, Platforms, Time } from './parts'
 import { dayClass } from './util'
 import { DepthBack } from './Depth'
 import './rivals.css'
@@ -41,12 +41,13 @@ export default function Rivals({ state, view }) {
               <div className="rv-off">
                 <b>{day.off ? 'NO DUEL' : 'TBD'}</b>
                 <span>{day.off ? state.offLabel : '미정'}</span>
+                <OffWhy day={day} p="rv" />
               </div>
             ) : (
               <ul className="rv-events" data-count={day.events.length}>
                 {day.events.map((e) => (
                   <li key={e.id} className="rv-ev" data-tag={e.tagKey}>
-                    {e.time && <span className="rv-time">{e.time}</span>}
+                    <Time e={e} p="rv" />
                     <span className="rv-title">{e.title}</span>
                     {e.tagLabel && <span className="rv-tag">{e.tagLabel}</span>}
                   </li>

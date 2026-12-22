@@ -1,4 +1,5 @@
 import { dayClass, seeded } from './util'
+import { Time } from './parts'
 import './quest.css'
 
 // 찢어진 종이 가장자리. 요일마다 모양이 다르지만 늘 같은 모양으로 그린다.
@@ -54,7 +55,7 @@ export default function Quest({ state, view }) {
               {day.off ? (
                 <div className="qs-off">
                   <span className="qs-stamp">{state.offLabel}</span>
-                  <p>오늘은 길드 휴무</p>
+                  <p>{day.offReason || '오늘은 길드 휴무'}</p>
                 </div>
               ) : day.empty ? (
                 <div className="qs-off">
@@ -64,7 +65,7 @@ export default function Quest({ state, view }) {
                 <ul className="qs-events" data-count={day.events.length}>
                   {day.events.map((e) => (
                     <li key={e.id} className="qs-ev" data-tag={e.tagKey}>
-                      {e.time && <span className="qs-time">{e.time}</span>}
+                      <Time e={e} p="qs" />
                       <span className="qs-title">{e.title}</span>
                       {e.tagLabel && <span className="qs-tag">{e.tagLabel}</span>}
                     </li>

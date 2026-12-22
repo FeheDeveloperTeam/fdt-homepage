@@ -1,4 +1,4 @@
-import { Events, Platforms } from './parts'
+import { Events, OffWhy, Platforms } from './parts'
 import { dayClass } from './util'
 import './pixel.css'
 
@@ -33,6 +33,7 @@ export default function Pixel({ state, view }) {
               <div className="px-off">
                 <span className="px-rest">REST</span>
                 <span>{state.offLabel}</span>
+                <OffWhy day={day} p="px" />
               </div>
             ) : day.empty ? (
               <div className="px-off">

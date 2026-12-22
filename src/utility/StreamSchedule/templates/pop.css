@@ -87,6 +87,9 @@
     background: var(--card); border: var(--bw) solid var(--ink); transform: rotate(-8deg);
   }
   .st-pop .pp-off--tbd span { font-size: 1.2em; transform: rotate(4deg); }
+  /* 휴방 사유는 도장 바로 아래에(격자 줄이 칸을 반씩 나눠 갖지 않게 가운데로 모은다). */
+  .st-pop .pp-off { align-content: center; gap: 0.9em; }
+  .st-pop .pp-offwhy { padding: 0.1em 0.5em; font-weight: 800; color: var(--ink); background: var(--card); opacity: 1; }
 
   .st-pop[data-mode='rows'] .pp-day { flex-direction: row; }
   .st-pop[data-mode='rows'] .pp-dayhead { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.1em; width: 5.6em; flex: none; border-bottom: 0; border-right: var(--bw) solid var(--ink); }

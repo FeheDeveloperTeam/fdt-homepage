@@ -1,4 +1,5 @@
 import { dayClass } from './util'
+import { OffWhy, Time } from './parts'
 import './patch.css'
 
 function Notes({ state, view }) {
@@ -66,6 +67,7 @@ export default function Patch({ state, view, size }) {
                   <li className="pt-ev pt-ev--off">
                     <span className="pt-tag">점검</span>
                     <span className="pt-title">서버 점검 · {state.offLabel}</span>
+                    <OffWhy day={day} p="pt" />
                   </li>
                 ) : day.empty ? (
                   <li className="pt-ev pt-ev--off">
@@ -76,7 +78,7 @@ export default function Patch({ state, view, size }) {
                   day.events.map((e) => (
                     <li key={e.id} className="pt-ev" data-tag={e.tagKey}>
                       <span className="pt-tag">{e.tagLabel || '방송'}</span>
-                      {e.time && <span className="pt-time">{e.time}</span>}
+                      <Time e={e} p="pt" />
                       <span className="pt-title">{e.title}</span>
                     </li>
                   ))

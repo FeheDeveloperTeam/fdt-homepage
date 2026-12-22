@@ -1,4 +1,4 @@
-import { LIMITS, MAX_EVENTS, TAGS, buildView } from '../scheduleData'
+import { LIMITS, MAX_EVENTS, TAGS, buildView, splitTimeRange, tidyTime } from '../scheduleData'
 
 function Switch({ checked, onChange, label }) {
   return (
@@ -10,18 +10,38 @@ function Switch({ checked, onChange, label }) {
   )
 }
 
+// 시간 칸 하나. 「20:00 ~ 23:00」을 통째로 붙여 넣으면 시작·끝 칸에 나눠 넣고, 「2000」처럼 적고 나가면 「20:00」으로 고른다.
+function TimeInput({ value, field, label, placeholder, edit }) {
+  return (
+    <input
+      className={`sm-input sm-ev-time sm-ev-${field}`}
+      value={value}
+      inputMode="numeric"
+      onChange={(e) => edit({ [field]: e.target.value })}
+      onPaste={(e) => {
+        const range = splitTimeRange(e.clipboardData.getData('text'))
+        if (!range) return
+        e.preventDefault()
+        edit({ time: range[0], end: range[1] })
+      }}
+      onBlur={(e) => {
+        const tidy = tidyTime(e.target.value)
+        if (tidy !== value) edit({ [field]: tidy })
+      }}
+      placeholder={placeholder}
+      maxLength={LIMITS.time}
+      aria-label={label}
+    />
+  )
+}
+
 function EventRow({ dayIndex, event, order, actions, canRemove }) {
   const edit = (patch) => actions.editEvent(dayIndex, event.id, patch)
   return (
     <li className="sm-ev">
-      <input
-        className="sm-input sm-ev-time"
-        value={event.time}
-        onChange={(e) => edit({ time: e.target.value })}
-        placeholder="20:00"
-        maxLength={LIMITS.time}
-        aria-label={`${order}번째 방송 시간`}
-      />
+      <TimeInput value={event.time} field="time" label={`${order}번째 방송 시작 시간`} placeholder="20:00" edit={edit} />
+      <span className="sm-ev-tilde" aria-hidden="true">~</span>
+      <TimeInput value={event.end || ''} field="end" label={`${order}번째 방송 끝 시간 (없으면 비워 두기)`} placeholder="끝(선택)" edit={edit} />
       <span className="sm-ev-titlebox">
         <input
           className="sm-input sm-ev-title"
@@ -142,6 +162,16 @@ export default function SchedulePanel({ state, actions }) {
                   </span>
                   <Switch checked={day.off} onChange={(off) => actions.setOff(i, off)} label="휴방" />
                 </div>
+                {day.off && (
+                  <input
+                    className="sm-input sm-off-reason"
+                    value={day.offReason || ''}
+                    onChange={(e) => actions.updateDay(i, (d) => ({ ...d, offReason: e.target.value }))}
+                    placeholder={`휴방 사유 (선택, ${LIMITS.offReason}자까지 · 예: 건강검진)`}
+                    maxLength={LIMITS.offReason}
+                    aria-label={`${v.dowKo}요일 휴방 사유`}
+                  />
+                )}
                 {!day.off && (
                   <>
                     <ul className="sm-evs">
@@ -167,7 +197,10 @@ export default function SchedulePanel({ state, actions }) {
             )
           })}
         </ol>
-        <p className="sm-hint">하루에 방송을 {MAX_EVENTS}개까지 넣을 수 있어요. 시간은 {LIMITS.time}자, 제목은 {LIMITS.eventTitle}자까지예요. 휴방이 아닌데 비워 두면 「미정」으로 나와요.</p>
+        <p className="sm-hint">
+          하루에 방송을 {MAX_EVENTS}개까지 넣을 수 있어요. 끝 시간을 적으면 「20:00 ~ 23:00」처럼 나오고, 범위를 통째로 붙여 넣어도 돼요. 휴방인 날은 사유를 작게 적을 수 있어요. 휴방이 아닌데
+          비워 두면 「미정」으로 나와요.
+        </p>
       </section>
     </div>
   )

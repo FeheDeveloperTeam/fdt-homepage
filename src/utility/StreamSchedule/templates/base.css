@@ -76,6 +76,16 @@
 
   /* 시간은 「오후 11시」처럼 길어도 한 줄로 둔다. 칸 너비는 각 템플릿이 최소 너비(min-width)로 잡는다. */
   .st [class$='-time'] { white-space: nowrap; }
+  /* 끝 시간이 있는 시간(parts.jsx Time): 「20:00 ~ 23:00」을 한 줄로 두되, 칸이 좁으면 「~ 23:00」을 다음 줄로 내린다.
+     끝 시간은 조금 작게 써서 시작 시간이 먼저 읽히게 한다. [class]는 템플릿 쪽 시간 규칙보다 앞서려고 붙였다. */
+  .st .st-range[class] { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.28em; row-gap: 0; white-space: normal; max-width: 100%; }
+  .st .st-range > span { white-space: nowrap; }
+  .st .st-end { font-size: 0.8em; }
+  /* 휴방 사유(parts.jsx OffWhy): 휴방 표시보다 작게, 템플릿 장식(기울임·줄긋기·대문자)은 빼고 읽기 쉬운 글씨로. */
+  .st .st-offwhy {
+    display: block; min-width: 0; max-width: 100%; font-family: var(--font-body, 'Pretendard Variable', Pretendard, sans-serif); font-size: 0.82em; font-weight: 650; font-style: normal;
+    line-height: 1.25; letter-spacing: 0; text-transform: none; text-decoration: none; text-shadow: none; transform: none; white-space: normal; opacity: 0.88;
+  }
 
   /* 자캐를 넣었을 때: 한쪽은 캐릭터(.st-char), 다른 쪽은 일정 칸(.st-panel). 세로형(story)은 위가 캐릭터.
      일정 칸 안 템플릿은 바탕을 비워 화면 바탕이 끊김 없이 이어진다 — 칸 경계에 선·그림자를 두지 않는다. */

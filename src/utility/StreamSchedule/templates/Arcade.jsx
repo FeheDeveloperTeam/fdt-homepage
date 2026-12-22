@@ -1,4 +1,5 @@
 import { dayClass } from './util'
+import { OffWhy, Time } from './parts'
 import './arcade.css'
 
 const pad = (n, len) => String(n).padStart(len, '0')
@@ -47,12 +48,13 @@ export default function Arcade({ state, view }) {
                 {day.off || day.empty ? (
                   <div className="ac-off">
                     <span>{day.off ? `GAME OVER · ${state.offLabel}` : 'COMING SOON · 미정'}</span>
+                    <OffWhy day={day} p="ac" />
                   </div>
                 ) : (
                   <ul className="ac-events" data-count={day.events.length}>
                     {day.events.map((e) => (
                       <li key={e.id} className="ac-ev" data-tag={e.tagKey}>
-                        <span className="ac-time">{e.time || '--:--'}</span>
+                        <Time e={e} p="ac" fallback="--:--" />
                         <span className="ac-title">{e.title}</span>
                         <i className="ac-dots" aria-hidden="true" />
                         {e.tagLabel && <span className="ac-tag">{e.tagLabel}</span>}

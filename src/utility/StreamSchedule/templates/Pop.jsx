@@ -1,4 +1,4 @@
-import { Events, Platforms } from './parts'
+import { Events, OffWhy, Platforms } from './parts'
 import { dayClass } from './util'
 import './pop.css'
 
@@ -31,6 +31,7 @@ export default function Pop({ state, view }) {
             {day.off ? (
               <div className="pp-off">
                 <span>{state.offLabel}</span>
+                <OffWhy day={day} p="pp" />
               </div>
             ) : day.empty ? (
               <div className="pp-off pp-off--tbd">

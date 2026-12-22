@@ -15,6 +15,7 @@ export const LIMITS = {
   eventTitle: 20,
   tagText: 4,
   offLabel: 4,
+  offReason: 12,
   timezone: 5,
   platform: 20,
 }
@@ -105,23 +106,38 @@ export function isoWeek(ymd) {
 let idSeq = 0
 export const newId = () => `e${Date.now().toString(36)}${(idSeq++).toString(36)}`
 
-const ev = (time, title, tag = 'none', tagText = '') => ({ id: newId(), time, title, tag, tagText })
+const ev = (time, title, tag = 'none', tagText = '', end = '') => ({ id: newId(), time, end, title, tag, tagText })
+
+// 시간 칸에 「20:00 ~ 23:00」처럼 범위를 한 번에 붙여 넣으면 시작·끝으로 나눈다. 범위가 아니면 null.
+export function splitTimeRange(text) {
+  const m = /^\s*(.+?)\s*[~〜～–—]\s*(.+?)\s*$/.exec(String(text ?? '')) || /^\s*(\d{1,2}\s*[:：]\s*\d{2})\s*-\s*(\d{1,2}\s*[:：]\s*\d{2})\s*$/.exec(String(text ?? ''))
+  return m ? [tidyTime(m[1]), tidyTime(m[2])] : null
+}
+
+// 「2000」「20 : 00」「9:5」 같은 숫자 시간을 「20:00」 모양으로 고른다. 숫자 시간이 아니면(「오후 9시」 등) 그대로 둔다.
+export function tidyTime(text) {
+  const s = String(text ?? '').trim()
+  let m = /^(\d{1,2})\s*[:：.]\s*(\d{1,2})$/.exec(s)
+  if (!m) m = /^(\d{1,2})(\d{2})$/.exec(s)
+  if (m && Number(m[2]) < 60) return `${pad2(Number(m[1]))}:${pad2(Number(m[2]))}`.slice(0, LIMITS.time)
+  return s.slice(0, LIMITS.time)
+}
 
 // 처음 열었을 때 보이는 예시. 모든 템플릿이 이 정도 분량에서 보기 좋게 맞춰져 있다.
 export function sampleDays() {
   return [
     { off: false, events: [ev('20:00', '랭크 승급전 도전', 'rank')] },
     { off: false, events: [ev('21:00', '신작 공포게임 정주행', 'newgame')] },
-    { off: true, events: [] },
+    { off: true, offReason: '건강검진', events: [] },
     { off: false, events: [ev('20:00', '레트로 게임 1회차', 'game')] },
-    { off: false, events: [ev('22:00', '시청자 참여 내전', 'scrim'), ev('24:00', '심야 잡담', 'talk')] },
+    { off: false, events: [ev('22:00', '시청자 참여 내전', 'scrim', '', '24:00'), ev('24:00', '심야 잡담', 'talk')] },
     { off: false, events: [ev('14:00', '스트리머 대회 본선', 'tourney'), ev('21:00', '친구들과 합방', 'collab')] },
     { off: false, events: [ev('19:00', '주간 하이라이트 보기', 'watch')] },
   ]
 }
 
 export function emptyDays() {
-  return Array.from({ length: 7 }, () => ({ off: false, events: [ev('', '', 'none')] }))
+  return Array.from({ length: 7 }, () => ({ off: false, offReason: '', events: [ev('', '', 'none')] }))
 }
 
 export function createDefaultState() {
@@ -169,6 +185,7 @@ function sanitizeEvent(raw) {
   return {
     id: typeof e.id === 'string' ? e.id : newId(),
     time: String(e.time ?? '').slice(0, LIMITS.time),
+    end: String(e.end ?? '').slice(0, LIMITS.time),
     title: String(e.title ?? '').slice(0, LIMITS.eventTitle),
     tag,
     tagText: String(e.tagText ?? '').slice(0, LIMITS.tagText),
@@ -184,7 +201,7 @@ export function normalizeState(raw) {
     ? Array.from({ length: 7 }, (_, i) => {
         const day = raw.days[i] || {}
         const events = Array.isArray(day.events) ? day.events.slice(0, MAX_EVENTS).map(sanitizeEvent) : []
-        return { off: Boolean(day.off), events }
+        return { off: Boolean(day.off), offReason: String(day.offReason ?? '').slice(0, LIMITS.offReason), events }
       })
     : base.days
   const platforms = Array.isArray(raw.platforms)
@@ -264,11 +281,12 @@ export function buildView(state) {
     const events = day.off
       ? []
       : day.events
-          .filter((e) => e.time.trim() || e.title.trim())
+          .filter((e) => e.time.trim() || e.end?.trim() || e.title.trim())
           .map((e) => {
             const tag = TAGS.find((t) => t.id === e.tag)
             const label = e.tag === 'custom' ? e.tagText.trim() : e.tag === 'none' ? '' : tag?.label || ''
-            return { ...e, time: e.time.trim(), title: e.title.trim(), tagLabel: label, tagKey: label ? e.tag : 'none' }
+            // end: 끝 시간(있으면 템플릿이 「20:00 ~ 23:00」으로 쓴다, templates/parts.jsx Time)
+            return { ...e, time: e.time.trim(), end: (e.end || '').trim(), title: e.title.trim(), tagLabel: label, tagKey: label ? e.tag : 'none' }
           })
     return {
       key: ymd,
@@ -285,6 +303,8 @@ export function buildView(state) {
       isSat: dow === 6,
       isSun: dow === 0,
       off: day.off,
+      // 휴방 사유(선택). 템플릿이 휴방 표시 아래에 작게 쓴다(templates/parts.jsx OffWhy).
+      offReason: day.off ? (day.offReason || '').trim() : '',
       // 휴방이 아니지만 적힌 일정이 없는 날은 「미정」으로 보여 준다.
       empty: !day.off && events.length === 0,
       events,

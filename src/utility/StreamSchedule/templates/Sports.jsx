@@ -1,4 +1,4 @@
-import { Platforms } from './parts'
+import { OffWhy, Platforms, Time } from './parts'
 import { dayClass } from './util'
 import { DepthBack } from './Depth'
 import './sports.css'
@@ -48,6 +48,7 @@ function SportLayout({ sport, state, view }) {
               <div className="sp-off">
                 <b>{L.off}</b>
                 <span>{state.offLabel}</span>
+                <OffWhy day={day} p="sp" />
               </div>
             ) : day.empty ? (
               <div className="sp-off">
@@ -58,7 +59,7 @@ function SportLayout({ sport, state, view }) {
               <ul className="sp-events" data-count={day.events.length}>
                 {day.events.map((e) => (
                   <li key={e.id} className="sp-ev" data-tag={e.tagKey}>
-                    {e.time && <span className="sp-time">{e.time}</span>}
+                    <Time e={e} p="sp" />
                     <span className="sp-title">{e.title}</span>
                     {e.tagLabel && <span className="sp-tag">{e.tagLabel}</span>}
                   </li>

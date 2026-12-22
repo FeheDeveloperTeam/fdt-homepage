@@ -1,4 +1,4 @@
-import { Events, Platforms } from './parts'
+import { Events, OffWhy, Platforms } from './parts'
 import { dayClass } from './util'
 import './ticket.css'
 
@@ -34,6 +34,7 @@ export default function Ticket({ state, view }) {
                 <div className="tk-off">
                   <span className="tk-stamp">CLOSED</span>
                   <span>{state.offLabel}</span>
+                  <OffWhy day={day} p="tk" />
                 </div>
               ) : day.empty ? (
                 <div className="tk-off">

@@ -38,7 +38,7 @@ function fitScale(el, days) {
     const heights = days.map((d) => {
       const n = Math.max(1, d.events.length)
       if (!grid) return 0.7 + Math.max(el.showDate ? 2.1 : 1.3, n * 1.25 + (n - 1) * 0.15)
-      const events = d.events.reduce((sum, e) => sum + (e.time ? 1.35 : 0) + Math.ceil(widthEm(e.title) / inner + 0.04) * 1.25 + (el.showTags && e.tagLabel ? 1.15 : 0), 0)
+      const events = d.events.reduce((sum, e) => sum + (e.time || e.end ? 1.35 : 0) + Math.ceil(widthEm(e.title) / inner + 0.04) * 1.25 + (el.showTags && e.tagLabel ? 1.15 : 0), 0)
       return 1.6 + 1.45 + 0.5 + Math.max(1.25, events + (n - 1) * 0.15)
     })
     return Math.max(...heights) * em
@@ -74,13 +74,21 @@ function ScheduleBlock({ el, state, view }) {
           </div>
           <div className="fx-day-body">
             {d.off ? (
-              <span className="fx-off">{state.offLabel || '휴방'}</span>
+              <span className="fx-off">
+                {state.offLabel || '휴방'}
+                {d.offReason && <small className="fx-offwhy">{d.offReason}</small>}
+              </span>
             ) : d.empty ? (
               <span className="fx-off">미정</span>
             ) : (
               d.events.map((e) => (
                 <div key={e.id} className="fx-ev">
-                  {e.time && <span className="fx-time">{e.time}</span>}
+                  {(e.time || e.end) && (
+                    <span className="fx-time">
+                      {e.time}
+                      {e.end && <span className="fx-end"> ~ {e.end}</span>}
+                    </span>
+                  )}
                   <span className="fx-title">{e.title}</span>
                   {el.showTags && e.tagLabel && <span className="fx-tag">{e.tagLabel}</span>}
                 </div>

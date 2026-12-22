@@ -1,4 +1,4 @@
-import { Events, Platforms } from './parts'
+import { Events, OffWhy, Platforms } from './parts'
 import { dayClass } from './util'
 import './editorial.css'
 
@@ -38,7 +38,10 @@ export default function Editorial({ state, view }) {
                 </span>
               </div>
               {day.off ? (
-                <div className="ed-off">— {state.offLabel} —</div>
+                <div className="ed-off">
+                  — {state.offLabel} —
+                  <OffWhy day={day} p="ed" />
+                </div>
               ) : day.empty ? (
                 <div className="ed-off">— 미정 —</div>
               ) : (

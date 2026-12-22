@@ -1,4 +1,4 @@
-import { Events, Platforms } from './parts'
+import { Events, OffWhy, Platforms } from './parts'
 import { dayClass } from './util'
 import './broadcast.css'
 
@@ -47,6 +47,7 @@ export default function Broadcast({ state, view }) {
               {day.off ? (
                 <div className="bc-off">
                   <span>{state.offLabel}</span>
+                  <OffWhy day={day} p="bc" />
                 </div>
               ) : day.empty ? (
                 <div className="bc-off">

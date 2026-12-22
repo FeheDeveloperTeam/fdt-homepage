@@ -1,4 +1,4 @@
-import { Events, Platforms } from './parts'
+import { Events, OffWhy, Platforms } from './parts'
 import { dayClass } from './util'
 import './neon.css'
 
@@ -41,6 +41,7 @@ export default function Neon({ state, view }) {
               <div className="n-off">
                 <span className="n-offline">OFFLINE</span>
                 <span>{state.offLabel}</span>
+                <OffWhy day={day} p="n" />
               </div>
             ) : day.empty ? (
               <div className="n-off">

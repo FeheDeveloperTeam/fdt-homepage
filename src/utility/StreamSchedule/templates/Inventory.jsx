@@ -1,4 +1,5 @@
 import { dayClass } from './util'
+import { OffWhy, Time } from './parts'
 import './inventory.css'
 
 // 방송 분류 → 테두리 색 단계. 하루의 색은 그날 방송 중 가장 높은 단계를 따른다.
@@ -54,12 +55,15 @@ export default function Inventory({ state, view }) {
                 </div>
               </div>
               {blank ? (
-                <div className="iv-off">{day.off ? state.offLabel : '미정'}</div>
+                <div className="iv-off">
+                  {day.off ? state.offLabel : '미정'}
+                  <OffWhy day={day} p="iv" />
+                </div>
               ) : (
                 <ul className="iv-events" data-count={day.events.length}>
                   {day.events.map((e) => (
                     <li key={e.id} className="iv-ev" data-tag={e.tagKey}>
-                      {e.time && <span className="iv-time">{e.time}</span>}
+                      <Time e={e} p="iv" />
                       <span className="iv-title">{e.title}</span>
                       {e.tagLabel && <span className="iv-tag">+ {e.tagLabel}</span>}
                     </li>

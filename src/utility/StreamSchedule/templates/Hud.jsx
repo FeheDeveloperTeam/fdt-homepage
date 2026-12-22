@@ -1,4 +1,4 @@
-import { Platforms } from './parts'
+import { OffWhy, Platforms, Time } from './parts'
 import { dayClass } from './util'
 import './hud.css'
 
@@ -69,12 +69,13 @@ export default function Hud({ state, view }) {
             {day.off || day.empty ? (
               <div className="hd-off">
                 <span>{day.off ? state.offLabel : '미정'}</span>
+                <OffWhy day={day} p="hd" />
               </div>
             ) : (
               <ul className="hd-events" data-count={day.events.length}>
                 {day.events.map((e) => (
                   <li key={e.id} className="hd-ev" data-tag={e.tagKey}>
-                    {e.time && <span className="hd-time">{e.time}</span>}
+                    <Time e={e} p="hd" />
                     <span className="hd-title">{e.title}</span>
                     {e.tagLabel && <span className="hd-tag">{e.tagLabel}</span>}
                   </li>

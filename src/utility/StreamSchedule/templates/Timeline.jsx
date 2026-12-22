@@ -1,4 +1,4 @@
-import { Events, Platforms } from './parts'
+import { Events, OffWhy, Platforms } from './parts'
 import { dayClass } from './util'
 import './timeline.css'
 
@@ -40,7 +40,10 @@ export default function Timeline({ state, view }) {
             <span className="tl-node" aria-hidden="true" />
             <div className="tl-body">
               {day.off ? (
-                <div className="tl-off">{state.offLabel}</div>
+                <>
+                  <div className="tl-off">{state.offLabel}</div>
+                  <OffWhy day={day} p="tl" />
+                </>
               ) : day.empty ? (
                 <div className="tl-off">미정</div>
               ) : (
