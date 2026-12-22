@@ -17,6 +17,7 @@ Vercel 설정은 `vercel.json`이 기준입니다. GitHub `main` push가 연결�
 | 변수 | 필요한 기능 |
 | --- | --- |
 | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_TOKEN`, `SESSION_SECRET` | Discord OAuth 및 봇 API |
+| `DISCORD_SCHEDULE_CLIENT_ID`, `DISCORD_SCHEDULE_CLIENT_SECRET` | 방송 일정표 메이커 전용 Discord 로그인(없으면 치유미 앱으로 대신) |
 | `ADMIN_DISCORD_IDS` | 초기 루트 관리자 ID 목록 |
 | `VITE_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile |
 | `SFTP_HOST`, `SFTP_PORT`, `SFTP_USER`, `SFTP_PASSWORD` | Chiyumi 공유 데이터 |

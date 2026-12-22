@@ -6,6 +6,8 @@ import {
   clearStateCookie,
   clearNextCookie,
   readNextPath,
+  keepsAccessToken,
+  loginAppOfState,
 } from '../../_lib/discordAuth.js'
 import { rateLimit } from '../../_lib/rateLimit.js'
 
@@ -34,9 +36,11 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { access_token: accessToken } = await exchangeCodeForToken(req, code)
+    const app = loginAppOfState(state)
+    const { access_token: accessToken } = await exchangeCodeForToken(req, code, app)
     const user = await fetchDiscordUser(accessToken)
-    res.setHeader('Set-Cookie', [createSessionCookie({ ...user, accessToken }), clearStateCookie(), clearNextCookie()])
+    const session = keepsAccessToken(app) ? { ...user, accessToken } : user
+    res.setHeader('Set-Cookie', [createSessionCookie(session), clearStateCookie(), clearNextCookie()])
     redirectTo(res, `${next}?login=success`)
   } catch (err) {
     console.error('[discord-auth] callback failed:', err)

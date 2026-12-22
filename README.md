@@ -50,6 +50,7 @@ npm run dev
 | 기능 | 변수 |
 | --- | --- |
 | Discord OAuth·봇 API | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_TOKEN`, `SESSION_SECRET` |
+| 방송 일정표 전용 Discord 로그인 | `DISCORD_SCHEDULE_CLIENT_ID`, `DISCORD_SCHEDULE_CLIENT_SECRET` (없으면 치유미 앱으로 로그인) |
 | 초기 관리자 | `ADMIN_DISCORD_IDS` (쉼표로 구분, 선택 사항) |
 | Cloudflare Turnstile | `VITE_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` |
 | Chiyumi 데이터 SFTP | `SFTP_HOST`, `SFTP_PORT` (기본값 `22`), `SFTP_USER`, `SFTP_PASSWORD` |

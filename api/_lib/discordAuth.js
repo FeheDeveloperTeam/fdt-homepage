@@ -21,25 +21,53 @@ function getRedirectUri(req) {
   return `${proto}://${host}/api/auth/discord/callback`
 }
 
-export function randomState() {
-  return randomBytes(16).toString('hex')
+// 로그인에 쓰는 Discord 애플리케이션. 방송 일정표 메이커는 따로 만든 「방송 일정표 메이커」 앱으로
+// 이름·아바타(identify)만 받고, 나머지(치유미 대시보드 등)는 치유미 앱으로 서버 목록(guilds)까지 받는다.
+// keepToken: 세션에 액세스 토큰을 넣을지. 서버 목록 권한이 없는 토큰은 넣지 않아서, 일정표로 로그인한 사람이
+// 치유미 대시보드에 가면 guildAuth.js가 「다시 로그인해주세요」로 치유미 앱 로그인을 다시 받는다.
+const LOGIN_APPS = {
+  chiyumi: { tag: 'c', id: 'DISCORD_CLIENT_ID', secret: 'DISCORD_CLIENT_SECRET', scope: 'identify guilds', keepToken: true },
+  schedule: { tag: 's', id: 'DISCORD_SCHEDULE_CLIENT_ID', secret: 'DISCORD_SCHEDULE_CLIENT_SECRET', scope: 'identify', keepToken: false },
 }
 
-export function buildAuthorizeUrl(req, state) {
+// 로그인 뒤 돌아갈 경로로 앱을 고른다. 일정표 앱 값이 아직 없으면 치유미 앱으로 대신한다.
+export function loginAppFor(next) {
+  const wantsSchedule = /^\/utility\/stream-schedule(\/|$)/.test(String(next || ''))
+  return wantsSchedule && process.env.DISCORD_SCHEDULE_CLIENT_ID && process.env.DISCORD_SCHEDULE_CLIENT_SECRET ? 'schedule' : 'chiyumi'
+}
+
+export function loginAppConfigured(app) {
+  return Boolean(process.env[LOGIN_APPS[app].id])
+}
+
+export function keepsAccessToken(app) {
+  return LOGIN_APPS[app].keepToken
+}
+
+// state 앞에 앱 표시(c. / s.)를 붙여 콜백에서 같은 앱으로 코드를 바꾼다. state는 쿠키 값과 통째로 비교하므로 바꿔치기할 수 없다.
+export function randomState(app = 'chiyumi') {
+  return `${LOGIN_APPS[app].tag}.${randomBytes(16).toString('hex')}`
+}
+
+export function loginAppOfState(state) {
+  return String(state || '').startsWith(`${LOGIN_APPS.schedule.tag}.`) ? 'schedule' : 'chiyumi'
+}
+
+export function buildAuthorizeUrl(req, state, app = 'chiyumi') {
   const params = new URLSearchParams({
-    client_id: requireEnv('DISCORD_CLIENT_ID'),
+    client_id: requireEnv(LOGIN_APPS[app].id),
     redirect_uri: getRedirectUri(req),
     response_type: 'code',
-    scope: 'identify guilds',
+    scope: LOGIN_APPS[app].scope,
     state,
   })
   return `https://discord.com/oauth2/authorize?${params.toString()}`
 }
 
-export async function exchangeCodeForToken(req, code) {
+export async function exchangeCodeForToken(req, code, app = 'chiyumi') {
   const body = new URLSearchParams({
-    client_id: requireEnv('DISCORD_CLIENT_ID'),
-    client_secret: requireEnv('DISCORD_CLIENT_SECRET'),
+    client_id: requireEnv(LOGIN_APPS[app].id),
+    client_secret: requireEnv(LOGIN_APPS[app].secret),
     grant_type: 'authorization_code',
     code,
     redirect_uri: getRedirectUri(req),
