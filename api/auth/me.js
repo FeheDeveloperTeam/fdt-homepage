@@ -1,6 +1,7 @@
 import { readSession, isAdminUser } from '../_lib/discordAuth.js'
 import { getSchedulePass, markScheduleGiftSeen, redeemScheduleCode } from '../_lib/schedulePass.js'
-import { claimScheduleSave, getScheduleQuota } from '../_lib/scheduleQuota.js'
+import { claimScheduleSave, getGuestQuota, getScheduleQuota, guestIdOf } from '../_lib/scheduleQuota.js'
+import { rateLimit } from '../_lib/rateLimit.js'
 
 function sendJson(res, status, body) {
   res.statusCode = status
@@ -9,16 +10,24 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body))
 }
 
-// POST /api/auth/me?action=schedule-save — 방송 일정표 저장 한 번 쓰기(무료는 7일에 한 번, 이용권은 무제한).
+// POST /api/auth/me?action=schedule-save — 방송 일정표 저장 한 번 쓰기.
+// 로그인 안 함(체험)은 7일에 1번(브라우저 쿠키 ss_guest로 구분), 로그인은 7일에 5번, 이용권은 무제한.
 // Vercel 함수 수 제한 때문에 새 파일 대신 여기에 붙였다.
 async function handleScheduleSave(req, res, session) {
-  if (!session) return sendJson(res, 401, { ok: false, error: '디스코드로 로그인해 주세요.' })
   const origin = req.headers.origin
   if (origin && req.headers.host && new URL(origin).host !== req.headers.host) {
     return sendJson(res, 403, { ok: false, error: '허용되지 않은 요청이에요.' })
   }
+  // 체험 기록을 시트에 마구 쌓지 못하게 IP마다 10분에 10번까지
+  if (!session && !rateLimit(req, res, 'schedule-guest-save', { windowMs: 600_000, max: 10 })) return undefined
   try {
-    const result = await claimScheduleSave(session)
+    let guestId = null
+    if (!session) {
+      const guest = guestIdOf(req, { create: true })
+      guestId = guest.id
+      if (guest.cookie) res.setHeader('Set-Cookie', guest.cookie)
+    }
+    const result = await claimScheduleSave({ user: session, guestId })
     return sendJson(res, result.ok ? 200 : 429, result)
   } catch (err) {
     console.error('[auth/me] schedule save', err)
@@ -92,6 +101,17 @@ export default async function handler(req, res) {
         }
       }
     }
+  }
+  // 로그인하지 않았으면 체험 저장 횟수만 준다(?include=schedule).
+  if (!session && req.query?.include === 'schedule') {
+    let scheduleQuota
+    try {
+      scheduleQuota = await getGuestQuota(guestIdOf(req).id)
+    } catch (err) {
+      console.error('[auth/me] guest quota', err)
+      scheduleQuota = { error: true, guest: true, canSave: true, unlimited: false }
+    }
+    return sendJson(res, 200, { user: null, scheduleQuota })
   }
   sendJson(res, 200, { user: payload })
 }

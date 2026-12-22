@@ -4,7 +4,8 @@ import CharGrab from './CharGrab'
 import { getTemplate, siblingsOf } from '../templates/registry'
 import { SIZES, buildView, sizeOf } from '../scheduleData'
 import { copyImage, downloadBlob, renderPng } from '../exportImage'
-import { FREE_SAVE_DAYS, claimSave, formatKst } from '../account'
+import { GUEST_SAVE_LIMIT, MAKER_PATH, MEMBER_SAVE_LIMIT, SAVE_WINDOW_DAYS, claimSave, formatKst, saveRuleText } from '../account'
+import { LoginButton } from './Premium'
 
 // 요소 크기를 따라가며 다시 잰다.
 function useBoxSize(ref) {
@@ -20,6 +21,8 @@ function useBoxSize(ref) {
   }, [ref])
   return box
 }
+
+const actionName = (kind) => (kind === 'copy' ? '복사' : kind === 'png2' ? '2배 고화질로 저장' : 'PNG로 저장')
 
 const safeName = (text) => text.replace(/[\\/:*?"<>|\s]+/g, '_').replace(/_+/g, '_')
 
@@ -44,6 +47,10 @@ export default function Stage({ state, actions, account, onLimit, onPremium }) {
   const quota = account?.quota
   const unlimited = Boolean(account?.active || quota?.unlimited)
   const locked = !unlimited && quota?.canSave === false
+  // 로그인 안 한 체험(7일에 1번)인지. 계정 상태를 불러오는 동안에는 로그인 기준 문구를 쓰지 않는다.
+  const guest = !account?.loading && !account?.user
+  const remaining = quota?.remaining ?? (guest ? GUEST_SAVE_LIMIT : MEMBER_SAVE_LIMIT)
+  const kindName = guest ? '체험 저장' : '무료 저장'
   // 무료 계정 표시: 계정 상태를 다 불러온 뒤 이용권이 없을 때만(이용권 계정에 잠깐 보였다 사라지지 않게)
   const watermark = !unlimited && !account?.loading
 
@@ -112,7 +119,7 @@ export default function Stage({ state, actions, account, onLimit, onPremium }) {
 
   const perform = (kind) => (kind === 'copy' ? copy() : download(kind === 'png2' ? 2 : 1))
 
-  // 무료 계정: 저장하기 전에 이번 주 저장을 쓴다고 한 번 확인한다. 이미 썼으면 바로 이용권 창.
+  // 체험·무료 계정: 저장하기 전에 저장 한 번을 쓴다고 확인한다. 다 썼으면 바로 이용권 창(체험이면 로그인 안내).
   const request = (kind) => {
     if (busy) return
     // 비어 있는 자캐 자리(안내 실루엣)가 그대로 저장되지 않게 한다. 무료 저장 횟수도 쓰지 않는다.
@@ -204,26 +211,51 @@ export default function Stage({ state, actions, account, onLimit, onPremium }) {
       </div>
       {!unlimited && (
         <div className="sm-save-note">
-          {locked ? (
+          {locked && guest ? (
             <span>
-              다음 무료 저장은 <b>{formatKst(quota.nextAt)}</b>부터예요. 꾸미기는 계속할 수 있어요.
+              체험 저장을 썼어요{quota?.nextAt && <> (다음 체험 저장 <b>{formatKst(quota.nextAt)}</b>부터)</>}. 디스코드로 로그인하면 <b>{SAVE_WINDOW_DAYS}일에 {MEMBER_SAVE_LIMIT}번</b> 저장할 수 있어요.
+            </span>
+          ) : locked ? (
+            <span>
+              이번 주 무료 저장을 다 썼어요. 다음 저장은 <b>{formatKst(quota?.nextAt)}</b>부터예요. 꾸미기는 계속할 수 있어요.
+            </span>
+          ) : guest ? (
+            <span>
+              로그인 없이 체험 중 · {saveRuleText(true)} 그림 귀퉁이에 작은 fehe.dev 표시가 들어가요.
             </span>
           ) : (
-            <span>무료 계정은 {FREE_SAVE_DAYS}일에 한 번 저장할 수 있고, 그림 귀퉁이에 작은 fehe.dev 표시가 들어가요.</span>
+            <span>
+              {saveRuleText(false)} 지금 <b>{remaining}번</b> 남았고, 그림 귀퉁이에 작은 fehe.dev 표시가 들어가요.
+            </span>
           )}
-          <button type="button" className="sm-save-premium" onClick={onPremium}>
-            이용권 안내
-          </button>
+          {guest ? (
+            <LoginButton className="sm-save-premium" next={MAKER_PATH}>
+              디스코드로 로그인
+            </LoginButton>
+          ) : (
+            <button type="button" className="sm-save-premium" onClick={onPremium}>
+              이용권 안내
+            </button>
+          )}
         </div>
       )}
 
       {confirm && (
         <div className="sm-confirm-back" onClick={() => setConfirm(null)}>
           <div className="sm-confirm" role="dialog" aria-modal="true" aria-labelledby="sm-confirm-title" onClick={(e) => e.stopPropagation()}>
-            <h3 id="sm-confirm-title">무료 저장을 지금 쓸까요?</h3>
+            <h3 id="sm-confirm-title">{kindName}을 지금 쓸까요?</h3>
             <p>
-              무료 계정은 <b>{FREE_SAVE_DAYS}일에 한 번</b> 저장할 수 있어요. 지금 {confirm === 'copy' ? '복사' : confirm === 'png2' ? '2배 고화질로 저장' : 'PNG로 저장'}하면 다음 무료 저장은{' '}
-              <b>{formatKst(new Date(Date.now() + FREE_SAVE_DAYS * 86_400_000).toISOString())}</b>부터예요. 크기·날짜·글자를 한 번 더 확인해 주세요.
+              {guest ? (
+                <>
+                  로그인 없이 체험할 땐 <b>{SAVE_WINDOW_DAYS}일에 {GUEST_SAVE_LIMIT}번</b> 저장할 수 있어요. 지금 {actionName(confirm)}하면 다음 체험 저장은{' '}
+                  <b>{formatKst(new Date(Date.now() + SAVE_WINDOW_DAYS * 86_400_000).toISOString())}</b>부터예요(디스코드로 로그인하면 {SAVE_WINDOW_DAYS}일에 {MEMBER_SAVE_LIMIT}번).
+                </>
+              ) : (
+                <>
+                  무료 계정은 <b>{SAVE_WINDOW_DAYS}일 동안 {MEMBER_SAVE_LIMIT}번</b> 저장할 수 있어요. 지금 {actionName(confirm)}하면 <b>{Math.max(0, remaining - 1)}번</b> 남아요.
+                </>
+              )}{' '}
+              크기·날짜·글자를 한 번 더 확인해 주세요.
             </p>
             <div className="sm-confirm-actions">
               <button type="button" className="sm-btn sm-btn--ghost" onClick={() => setConfirm(null)}>

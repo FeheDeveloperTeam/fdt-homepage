@@ -32,7 +32,7 @@ function Avatar({ user, size = 30 }) {
   )
 }
 
-// 오른쪽: 로그인 전에는 로그인 버튼, 로그인하면 이용권·저장 상태 + 프로필(누르면 계정 메뉴)
+// 오른쪽: 로그인 전에는 체험 저장 상태 + 로그인 버튼, 로그인하면 이용권·저장 상태 + 프로필(누르면 계정 메뉴)
 function AccountArea() {
   const account = useAccount()
   const { pathname } = useLocation()
@@ -56,10 +56,23 @@ function AccountArea() {
 
   if (account.loading) return <span className="sm-account-skel" aria-hidden="true" />
   if (!account.user) {
+    const guestUsed = account.quota?.canSave === false
     return (
-      <LoginButton className="sm-header-login" next={pathname}>
-        로그인
-      </LoginButton>
+      <div className="sm-account">
+        {account.quota && (
+          <button type="button" className={`sm-status${guestUsed ? ' is-used' : ''}`} onClick={() => setPremium(true)} title="저장 횟수·이용권 안내">
+            <span>{statusLabel(account)}</span>
+          </button>
+        )}
+        <LoginButton className="sm-header-login" next={pathname}>
+          로그인
+        </LoginButton>
+        {premium &&
+          createPortal(
+            <PremiumModal account={account} reason={guestUsed ? 'limit' : 'info'} onClose={() => setPremium(false)} />,
+            document.querySelector('.schedule-app') || document.body,
+          )}
+      </div>
     )
   }
 
@@ -96,7 +109,7 @@ function AccountArea() {
               setPremium(true)
             }}
           >
-            {active ? '이용권 정보' : '프리미엄 이용권 문의'}
+            {active ? '이용권 정보' : '프리미엄 이용권'}
           </button>
           {pathname !== `${SCHEDULE_PATH}/editor` && (
             <Link role="menuitem" to={`${SCHEDULE_PATH}/editor`} onClick={() => setMenu(false)}>

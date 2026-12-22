@@ -503,29 +503,6 @@
   .sm-premium-cta:hover .sm-premium-go { color: var(--accent); }
   .sm-loading { padding: 40px; text-align: center; color: var(--muted); }
 
-  /* ── 로그인 안내(로그인 전에는 작업 화면 대신) ── */
-  .sm-gate {
-    display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); align-items: center; gap: clamp(20px, 4vw, 56px);
-    min-height: 520px; padding: clamp(22px, 4vw, 48px); border-radius: var(--radius-lg); background: var(--panel); border: 1px solid var(--line);
-  }
-  .sm-gate-text { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
-  .sm-gate-text h2 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 850; letter-spacing: -0.03em; }
-  .sm-gate-list { display: flex; flex-direction: column; gap: 14px; }
-  .sm-gate-list li { display: flex; gap: 12px; }
-  .sm-gate-list li > span {
-    display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
-    font-size: 12px; font-weight: 800; color: var(--accent); border: 1.5px solid var(--accent);
-  }
-  .sm-gate-list strong { font-size: 15px; font-weight: 750; }
-  .sm-gate-list p { font-size: 13.5px; color: var(--muted); }
-  .sm-gate-sample { margin: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow-md); }
-  .sm-gate-sample img { display: block; width: 100%; height: auto; }
-  .sm-gate-loading { grid-column: 1 / -1; text-align: center; font-weight: 700; color: var(--muted); }
-  .sm-help-btn:disabled { opacity: 0.5; cursor: default; }
-  @media (max-width: 860px) {
-    .sm-gate { grid-template-columns: 1fr; min-height: 0; }
-  }
-
   .sm-save-note {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; padding: 0 12px 10px;
     font-size: 12.5px; font-weight: 650; color: var(--muted); background: var(--panel);
@@ -534,6 +511,7 @@
   .sm-save-note .is-unlimited { color: #1f8a5c; font-weight: 750; }
   .sm-save-premium { border: 0; background: none; padding: 0; font: inherit; font-weight: 750; color: var(--accent); cursor: pointer; }
   .sm-save-premium:hover { text-decoration: underline; }
+  .sm-save-premium .pm-discord { width: 15px; height: 15px; margin-right: 4px; vertical-align: -3px; }
 
   .sm-confirm-back { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 20px; background: rgb(10 10 16 / 0.5); }
   .sm-confirm {

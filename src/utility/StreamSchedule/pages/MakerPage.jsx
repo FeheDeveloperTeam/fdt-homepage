@@ -9,9 +9,8 @@ import SchedulePanel from '../components/SchedulePanel'
 import InfoPanel from '../components/InfoPanel'
 import StylePanel from '../components/StylePanel'
 import Tour from '../components/Tour'
-import LoginGate from '../components/LoginGate'
 import { PremiumModal } from '../components/Premium'
-import { FREE_SAVE_DAYS, useAccount } from '../account'
+import { GUEST_SAVE_LIMIT, MEMBER_SAVE_LIMIT, SAVE_WINDOW_DAYS, useAccount } from '../account'
 import { tourSeen } from '../tourStore'
 import { useScheduleState } from '../useScheduleState'
 import { LAYOUT_COUNT, TEMPLATES } from '../templates/registry'
@@ -27,7 +26,7 @@ const TABS = [
 const STEPS = [
   { t: '디자인 고르기', d: `이스포츠·택티컬 HUD·인벤토리처럼 게임 감성 디자인 ${LAYOUT_COUNT}가지 카테고리, 색 조합까지 ${TEMPLATES.length}종. 썸네일에는 내가 적은 일정이 그대로 들어가 있어요.` },
   { t: '일정 적기', d: '요일마다 방송 시간·제목·분류(랭크·시참·대회·합방 등)를 적고, 쉬는 날은 「휴방」만 켜면 돼요. 다음 주에는 버튼 한 번으로 날짜만 넘어가요.' },
-  { t: 'PNG로 저장', d: `가로·정사각·세로·스토리 네 가지 크기로 저장하거나 바로 복사해 붙여 넣어요. 디스코드로 로그인하면 꾸미기는 무제한, 무료 저장은 ${FREE_SAVE_DAYS}일에 한 번이에요.` },
+  { t: 'PNG로 저장', d: `가로·정사각·세로·스토리 네 가지 크기로 저장하거나 바로 복사해 붙여 넣어요. 꾸미기는 누구나 무제한이고, 저장은 로그인 없이 ${SAVE_WINDOW_DAYS}일에 ${GUEST_SAVE_LIMIT}번 체험, 디스코드로 로그인하면 ${SAVE_WINDOW_DAYS}일에 ${MEMBER_SAVE_LIMIT}번이에요.` },
 ]
 
 export default function MakerPage() {
@@ -35,12 +34,12 @@ export default function MakerPage() {
   const [tab, setTab] = useState('template')
   const account = useAccount()
   const [premium, setPremium] = useState(null) // 이용권 창: null | 'limit' | 'info'
-  // 처음 들어온 사람에게는 (로그인한 뒤) 사용법 안내를 꼭 띄운다(건너뛰기 가능). 「사용법」 버튼으로 다시 볼 수 있다.
+  // 처음 들어온 사람에게는 (로그인하지 않아도) 사용법 안내를 꼭 띄운다(건너뛰기 가능). 「사용법」 버튼으로 다시 볼 수 있다.
   const [touring, setTouring] = useState(false)
-  const loggedIn = Boolean(account.user)
+  const ready = !account.loading
   useEffect(() => {
-    if (loggedIn && !tourSeen()) setTouring(true)
-  }, [loggedIn])
+    if (ready && !tourSeen()) setTouring(true)
+  }, [ready])
   const seo = SEO_DATA[SCHEDULE_PATH]
 
   const structuredData = useMemo(
@@ -85,7 +84,7 @@ export default function MakerPage() {
             스트리머를 위한 주간 방송 스케줄표. 벚꽃·단풍 같은 계절, 이슬 맺힌 숲, 노을 바다 같은 자연 테마, 축구·야구·농구 스포츠 테마와 이스포츠 중계 그래픽, 작전 브리핑 HUD, 아케이드 점수판 같은 게임 테마까지
             디자인 {LAYOUT_COUNT}가지 · {TEMPLATES.length}종. 무료로 써요.
           </p>
-          <button type="button" className="sm-help-btn" data-tour="help" onClick={() => loggedIn && setTouring(true)} disabled={!loggedIn}>
+          <button type="button" className="sm-help-btn" data-tour="help" onClick={() => setTouring(true)}>
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
               <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" strokeWidth="1.9" />
               <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
@@ -106,10 +105,6 @@ export default function MakerPage() {
         </Link>
       </section>
 
-      {!loggedIn ? (
-        <LoginGate loading={account.loading} />
-      ) : (
-        <>
       <div className="sm-workspace">
         <aside className="sm-side" aria-label="일정표 편집">
           <div className="sm-tabs" role="tablist" aria-label="편집 메뉴">
@@ -140,10 +135,8 @@ export default function MakerPage() {
         </aside>
         <Stage state={state} actions={actions} account={account} onLimit={() => setPremium('limit')} onPremium={() => setPremium('info')} />
       </div>
-        </>
-      )}
 
-      {touring && loggedIn && <Tour onClose={() => setTouring(false)} setTab={setTab} />}
+      {touring && <Tour onClose={() => setTouring(false)} setTab={setTab} />}
       {premium && <PremiumModal account={account} reason={premium} onClose={() => setPremium(null)} />}
 
       <section className="sm-section" aria-labelledby="sm-how">

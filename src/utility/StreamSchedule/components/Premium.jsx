@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { PREMIUM_APPLY_URL } from '../../../DiscordBot/Chiyumi/premiumApply'
-import { FREE_SAVE_DAYS, PATREON_URL, SUPPORT_EMAIL, ackGift, formatKst, passLabel, redeemCode, userNameOf } from '../account'
+import { GUEST_SAVE_LIMIT, MEMBER_SAVE_LIMIT, PATREON_URL, SAVE_WINDOW_DAYS, SUPPORT_EMAIL, ackGift, formatKst, passLabel, redeemCode, userNameOf } from '../account'
 import './premium.css'
 
 // 디스코드 로그인 버튼과 프리미엄 이용권·결제 문의 창. 메이커와 편집기가 같이 쓴다.
 // 이용권은 디스코드 계정마다 관리자가 구글 시트 「일정표이용권」 탭에 준다(api/_lib/schedulePass.js).
-// 결제는 Patreon 후원(서포트 서버 후원자 역할로 자동 적용, account.js PATREON_URL)이나 치유미 서포트 서버·help@fehe.dev 문의로 받는다.
+// 결제는 Patreon 후원(서포트 서버 후원자 역할로 자동 적용, account.js PATREON_URL)이 기본이고, 그 밖의 결제·문의는 help@fehe.dev 메일로 받는다.
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY
 
 // ── 디스코드 로그인(사람 확인 후) ──
@@ -199,8 +199,8 @@ export function GiftNotice({ account }) {
   )
 }
 
-// 이용권·결제 문의 창. 무료 저장을 다 썼을 때, 헤더의 상태 칸을 누를 때 뜬다.
-//  reason: 'limit'(이번 7일 무료 저장을 이미 씀) | 'editor'(편집기는 이용권 필요) | 'info'
+// 이용권·결제 문의 창. 저장 횟수를 다 썼을 때, 헤더의 상태 칸을 누를 때 뜬다.
+//  reason: 'limit'(최근 7일 저장 횟수를 다 씀 — 체험이면 로그인, 로그인이면 이용권 안내) | 'editor'(편집기는 이용권 필요) | 'info'
 export function PremiumModal({ account, onClose, reason = 'info' }) {
   return (
     <div className="pm-back" onClick={onClose}>
@@ -228,7 +228,16 @@ export function PremiumPanel({ account, onClose, reason = 'info' }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const title = reason === 'limit' ? '이번 무료 저장은 이미 썼어요' : reason === 'editor' ? '프리미엄 편집기는 이용권이 필요해요' : '프리미엄 이용권'
+  const guest = !user
+  const title =
+    reason === 'limit'
+      ? guest
+        ? '체험 저장을 이미 썼어요'
+        : '이번 주 무료 저장을 다 썼어요'
+      : reason === 'editor'
+        ? '프리미엄 편집기는 이용권이 필요해요'
+        : '프리미엄 이용권'
+  const nextText = quota?.nextAt ? <b>{formatKst(quota.nextAt)}부터</b> : '며칠 뒤에'
   return (
     <div className="pm-inner">
       {onClose && (
@@ -244,10 +253,15 @@ export function PremiumPanel({ account, onClose, reason = 'info' }) {
       <h2 id="pm-title" className="pm-title">
         {title}
       </h2>
-      {reason === 'limit' ? (
+      {reason === 'limit' && guest ? (
         <p className="pm-lead">
-          무료 계정은 {FREE_SAVE_DAYS}일에 한 번 저장할 수 있어요. 꾸미기는 계속할 수 있고,{' '}
-          {quota?.nextAt ? <b>{formatKst(quota.nextAt)}부터</b> : '다음 주에'} 다시 저장돼요. 이용권이 있으면 바로 저장할 수 있어요.
+          로그인 없이 체험할 땐 {SAVE_WINDOW_DAYS}일에 {GUEST_SAVE_LIMIT}번 저장할 수 있어요. <b>디스코드로 로그인하면 {SAVE_WINDOW_DAYS}일에 {MEMBER_SAVE_LIMIT}번</b>, 이용권이 있으면
+          무제한이에요. 적어 둔 일정과 꾸민 내용은 로그인해도 그대로 남아요.
+        </p>
+      ) : reason === 'limit' ? (
+        <p className="pm-lead">
+          무료 계정은 {SAVE_WINDOW_DAYS}일 동안 {MEMBER_SAVE_LIMIT}번 저장할 수 있어요. 꾸미기는 계속할 수 있고, {nextText} 한 번이 다시 생겨요. 이용권이 있으면 바로 저장할 수
+          있어요.
         </p>
       ) : reason === 'editor' ? (
         <p className="pm-lead">편집기는 이용권이 있는 디스코드 계정만 열려요(체험판 없음). 템플릿 틀 없이 처음부터 직접 그리고 배치해요.</p>
@@ -276,7 +290,7 @@ export function PremiumPanel({ account, onClose, reason = 'info' }) {
           </p>
         ) : user ? (
           <p>
-            <b>{name}</b> 님은 아직 이용권이 없어요. 문의할 때 디스코드 ID를 알려 주세요.{' '}
+            <b>{name}</b> 님은 아직 이용권이 없어요. Patreon으로 후원하면 자동으로 켜지고, 메일로 문의할 땐 디스코드 ID를 알려 주세요.{' '}
             <button
               type="button"
               className="pm-id"
@@ -289,7 +303,7 @@ export function PremiumPanel({ account, onClose, reason = 'info' }) {
           </p>
         ) : (
           <div className="pm-login-row">
-            <p>이용권은 디스코드 계정마다 드려요.</p>
+            <p>{reason === 'limit' ? `로그인하면 바로 ${SAVE_WINDOW_DAYS}일에 ${MEMBER_SAVE_LIMIT}번 저장할 수 있어요. 이용권도 디스코드 계정마다 드려요.` : '이용권은 디스코드 계정마다 드려요.'}</p>
             <LoginButton />
           </div>
         )}
@@ -326,26 +340,17 @@ export function PremiumPanel({ account, onClose, reason = 'info' }) {
               </ol>
             </>
           )}
-          <p className="pm-ask-title">결제 · 이용권 문의</p>
-          <div className="pm-ask-cards">
-            <a className="pm-card pm-card--discord" href={PREMIUM_APPLY_URL} target="_blank" rel="noreferrer">
-              <DiscordIcon />
-              <span>
-                <strong>서포트 서버에서 문의</strong>
-                <small>디스코드 · 가장 빨리 답해요</small>
-              </span>
-            </a>
-            <a className="pm-card pm-card--mail" href={`mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3.5 5.5h17v13h-17zM3.5 6.5l8.5 6.5 8.5-6.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-              </svg>
-              <span>
-                <strong>{SUPPORT_EMAIL}</strong>
-                <small>메일 · 디스코드 ID를 적어 주세요</small>
-              </span>
-            </a>
-          </div>
-          <p className="pm-ask-note">결제가 확인되면 계정에 이용권을 넣어 드려요. 그 뒤 페이지를 새로 고치면 바로 적용돼요.</p>
+          <p className="pm-ask-title">{PATREON_URL ? 'Patreon을 쓸 수 없다면' : '결제 · 이용권 문의'}</p>
+          <a className="pm-card pm-card--mail" href={`mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3.5 5.5h17v13h-17zM3.5 6.5l8.5 6.5 8.5-6.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+            </svg>
+            <span>
+              <strong>{SUPPORT_EMAIL}</strong>
+              <small>메일로 문의 · 디스코드 ID를 적어 주세요</small>
+            </span>
+          </a>
+          <p className="pm-ask-note">다른 방법으로 결제하면 확인한 뒤 계정에 이용권을 넣어 드려요. 그 뒤 페이지를 새로 고치면 바로 적용돼요.</p>
         </div>
       )}
     </div>

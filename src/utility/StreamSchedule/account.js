@@ -1,30 +1,47 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 
-// 방송 일정표 메이커 계정 상태. 메이커는 디스코드로 로그인해야 쓸 수 있고(꾸미기는 무제한),
-// 이미지 저장은 무료면 7일에 한 번, 프리미엄 이용권이 있으면 무제한이다. 프리미엄 편집기는 이용권이 있어야 열린다.
-// 서버: GET /api/auth/me?include=schedule(이용권·무료 저장 상태), POST /api/auth/me?action=schedule-save(저장 한 번 쓰기).
+// 방송 일정표 메이커 계정 상태. 메이커는 로그인 없이도 쓸 수 있고(꾸미기는 누구나 무제한), 이미지 저장 횟수만 다르다:
+// 로그인 안 함(체험) 최근 7일에 1번, 디스코드 로그인 7일에 5번, 프리미엄 이용권 무제한. 프리미엄 편집기는 이용권이 있어야 열린다.
+// 서버: GET /api/auth/me?include=schedule(이용권·저장 횟수, 로그인 안 했으면 체험 횟수만), POST /api/auth/me?action=schedule-save(저장 한 번 쓰기).
 export const SUPPORT_EMAIL = 'help@fehe.dev'
 export const MAKER_PATH = '/utility/stream-schedule'
 export const EDITOR_PATH = '/utility/stream-schedule/editor'
 export const ADMIN_PATH = '/utility/stream-schedule/admin'
-export const FREE_SAVE_DAYS = 7
+export const SAVE_WINDOW_DAYS = 7
+export const GUEST_SAVE_LIMIT = 1
+export const MEMBER_SAVE_LIMIT = 5
+const WINDOW_MS = SAVE_WINDOW_DAYS * 86_400_000
 
-// 개발 서버 전용: localStorage 'ss-dev-account'에 {"user":{...},"pass":{...}}를 넣으면 로그인 없이 화면을 확인할 수 있다.
-// 배포 빌드에서는 import.meta.env.DEV가 false라 통째로 빠진다.
+// 서버(api/_lib/scheduleQuota.js)와 같은 셈: 최근 7일 안의 저장 시각들로 남은 횟수와 다음에 한 번이 생기는 때를 낸다.
+function quotaFrom(times, guest) {
+  const limit = guest ? GUEST_SAVE_LIMIT : MEMBER_SAVE_LIMIT
+  const now = Date.now()
+  const recent = times.filter((t) => now - t < WINDOW_MS).sort((a, b) => a - b)
+  const remaining = Math.max(0, limit - recent.length)
+  const freeAt = recent.length >= limit ? recent[recent.length - limit] + WINDOW_MS : null
+  return { guest, unlimited: false, canSave: remaining > 0, limit, used: Math.min(recent.length, limit), remaining, nextAt: freeAt ? new Date(freeAt).toISOString() : null }
+}
+
+// 개발 서버 전용: localStorage 'ss-dev-account'에 {"user":{...},"pass":{...}}(체험은 {"user":null})를 넣으면 로그인 없이 화면을 확인할 수 있다.
+// 저장 기록은 'ss-dev-saves'(시각 배열). 배포 빌드에서는 import.meta.env.DEV가 false라 통째로 빠진다.
 const DEV_KEY = 'ss-dev-account'
-const DEV_SAVE_KEY = 'ss-dev-last-save'
+const DEV_SAVE_KEY = 'ss-dev-saves'
+const devTimes = () => {
+  try {
+    return JSON.parse(localStorage.getItem(DEV_SAVE_KEY) || '[]').filter(Number.isFinite)
+  } catch {
+    return []
+  }
+}
 function devAccount() {
   if (!import.meta.env.DEV) return null
   try {
     const raw = JSON.parse(localStorage.getItem(DEV_KEY) || 'null')
     if (!raw) return null
-    const pass = raw.pass || { active: false }
-    const lastAt = Number(localStorage.getItem(DEV_SAVE_KEY)) || null
-    const nextAt = lastAt ? lastAt + FREE_SAVE_DAYS * 86_400_000 : null
-    const quota = pass.active
-      ? { unlimited: true, canSave: true }
-      : { unlimited: false, canSave: !nextAt || Date.now() >= nextAt, lastAt: lastAt && new Date(lastAt).toISOString(), nextAt: nextAt && new Date(nextAt).toISOString() }
-    return { user: raw.user || null, pass, quota }
+    const user = raw.user || null
+    const pass = user ? raw.pass || { active: false } : null
+    const quota = pass?.active ? { guest: false, unlimited: true, canSave: true } : quotaFrom(devTimes(), !user)
+    return { user, pass, quota }
   } catch {
     return null
   }
@@ -44,7 +61,9 @@ export function useAccountState() {
     }
     fetch('/api/auth/me?include=schedule', { credentials: 'same-origin', cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : { user: null }))
-      .then(({ user }) => setAccount({ loading: false, user: user || null, pass: user?.schedulePass || null, quota: user?.scheduleQuota || null }))
+      .then(({ user, scheduleQuota }) =>
+        setAccount({ loading: false, user: user || null, pass: user?.schedulePass || null, quota: (user ? user.scheduleQuota : scheduleQuota) || null }),
+      )
       .catch(() => setAccount({ loading: false, user: null, pass: null, quota: null, offline: true }))
   }, [])
   useEffect(() => {
@@ -60,12 +79,11 @@ export async function claimSave() {
     const dev = devAccount()
     if (dev.quota.unlimited) return { ok: true, quota: dev.quota }
     if (!dev.quota.canSave) return { ok: false, quota: dev.quota }
-    localStorage.setItem(DEV_SAVE_KEY, String(Date.now()))
+    localStorage.setItem(DEV_SAVE_KEY, JSON.stringify([...devTimes(), Date.now()]))
     return { ok: true, quota: devAccount().quota }
   }
   const res = await fetch('/api/auth/me?action=schedule-save', { method: 'POST', credentials: 'same-origin', cache: 'no-store' })
   const data = await res.json().catch(() => ({}))
-  if (res.status === 401) throw new Error('로그인이 끝났어요. 다시 로그인해 주세요.')
   if (!res.ok && res.status !== 429) throw new Error(data.error || '저장 횟수를 확인하지 못했어요. 잠시 뒤 다시 해 주세요.')
   return data
 }
@@ -145,9 +163,17 @@ export function statusLabel({ pass, active, quota }) {
     if (pass?.patron) return '프리미엄 · Patreon 후원'
     return `프리미엄 · ${pass.endDate}까지`
   }
-  if (quota?.canSave === false && quota.nextAt) return `무료 · 다음 저장 ${formatKst(quota.nextAt)}`
-  return '무료 · 저장 1회 남음'
+  const kind = quota?.guest ? '체험' : '무료'
+  if (quota?.canSave === false && quota.nextAt) return `${kind} · 다음 저장 ${formatKst(quota.nextAt)}`
+  const left = quota?.remaining ?? (quota?.guest ? GUEST_SAVE_LIMIT : MEMBER_SAVE_LIMIT)
+  return `${kind} · 저장 ${left}회 남음`
 }
+
+// 저장 횟수 규칙 한 줄(체험·무료 계정용)
+export const saveRuleText = (guest) =>
+  guest
+    ? `로그인 없이 체험할 땐 ${SAVE_WINDOW_DAYS}일에 ${GUEST_SAVE_LIMIT}번, 디스코드로 로그인하면 ${SAVE_WINDOW_DAYS}일에 ${MEMBER_SAVE_LIMIT}번 저장할 수 있어요.`
+    : `무료 계정은 ${SAVE_WINDOW_DAYS}일 동안 ${MEMBER_SAVE_LIMIT}번 저장할 수 있어요.`
 
 export function userNameOf(user) {
   return user?.global_name || user?.username || ''
