@@ -29,7 +29,7 @@ const TYPE_ICON = {
 // 세로 도구 막대(피그마·포토샵처럼)
 export function ToolRail({ tool, setTool }) {
   return (
-    <div className="fx-rail" role="toolbar" aria-label="도구">
+    <div className="fx-rail" role="toolbar" aria-label="도구" data-tour="ed-tools">
       {TOOLS.map(([id, label, key, d]) => (
         <button key={id} type="button" className={`fx-rail-btn${tool === id ? ' is-on' : ''}`} title={`${label} (${key})`} aria-label={label} aria-pressed={tool === id} onClick={() => setTool(id)}>
           <Svg d={d} />
@@ -45,7 +45,7 @@ export function Toolbox({ add, hasChar }) {
   const [error, setError] = useState('')
   const [tab, setTab] = useState('basic')
   return (
-    <div className="fx-tools">
+    <div className="fx-tools" data-tour="ed-insert">
       <p className="fx-panel-title">넣기</p>
       <div className="fx-seg fx-seg--full fx-seg--small" role="tablist" aria-label="넣을 것">
         {[
@@ -142,7 +142,7 @@ export function Layers({ doc, selected, select, editEl, move }) {
   const [renaming, setRenaming] = useState(null)
   const cancelRename = useRef(false)
   return (
-    <div className="fx-layers">
+    <div className="fx-layers" data-tour="ed-layers">
       <p className="fx-panel-title">
         레이어 <em>{doc.els.length}</em>
       </p>

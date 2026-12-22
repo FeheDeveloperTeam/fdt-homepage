@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { markTourSeen } from '../tourStore'
 
 // 처음 들어온 사람에게 꼭 한 번 보여 주는 사용법 안내. 끝내거나 건너뛰면 다시 자동으로 띄우지 않는다.
+// 메이커는 아래 STEPS, 프리미엄 편집기는 steps·storeKey를 넘겨 같은 화면을 쓴다(setTab은 메이커만).
 
 // target: 강조할 요소의 data-tour 값, tab: 그 단계에서 열어 둘 편집 탭
 const STEPS = [
@@ -78,23 +79,23 @@ function placeCard(rect, card, vw, vh) {
   return { left: clampX(rect.left), top: clampY(rect.top - GAP - card.h) }
 }
 
-export default function Tour({ onClose, setTab }) {
+export default function Tour({ onClose, setTab, steps = STEPS, storeKey }) {
   const [index, setIndex] = useState(0)
   const [rect, setRect] = useState(null)
   const [pos, setPos] = useState(null)
   const cardRef = useRef(null)
-  const step = STEPS[index]
-  const last = index === STEPS.length - 1
+  const step = steps[index]
+  const last = index === steps.length - 1
 
   const finish = useCallback(() => {
-    markTourSeen()
-    setTab('template')
+    markTourSeen(storeKey)
+    setTab?.('template')
     onClose()
-  }, [onClose, setTab])
+  }, [onClose, setTab, storeKey])
 
   // 단계가 바뀌면 탭을 열고, 대상 요소를 화면 안으로 옮긴 뒤 자리를 잰다.
   useEffect(() => {
-    if (step.tab) setTab(step.tab)
+    if (step.tab) setTab?.(step.tab)
     if (!step.target) {
       setRect(null)
       return undefined
@@ -165,8 +166,8 @@ export default function Tour({ onClose, setTab }) {
         className={`sm-tour-card${!step.target ? ' is-center' : ''}${pos?.mobile ? ' is-mobile' : ''}`}
         style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}
       >
-        <div className="sm-tour-progress" aria-label={`${STEPS.length}단계 중 ${index + 1}단계`}>
-          {STEPS.map((s, i) => (
+        <div className="sm-tour-progress" aria-label={`${steps.length}단계 중 ${index + 1}단계`}>
+          {steps.map((s, i) => (
             <i key={s.title} className={i === index ? 'is-on' : i < index ? 'is-done' : ''} />
           ))}
         </div>

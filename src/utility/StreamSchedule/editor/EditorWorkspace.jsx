@@ -8,6 +8,8 @@ import { getTemplate } from '../templates/registry'
 import { copyImage, downloadBlob, renderPng } from '../exportImage'
 import { ensureFonts } from '../fonts'
 import { MAKER_PATH } from '../account'
+import Tour from '../components/Tour'
+import { EDITOR_TOUR_KEY, tourSeen } from '../tourStore'
 import Canvas from './Canvas'
 import Inspector from './Inspector'
 import { Layers, ToolRail, Toolbox } from './Panels'
@@ -90,12 +92,32 @@ const FORMATS = [
 ]
 
 // 프리미엄 편집기 본체. 이용권이 확인된 뒤에만 불러온다(EditorPage가 잠금 화면을 먼저 보여 준다).
+// 프리미엄 편집기 사용법 안내(메이커와 같은 Tour 화면). target은 data-tour 값.
+const EDITOR_TOUR = [
+  {
+    title: '프리미엄 편집기에 오신 걸 환영해요',
+    body: '템플릿 틀 없이 포토샵처럼 처음부터 일정표를 만드는 곳이에요. 화면 구성을 1분 안에 짚어 드릴게요. 건너뛰어도 「사용법」 버튼으로 언제든 다시 볼 수 있어요.',
+  },
+  { target: 'ed-tools', title: '① 도구', body: '고르기(V)·손(H)·글자(T)·사각형(R)·원(O)·도형(U)·선(L)·펜(P)·붓(B). 도구를 고르고 캔버스에서 끌면 그려져요. 괄호 안 글자가 단축키예요.' },
+  { target: 'ed-insert', title: '② 넣기', body: '글자·도형·스티커, 메이커에 적은 「주간 일정」, 메이커 「템플릿」 그림, 사진·자캐, 나중에 그림을 넣을 「빈 자리」를 한 번에 올려요.' },
+  { target: 'ed-layers', title: '③ 레이어', body: '올린 것들이 위에서부터 쌓인 순서대로 보여요. 끌어서 순서를 바꾸고, 숨기기·잠그기·이름 바꾸기를 할 수 있어요.' },
+  { target: 'ed-canvas', title: '④ 캔버스', body: '요소를 눌러 고르고 끌어 옮겨요. 빈 곳을 끌면 여러 개, Alt+끌기는 복제, Shift는 비율 고정, 오른쪽 클릭은 메뉴예요. 그림 파일을 끌어 놓거나 붙여 넣어도 돼요. Ctrl+휠로 확대해요.' },
+  { target: 'ed-inspector', title: '⑤ 속성', body: '고른 요소의 색(단색·그라데이션)·글꼴·크기·회전·그림자·빛 번짐·흐림·보정·혼합 모드를 바꿔요. 아무것도 고르지 않으면 배경 색과 배경 사진을 바꿀 수 있어요.' },
+  { target: 'ed-size', title: '⑥ 크기', body: '가로 16:9 · 정사각 · 세로 4:5 · 스토리 9:16 중에서 골라요. 크기를 바꾸면 올려 둔 것들도 비율에 맞춰 옮겨져요.' },
+  { target: 'ed-info', title: '⑦ 일정 내용', body: '메이커에 적은 일정·이름·채널을 여기서 바로 고칠 수 있어요. 「주간 일정」과 {제목}·{이름} 같은 글자에 바로 반영돼요.' },
+  { target: 'ed-file', title: '⑧ 파일', body: '새로 시작하기(시작 구성 고르기), 프로젝트 파일로 저장·불러오기가 있어요. 작업은 이 브라우저에 자동 저장되고, 다른 PC로 옮길 땐 프로젝트 파일을 쓰세요.' },
+  { target: 'ed-export', title: '⑨ 내보내기', body: 'PNG·JPG·WEBP로 1~3배 크기, 투명 배경까지 골라 저장해요. 이용권이 있으니 횟수 제한도 워터마크도 없어요.' },
+  { target: 'ed-help', title: '다시 보고 싶을 때', body: '이 「사용법」 버튼을 누르면 언제든 이 안내를 다시 볼 수 있어요. 멋진 일정표 만들어 보세요!' },
+]
+
 export default function EditorWorkspace() {
   const { state, storageFull, actions: scheduleActions } = useScheduleState() // 메이커와 같은 일정(여기서도 고칠 수 있다)
   const view = useMemo(() => buildView(state), [state])
   const [doc, setDocState] = useState(null)
   const [loaded, setLoaded] = useState(false)
   const [starting, setStarting] = useState(false)
+  // 처음 쓰는 사람에게는 시작 구성을 고른 뒤 사용법 안내를 한 번 띄운다(「사용법」 버튼으로 다시 볼 수 있다).
+  const [touring, setTouring] = useState(false)
   const [selected, setSelected] = useState([])
   const [editingId, setEditingId] = useState(null)
   const [nodeEditId, setNodeEditId] = useState(null)
@@ -145,6 +167,12 @@ export default function EditorWorkspace() {
       setLoaded(true)
     })
   }, [])
+
+  // 처음 쓰는 사람: 작업을 불러오고 시작 구성 창이 닫힌 뒤 사용법 안내를 띄운다.
+  const hasDoc = Boolean(doc)
+  useEffect(() => {
+    if (loaded && hasDoc && !starting && !tourSeen(EDITOR_TOUR_KEY)) setTouring(true)
+  }, [loaded, hasDoc, starting])
 
   // 바뀌면 잠시 뒤 저장(IndexedDB)
   useEffect(() => {
@@ -603,7 +631,7 @@ export default function EditorWorkspace() {
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape' && starting && docRef.current) setStarting(false)
-      if (!docRef.current || starting || exportOpen) return
+      if (!docRef.current || starting || exportOpen || touring) return
       if (e.key === 'Escape' && (menu || fileOpen)) {
         setMenu(null)
         setFileOpen(false)
@@ -705,7 +733,7 @@ export default function EditorWorkspace() {
     }
     const onBlur = () => setSpaceDown(false)
     // 복사: 시스템 클립보드에 표시를 남겨, 나중에 밖에서 복사한 그림과 구분한다.
-    const blocked = () => isTextField(document.activeElement) || editingId || starting || exportOpen
+    const blocked = () => isTextField(document.activeElement) || editingId || starting || exportOpen || touring
     const onCopy = (e) => {
       if (blocked() || !selEls.length) return
       copy()
@@ -899,7 +927,7 @@ export default function EditorWorkspace() {
           프리미엄 편집기
           <span className="fx-pro">PRO</span>
         </h1>
-        <div className="fx-menu-wrap">
+        <div className="fx-menu-wrap" data-tour="ed-file">
           <button type="button" className="fx-btn fx-btn--soft" onClick={() => setFileOpen((o) => !o)} aria-expanded={fileOpen}>
             파일 ▾
           </button>
@@ -934,7 +962,7 @@ export default function EditorWorkspace() {
           />
         </div>
         {doc && (
-          <div className="fx-seg fx-seg--top" role="radiogroup" aria-label="캔버스 크기">
+          <div className="fx-seg fx-seg--top" role="radiogroup" aria-label="캔버스 크기" data-tour="ed-size">
             {SIZES.map((s) => (
               <button key={s.id} type="button" role="radio" aria-checked={doc.size === s.id} className={doc.size === s.id ? 'is-on' : ''} onClick={() => changeSize(s.id)} title={`${s.w}×${s.h}`}>
                 {s.label}
@@ -970,10 +998,13 @@ export default function EditorWorkspace() {
               {saved === 'saving' ? '저장 중…' : saved === 'error' ? '자동 저장 실패 · 프로젝트 파일로 저장해 주세요' : '자동 저장됨'}
             </span>
           )}
-          <button type="button" className={`fx-btn fx-btn--soft${infoOpen ? ' is-on' : ''}`} onClick={() => setInfoOpen((o) => !o)} aria-expanded={infoOpen}>
+          <button type="button" className="fx-btn fx-btn--soft fx-help" onClick={() => setTouring(true)} data-tour="ed-help" disabled={!doc}>
+            사용법
+          </button>
+          <button type="button" className={`fx-btn fx-btn--soft${infoOpen ? ' is-on' : ''}`} onClick={() => setInfoOpen((o) => !o)} aria-expanded={infoOpen} data-tour="ed-info">
             일정 내용
           </button>
-          <button type="button" className="fx-btn fx-btn--primary" onClick={() => setExportOpen(true)} disabled={!doc}>
+          <button type="button" className="fx-btn fx-btn--primary" onClick={() => setExportOpen(true)} disabled={!doc} data-tour="ed-export">
             내보내기
           </button>
         </div>
@@ -1002,6 +1033,7 @@ export default function EditorWorkspace() {
         <div
           className={`fx-area${panning ? ' is-panning' : ''}`}
           ref={areaRef}
+          data-tour="ed-canvas"
           onPointerDownCapture={() => {
             // 속성 칸에 남은 초점을 먼저 놓아야 적던 값이 확정되고, Delete·화살표가 캔버스로 간다.
             const el = document.activeElement
@@ -1101,7 +1133,7 @@ export default function EditorWorkspace() {
           )}
         </div>
 
-        <aside className="fx-right">
+        <aside className="fx-right" data-tour="ed-inspector">
           {doc && <Inspector doc={doc} selEls={selEls} edit={editEl} editMany={editMany} editDoc={editDoc} actions={actions} state={state} />}
           {doc && <KeysHelp />}
         </aside>
@@ -1109,6 +1141,7 @@ export default function EditorWorkspace() {
       </div>
       <p className="fx-mobile-note">편집기는 마우스와 키보드가 있는 PC 화면에서 쓰기 가장 좋아요.</p>
 
+      {touring && <Tour steps={EDITOR_TOUR} storeKey={EDITOR_TOUR_KEY} onClose={() => setTouring(false)} />}
       {starting && <StartDialog canClose={Boolean(doc)} onClose={() => setStarting(false)} onPick={start} initialSize={doc?.size || state.size} />}
       {exportOpen && doc && <ExportDialog size={doc.size} picked={selEls.filter((el) => !el.hidden).map((el) => el.id)} render={renderBlob} onClose={() => setExportOpen(false)} say={say} />}
     </div>

@@ -207,8 +207,12 @@ export function makeElement(type, size, extra = {}) {
 }
 
 export function emptyDoc(size = 'wide') {
-  return { v: DOC_VERSION, size, bg: { fill: linear('#14121f', '#2a1f55', 135), image: '', dim: 40, imageBlur: 0, imageAdj: { ...DEFAULT_ADJ } }, els: [] }
+  return { v: DOC_VERSION, size, bg: { fill: solid('#ffffff'), image: '', dim: 40, imageBlur: 0, imageAdj: { ...DEFAULT_ADJ } }, els: [] }
 }
+
+// 예전 빈 캔버스 기본 배경(어두운 보라 그라데이션). 아무것도 올리지 않은 채 남은 작업은 새 기본(흰색)으로 바꿔 준다.
+const isOldDefaultBg = (fill) =>
+  fill?.type === 'linear' && fill.angle === 135 && fill.stops?.length === 2 && fill.stops[0].c === '#14121f' && fill.stops[1].c === '#2a1f55'
 
 // ── 시작 구성 ──
 // 좌표는 0~1 비율로 적고 고른 크기에 맞춰 px로 바꾼다.
@@ -470,7 +474,8 @@ export function normalizeDoc(raw) {
   }
   const rawBg = raw.bg && typeof raw.bg === 'object' ? raw.bg : {}
   const fallback = emptyDoc(size).bg
-  const fill = rawBg.fill ? normalizePaint(rawBg.fill, '#14121f') : typeof rawBg.color === 'string' ? (rawBg.color2 ? linear(rawBg.color, rawBg.color2, rawBg.angle ?? 135) : solid(rawBg.color)) : fallback.fill
+  const fill0 = rawBg.fill ? normalizePaint(rawBg.fill, '#ffffff') : typeof rawBg.color === 'string' ? (rawBg.color2 ? linear(rawBg.color, rawBg.color2, rawBg.angle ?? 135) : solid(rawBg.color)) : fallback.fill
+  const fill = els.length === 0 && !isDataImage(rawBg.image) && isOldDefaultBg(fill0) ? fallback.fill : fill0
   const bg = {
     fill,
     image: isDataImage(rawBg.image) ? rawBg.image : '',

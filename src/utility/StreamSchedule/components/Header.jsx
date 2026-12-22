@@ -112,7 +112,18 @@ function AccountArea() {
             {active ? '이용권 정보' : '프리미엄 이용권'}
           </button>
           {pathname !== `${SCHEDULE_PATH}/editor` && (
-            <Link role="menuitem" to={`${SCHEDULE_PATH}/editor`} onClick={() => setMenu(false)}>
+            <Link
+              role="menuitem"
+              to={`${SCHEDULE_PATH}/editor`}
+              onClick={(e) => {
+                setMenu(false)
+                // 이용권이 없으면 잠금 페이지로 넘어가지 않고 이용권 창을 띄운다.
+                if (!active) {
+                  e.preventDefault()
+                  setPremium('editor')
+                }
+              }}
+            >
               프리미엄 편집기
             </Link>
           )}
@@ -128,7 +139,7 @@ function AccountArea() {
       )}
       {/* 헤더는 sticky·blur라 안쪽의 fixed 창이 헤더 높이에 갇힌다. 앱 루트(.schedule-app, 스타일 범위)로 꺼내 띄운다. */}
       {premium &&
-        createPortal(<PremiumModal account={account} onClose={() => setPremium(false)} />, document.querySelector('.schedule-app') || document.body)}
+        createPortal(<PremiumModal account={account} reason={premium === 'editor' ? 'editor' : 'info'} onClose={() => setPremium(false)} />, document.querySelector('.schedule-app') || document.body)}
     </div>
   )
 }

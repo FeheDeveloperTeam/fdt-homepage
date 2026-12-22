@@ -33,7 +33,7 @@ export default function MakerPage() {
   const { state, actions, storageFull } = useScheduleState()
   const [tab, setTab] = useState('template')
   const account = useAccount()
-  const [premium, setPremium] = useState(null) // 이용권 창: null | 'limit' | 'info'
+  const [premium, setPremium] = useState(null) // 이용권 창: null | 'limit' | 'info' | 'editor'
   // 처음 들어온 사람에게는 (로그인하지 않아도) 사용법 안내를 꼭 띄운다(건너뛰기 가능). 「사용법」 버튼으로 다시 볼 수 있다.
   const [touring, setTouring] = useState(false)
   const ready = !account.loading
@@ -92,7 +92,17 @@ export default function MakerPage() {
             사용법
           </button>
         </div>
-        <Link className="sm-premium-cta" to={`${SCHEDULE_PATH}/editor`} data-tour="premium">
+        <Link
+          className="sm-premium-cta"
+          to={`${SCHEDULE_PATH}/editor`}
+          data-tour="premium"
+          onClick={(e) => {
+            // 이용권이 있으면 편집기로 가고, 없으면(체험·무료) 페이지를 옮기지 않고 이용권 창을 띄운다.
+            if (account.loading || account.active) return
+            e.preventDefault()
+            setPremium('editor')
+          }}
+        >
           <span className="sm-premium-gem" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22">
               <path d="M6.5 3.5h11l4 5.5L12 21 2.5 9z" fill="currentColor" opacity="0.28" />
@@ -103,7 +113,7 @@ export default function MakerPage() {
           </span>
           <span className="sm-premium-text">
             <b>
-              프리미엄 편집기 <span className="sm-pro">PRO</span>
+              <span className="sm-premium-name">프리미엄 편집기</span> <span className="sm-pro">PRO</span>
             </b>
             <em>템플릿 없이 펜·레이어·효과로 직접 디자인, 저장 무제한</em>
           </span>

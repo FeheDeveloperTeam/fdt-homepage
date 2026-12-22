@@ -182,18 +182,25 @@ function CharSlot({ fr, sz, stack, mask }) {
   )
 }
 
-// 무료 계정 표시(워터마크): 캐릭터 반대쪽 아래 귀퉁이에 작게. 이용권 계정은 넣지 않는다(Stage가 watermark를 정함).
+// 무료 계정 표시(워터마크): 캐릭터 반대쪽 아래 귀퉁이에 작게 「방송 일정표 메이커 · 사이트 주소」 한 줄.
+// 두 줄로 하면 높이가 늘어 여러 템플릿의 맨 아래 채널 줄과 겹쳐서, 낮고 얇은 한 줄로 아래 가장자리에 붙인다. 이용권 계정은 넣지 않는다(Stage가 watermark를 정함).
+const WATERMARK_NAME = '방송 일정표 메이커'
+const WATERMARK_URL = 'https://www.fehe.dev/utility/stream-schedule'
 function Watermark({ sz, side }) {
   const u = Math.min(sz.w, sz.h) / 1080
   const left = side === 'right'
   return (
-    <div className="st-watermark" aria-hidden="true" style={{ fontSize: Math.round(17 * u), bottom: Math.round(14 * u), [left ? 'left' : 'right']: Math.round(16 * u) }}>
-      <svg viewBox="0 0 16 16" width="1.1em" height="1.1em">
+    <div className="st-watermark" aria-hidden="true" style={{ fontSize: Math.round(14 * u), bottom: Math.round(8 * u), [left ? 'left' : 'right']: Math.round(12 * u) }}>
+      <svg viewBox="0 0 16 16" width="1.15em" height="1.15em">
         <rect x="1.5" y="2.5" width="13" height="12" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
         <path d="M1.5 6.5h13M5 1v3M11 1v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         <circle cx="11" cy="10.5" r="1.7" fill="#ff4d5e" />
       </svg>
-      fehe.dev 방송 일정표
+      <span className="st-wm-text">
+        <b>{WATERMARK_NAME}</b>
+        <i aria-hidden="true">·</i>
+        <small>{WATERMARK_URL}</small>
+      </span>
     </div>
   )
 }
