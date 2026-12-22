@@ -1,5 +1,12 @@
 @import './styles/variables.css';
 
+/* 프리미엄 편집기 버튼의 도는 테두리 각도(@property는 @scope 밖에 둬야 한다) */
+@property --sm-cta-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
 /* 방송 일정표 메이커 화면. 모든 규칙은 .schedule-app 안에서만 적용된다. */
 @scope (.schedule-app) {
   :where(*, *::before, *::after) { box-sizing: border-box; }
@@ -489,18 +496,72 @@
   .sm-image-preview.is-tall { width: 72px; height: 104px; }
   .sm-image-preview.is-tall img { object-fit: contain; background: repeating-conic-gradient(#0000000d 0 25%, transparent 0 50%) 0 0 / 12px 12px; }
   .sm-title-icon { width: 1.05em; height: 1.05em; vertical-align: -0.15em; margin-right: 0.15em; color: var(--accent); display: inline-block; }
-  /* 프리미엄 편집기로 가는 링크 */
+  /* 프리미엄 편집기로 가는 링크: 도는 무지개 테두리 + 지나가는 빛 + 반짝이는 보석. 움직임 줄이기 설정이면 위 규칙이 애니메이션을 끈다. */
   .sm-premium-cta {
-    display: flex; align-items: center; gap: 14px; flex: none; max-width: 360px; padding: 12px 14px 12px 16px; border-radius: 12px;
-    color: var(--ink); background: var(--panel); border: 1px solid var(--line); transition: border-color 0.15s;
+    --cta-rim: conic-gradient(from var(--sm-cta-angle), #8b5cff, #ff4fb8, #ffc24a, #43d9ff, #8b5cff);
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; align-items: center; gap: 14px; flex: none; max-width: 400px; padding: 13px 14px 13px 13px; border-radius: 14px;
+    color: var(--ink); text-decoration: none;
+    border: 1.5px solid transparent;
+    background:
+      radial-gradient(120% 140% at 0% 0%, rgb(139 92 255 / 0.32), transparent 55%) padding-box,
+      radial-gradient(120% 140% at 100% 100%, rgb(255 79 184 / 0.22), transparent 55%) padding-box,
+      linear-gradient(#14121f, #14121f) padding-box,
+      var(--cta-rim) border-box;
+    box-shadow: 0 0 0 1px rgb(139 92 255 / 0.12), 0 8px 28px -6px rgb(139 92 255 / 0.55), 0 0 36px -10px rgb(255 79 184 / 0.5);
+    animation: sm-cta-spin 4.5s linear infinite, sm-cta-glow 3s ease-in-out infinite;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
-  .sm-premium-cta:hover { border-color: var(--accent); }
-  .sm-premium-text { display: flex; flex-direction: column; gap: 2px; line-height: 1.35; }
-  .sm-premium-text b { display: flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 800; }
-  .sm-premium-text em { font-style: normal; font-size: 12.5px; color: var(--muted); }
-  .sm-pro { padding: 1px 5px; border-radius: 4px; font-size: 10px; font-weight: 850; letter-spacing: 0.06em; color: #fff; background: #7c5cff; }
-  .sm-premium-go { flex: none; color: var(--muted); }
-  .sm-premium-cta:hover .sm-premium-go { color: var(--accent); }
+  /* 지나가는 빛 */
+  .sm-premium-cta::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.16) 47%, rgb(255 255 255 / 0.32) 50%, rgb(255 255 255 / 0.16) 53%, transparent 65%);
+    transform: translateX(-120%);
+    animation: sm-cta-shine 3.6s ease-in-out infinite;
+  }
+  .sm-premium-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 1px rgb(139 92 255 / 0.25), 0 14px 36px -6px rgb(139 92 255 / 0.75), 0 0 48px -8px rgb(255 79 184 / 0.7);
+    animation-duration: 2s, 3s;
+  }
+  .sm-premium-cta:focus-visible { outline: 2px solid #ffc24a; outline-offset: 3px; }
+
+  .sm-premium-gem {
+    position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; color: #fff;
+    background: linear-gradient(135deg, #8b5cff, #ff4fb8 60%, #ffb347);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 4px 14px -2px rgb(255 79 184 / 0.6);
+  }
+  .sm-premium-gem svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3)); }
+  .sm-spark {
+    position: absolute; width: 9px; height: 9px; background: #fff;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    animation: sm-cta-twinkle 2.2s ease-in-out infinite;
+  }
+  .sm-spark--a { top: -2px; right: -3px; }
+  .sm-spark--b { bottom: 2px; left: -3px; width: 6px; height: 6px; animation-delay: 1.1s; }
+
+  .sm-premium-text { display: flex; flex-direction: column; gap: 3px; line-height: 1.35; min-width: 0; }
+  .sm-premium-text b { display: flex; align-items: center; gap: 7px; font-size: 15.5px; font-weight: 850; letter-spacing: -0.01em; }
+  .sm-premium-text em { font-style: normal; font-size: 12.5px; color: #c9c3e6; }
+  .sm-pro {
+    padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 900; letter-spacing: 0.08em; color: #1a1030;
+    background: linear-gradient(90deg, #ffe08a, #ffb347, #ff7ac6, #ffe08a) 0 0 / 200% 100%;
+    box-shadow: 0 0 12px rgb(255 194 74 / 0.65);
+    animation: sm-cta-pro 2.4s linear infinite;
+  }
+  .sm-premium-go {
+    display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; color: #fff;
+    background: linear-gradient(135deg, #8b5cff, #ff4fb8);
+    box-shadow: 0 2px 10px -2px rgb(255 79 184 / 0.7);
+    transition: transform 0.18s ease;
+  }
+  .sm-premium-cta:hover .sm-premium-go { transform: translateX(3px); }
+
+  @keyframes sm-cta-spin { to { --sm-cta-angle: 360deg; } }
+  @keyframes sm-cta-glow { 50% { box-shadow: 0 0 0 1px rgb(139 92 255 / 0.2), 0 10px 34px -6px rgb(139 92 255 / 0.75), 0 0 46px -8px rgb(255 79 184 / 0.65); } }
+  @keyframes sm-cta-shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+  @keyframes sm-cta-twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.5) rotate(0deg); } 50% { opacity: 1; transform: scale(1.1) rotate(45deg); } }
+  @keyframes sm-cta-pro { to { background-position: -200% 0; } }
   .sm-loading { padding: 40px; text-align: center; color: var(--muted); }
 
   .sm-save-note {

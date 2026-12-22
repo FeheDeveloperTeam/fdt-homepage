@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { Route, Routes, Outlet, Navigate, useParams } from 'react-router-dom'
+import { Route, Routes, Outlet, Navigate, useLocation, useNavigationType, useParams } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import Header from './components/Header/Header'
@@ -37,6 +37,18 @@ function ExternalRedirect({ to }) {
   return null
 }
 
+// 다른 페이지로 넘어가면(링크·navigate) 맨 위에서 시작한다. 뒤로/앞으로 가기(POP)는 브라우저가 위치를 돌려주게 두고,
+// 주소에 #앵커가 있으면 그 자리로 가야 하므로 건드리지 않는다.
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+  const navType = useNavigationType()
+  useEffect(() => {
+    if (navType === 'POP' || hash) return
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [pathname, hash, navType])
+  return null
+}
+
 function MainLayout() {
   return (
     <>
@@ -52,6 +64,7 @@ function MainLayout() {
 function App() {
   return (
     <>
+      <ScrollToTop />
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />

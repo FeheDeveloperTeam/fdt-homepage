@@ -93,15 +93,25 @@ export default function MakerPage() {
           </button>
         </div>
         <Link className="sm-premium-cta" to={`${SCHEDULE_PATH}/editor`} data-tour="premium">
+          <span className="sm-premium-gem" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22">
+              <path d="M6.5 3.5h11l4 5.5L12 21 2.5 9z" fill="currentColor" opacity="0.28" />
+              <path d="M6.5 3.5h11l4 5.5L12 21 2.5 9zM2.5 9h19M9 3.5 7.6 9 12 21l4.4-12L15 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+            </svg>
+            <i className="sm-spark sm-spark--a" />
+            <i className="sm-spark sm-spark--b" />
+          </span>
           <span className="sm-premium-text">
             <b>
               프리미엄 편집기 <span className="sm-pro">PRO</span>
             </b>
             <em>템플릿 없이 펜·레이어·효과로 직접 디자인, 저장 무제한</em>
           </span>
-          <svg className="sm-premium-go" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-            <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <span className="sm-premium-go" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="16" height="16">
+              <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
         </Link>
       </section>
 
