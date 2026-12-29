@@ -52,6 +52,7 @@ function ScrollToTop() {
 function MainLayout() {
   return (
     <>
+      <div className="fdt-aurora" aria-hidden="true" />
       <Header />
       <main>
         <Outlet />

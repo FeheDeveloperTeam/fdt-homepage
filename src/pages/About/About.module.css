@@ -8,20 +8,27 @@
   margin: 0 auto;
 }
 
+/* 작은 알약 칩: 그라데이션 점 + 은은한 파란 바탕 */
 .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 11px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-text-muted);
+  color: var(--color-accent);
+  background: rgb(var(--color-primary-rgb) / 0.1);
+  border: 1px solid rgb(var(--color-primary-rgb) / 0.22);
+  border-radius: 999px;
 }
 
 .eyebrow::before {
   content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 8px;
-  background: var(--color-primary);
+  width: 7px;
+  height: 7px;
+  background: var(--grad-brand);
   border-radius: 50%;
+  box-shadow: 0 0 10px rgb(var(--color-primary-rgb) / 0.8);
 }
 
 .title {
@@ -47,19 +54,22 @@
 }
 
 .card {
-  background: linear-gradient(145deg, var(--color-surface), var(--color-bg-alt));
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
   padding: 32px 28px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-sm);
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.4s var(--ease-spring),
+    box-shadow 0.3s ease;
 }
 
 .card:hover,
 .card:focus-within {
-  background: var(--color-surface-hover);
-  border-color: var(--color-border-strong);
-  transform: translateY(-2px);
+  background: var(--glass-bg-hover);
+  border-color: rgb(var(--color-primary-rgb) / 0.35);
+  transform: translateY(-5px);
+  box-shadow: 0 24px 50px -24px rgb(var(--color-primary-rgb) / 0.6);
 }
 
 .avatar,
@@ -83,6 +93,13 @@
 .avatarImage {
   object-fit: cover;
   border: 1px solid var(--color-border);
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.04), 0 0 22px rgb(var(--color-primary-rgb) / 0.35);
+  transition: transform 0.45s var(--ease-spring);
+}
+
+.card:hover .avatarImage,
+.card:hover .avatar {
+  transform: rotate(-6deg) scale(1.06);
 }
 
 .card h3 {

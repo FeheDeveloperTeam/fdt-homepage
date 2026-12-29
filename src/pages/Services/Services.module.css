@@ -12,20 +12,27 @@
   margin-bottom: clamp(48px, 7vw, 80px);
 }
 
+/* 작은 알약 칩: 그라데이션 점 + 은은한 파란 바탕 */
 .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 11px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-text-muted);
+  color: var(--color-accent);
+  background: rgb(var(--color-primary-rgb) / 0.1);
+  border: 1px solid rgb(var(--color-primary-rgb) / 0.22);
+  border-radius: 999px;
 }
 
 .eyebrow::before {
   content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 8px;
-  background: var(--color-primary);
+  width: 7px;
+  height: 7px;
+  background: var(--grad-brand);
   border-radius: 50%;
+  box-shadow: 0 0 10px rgb(var(--color-primary-rgb) / 0.8);
 }
 
 .title {
@@ -58,10 +65,14 @@
 }
 
 .blockIndex {
+  align-self: flex-start;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-muted);
+  background: var(--grad-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .blockTitle {
@@ -74,15 +85,40 @@
   min-width: 0;
 }
 
-/* ── 하는 일: 주력 하나를 크게, 나머지는 두 칸씩 ── */
+/* ── 하는 일: 주력 하나를 큰 유리 카드로, 나머지는 두 칸 카드로 ── */
 .featured {
-  padding-bottom: clamp(28px, 4vw, 40px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-bottom: 16px;
+  padding: clamp(26px, 4vw, 38px);
+  background: var(--glass-bg);
+  border: 1px solid rgb(var(--color-primary-rgb) / 0.28);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px);
+}
+
+.featured::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -50%;
+  right: -15%;
+  width: 60%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(167 139 250 / 0.22), transparent 70%);
 }
 
 .featuredKicker {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-primary);
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--grad-button);
+  border-radius: 999px;
 }
 
 .featuredTitle {
@@ -103,12 +139,21 @@
 .serviceGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(28px, 4vw, 40px) clamp(24px, 4vw, 48px);
+  gap: 16px;
 }
 
 .service {
-  padding-top: 20px;
-  border-top: 1px solid var(--color-border);
+  padding: 22px 24px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  transition: transform 0.4s var(--ease-spring), border-color 0.3s ease, background 0.3s ease;
+}
+
+.service:hover {
+  transform: translateY(-4px);
+  background: var(--glass-bg-hover);
+  border-color: rgb(var(--color-primary-rgb) / 0.35);
 }
 
 .serviceTitle {
@@ -139,18 +184,24 @@
 .step::before {
   content: '';
   position: absolute;
-  top: -4px;
+  top: -6px;
   left: 0;
-  width: 7px;
-  height: 7px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  background: var(--color-primary);
+  background: var(--grad-brand);
+  box-shadow: 0 0 0 4px var(--color-bg), 0 0 14px rgb(var(--color-primary-rgb) / 0.8);
 }
 
 .stepNumber {
-  font-size: 13px;
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-muted);
+  color: var(--color-accent);
+  background: rgb(var(--color-primary-rgb) / 0.12);
+  border-radius: 999px;
 }
 
 .stepTitle {
@@ -169,16 +220,14 @@
 .stack {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .stackGroup {
-  padding: 0 clamp(16px, 3vw, 32px);
-  border-left: 1px solid var(--color-border);
-}
-
-.stackGroup:first-child {
-  padding-left: 0;
-  border-left: none;
+  padding: 22px 24px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
 }
 
 .stackLabel {
@@ -255,23 +304,15 @@
 
   .step::before {
     top: 4px;
-    left: -4px;
+    left: -6px;
   }
 
   .stack {
     grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
+    gap: 12px;
   }
 
-  .stackGroup,
-  .stackGroup:first-child {
-    padding: 24px 0 0;
-    border-left: none;
-    border-top: 1px solid var(--color-border);
-  }
-
-  .stackGroup:first-child {
-    padding-top: 0;
-    border-top: none;
+  .stackGroup {
+    padding: 20px 22px;
   }
 }

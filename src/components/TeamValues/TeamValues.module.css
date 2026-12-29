@@ -1,7 +1,7 @@
+/* 배경은 오로라가 비치도록 투명하게 둔다(섹션 경계에 선이 생기지 않게). */
 .values {
+  position: relative;
   padding: var(--section-space-y) 0;
-  background: var(--color-bg-alt);
-  border-top: 1px solid var(--color-border);
 }
 
 .inner {
@@ -11,97 +11,160 @@
 }
 
 .header {
-  margin-bottom: clamp(36px, 5vw, 56px);
+  margin-bottom: clamp(32px, 4.5vw, 48px);
+  text-align: center;
 }
 
 .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 6px 14px 6px 11px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-text-muted);
-  margin-bottom: 12px;
+  color: var(--color-accent);
+  background: rgb(var(--color-primary-rgb) / 0.1);
+  border: 1px solid rgb(var(--color-primary-rgb) / 0.22);
+  border-radius: 999px;
 }
 
 .eyebrow::before {
   content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 8px;
-  background: var(--color-primary);
+  width: 7px;
+  height: 7px;
+  background: var(--grad-brand);
   border-radius: 50%;
+  box-shadow: 0 0 10px rgb(var(--color-primary-rgb) / 0.8);
 }
 
 .headline {
-  font-size: clamp(1.75rem, 4vw, 1.875rem);
-  letter-spacing: -0.025em;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
   color: var(--color-text);
 }
 
-/* ── 목록 ──
-   항목 사이는 가는 선 한 줄로만 나눈다. 넓은 화면에서는
-   [번호] [제목·설명] [다루는 것] 세 칸이고, 좁은 화면에서는 위아래로 쌓인다. */
+/* ── 카드 2×2 ── */
 .list {
-  border-bottom: 1px solid var(--color-border);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .item {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 3vw, 32px);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px);
+  transition: transform 0.4s var(--ease-spring), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* 카드 오른쪽 위에 카드 색으로 번지는 빛 */
+.item::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -40%;
+  right: -25%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c1) 26%, transparent), transparent 70%);
+  opacity: 0.7;
+  transition: opacity 0.3s ease, transform 0.5s var(--ease-out);
+}
+
+.item:hover {
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--c1) 45%, transparent);
+  box-shadow: 0 24px 50px -22px color-mix(in srgb, var(--c1) 70%, transparent);
+}
+
+.item:hover::before {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.icon {
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 19rem);
-  gap: 0 clamp(20px, 4vw, 48px);
-  align-items: baseline;
-  padding: clamp(28px, 4vw, 40px) 0;
-  border-top: 1px solid var(--color-border);
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--c1), var(--c2));
+  box-shadow: 0 12px 26px -10px var(--c1), inset 0 1px 0 rgb(255 255 255 / 0.3);
+  transition: transform 0.45s var(--ease-spring);
+}
+
+.icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.item:hover .icon {
+  transform: rotate(-8deg) scale(1.08);
 }
 
 .number {
-  font-size: clamp(1.5rem, 3vw, 2.125rem);
-  font-weight: 300;
+  font-size: 14px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  color: var(--color-text-muted);
-  transition: color 0.25s ease;
+  color: color-mix(in srgb, var(--c1) 60%, var(--color-text-muted));
+  opacity: 0.8;
 }
 
 .title {
-  font-size: clamp(1.5rem, 3vw, 2.125rem);
+  margin-top: 22px;
+  font-size: clamp(1.25rem, 2.4vw, 1.5rem);
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.25;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
   color: var(--color-text);
 }
 
 .description {
-  max-width: 38ch;
-  margin-top: 12px;
-  font-size: 16px;
-  line-height: 1.7;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.75;
   color: var(--color-text-muted);
 }
 
 .tags {
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--color-text-muted);
-  text-align: right;
+  margin-top: auto;
+  padding-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-/* 항목 하나는 끊기지 않게 해서 줄바꿈이 항목 사이에서만 일어나게 한다 */
 .tag {
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
-}
-
-.item:hover .number {
-  color: var(--color-primary);
+  color: color-mix(in srgb, var(--c1) 65%, #fff);
+  background: color-mix(in srgb, var(--c1) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c1) 28%, transparent);
+  border-radius: 999px;
 }
 
 @media (max-width: 760px) {
-  .item {
-    grid-template-columns: 3rem minmax(0, 1fr);
-  }
-
-  .tags {
-    grid-column: 2;
-    margin-top: 14px;
-    text-align: left;
+  .list {
+    grid-template-columns: 1fr;
   }
 }

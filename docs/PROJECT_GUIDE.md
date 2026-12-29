@@ -184,6 +184,13 @@ Java 문서 데이터와 상세 SEO 항목은 `src/wiki/Minecraft/javaWikiData.j
 
 FDT 메인은 CSS Modules를 주로 사용하고 공통 토큰은 `src/styles/variables.css`, 전역 리셋과 공통 동작은 `src/index.css`에 둡니다.
 
+메인 디자인(2026-12-29 개편): 딱딱한 검정·회색 대신 부드러운 남색 밤하늘 바탕에 유리 카드를 씁니다.
+- 글꼴: `index.html`이 Pretendard Variable(jsDelivr 동적 서브셋, 글꼴 정의만 담긴 스타일시트)을 불러오고 `--font-sans` 맨 앞에 둡니다.
+- 토큰: 바탕 `--color-bg`(#0b0c16), 주 색 `--color-primary`(#5b7cfa), 강조 글자용 `--grad-brand`(파랑→보라→분홍), 흰 글자 버튼용 `--grad-button`, 유리 카드 `--glass-bg`·`--glass-bg-hover`·`--glass-border`, 모서리 `--radius-md` 12px·`--radius-lg` 22px·`--radius-xl` 28px, 튀는 움직임 `--ease-spring`. `--color-surface` 계열은 툴팁 등 불투명 바탕용으로 남겨 둡니다.
+- 배경: `App.jsx`의 `MainLayout`이 장식용 `<div className="fdt-aurora">`를 깔고(`index.css`), 파랑·보라·분홍 빛과 옅은 점 무늬가 화면 뒤에 고정됩니다. 서브앱에는 붙지 않습니다. 섹션 바탕은 투명하게 두어 경계에 선이 생기지 않게 합니다.
+- 공통 모양: 페이지 머리의 `.eyebrow`는 그라데이션 점이 있는 알약 칩, 버튼은 알약 모양, 헤더 메뉴의 지금 페이지는 밑줄 대신 알약으로 표시합니다. 카드는 마우스를 올리면 살짝 떠오릅니다.
+- 등장 애니메이션 `fdtRevealUp`은 `transform`이 아니라 `translate` 속성을 움직입니다. 그래서 `RevealItem` 카드에도 hover `transform`(떠오르기)이 그대로 먹습니다.
+
 `--color-status-ok` · `--color-status-warning` · `--color-status-critical`은 상태 표시 전용입니다. 계열(series) 색으로 재사용하지 않고, 색만으로 뜻을 전달하지 않도록 항상 글자 라벨과 함께 씁니다. 어두운 표면 기준 대비 3:1 이상, 정상 시야 인접 구분 ΔE 18.2를 확인한 값입니다.
 
 Fehe, Chiyumi, 네트워크 테스트, 수능 카운트다운, 방송 일정표 메이커, Minecraft 위키는 서로 다른 디자인 시스템입니다. 각 서브앱의 `index.css`와 `styles/variables.css`가 `.fehe-app`, `.chiyumi-app`, `.nettest-app`, `.suneung-app`, `.schedule-app`, `.mcwiki-app` 루트 아래에서 `@scope`로 리셋과 토큰을 제한합니다. 서브앱 스타일을 수정할 때 이 경계를 벗어나는 전역 선택자를 추가하지 않아야 다른 영역과 충돌하지 않습니다.
@@ -355,7 +362,7 @@ Fehe 오늘 방문자 수(`src/member/fehe/components/VisitorCount/`)는 Supabas
 - 서브앱 진입 시 탭 아이콘 교체: `src/hooks/useFavicon.js` (치유미·Minecraft 위키에 이어 `/member/fehe`도 페헤 프로필 사진을 씁니다)
 - FDT 헤더·푸터 공통 메뉴와 연락처: `src/navLinks.js` (`NAV_LINKS`·`CONTACT_EMAIL`·`DISCORD_INVITE`를 헤더, 푸터, 문의 페이지가 함께 참조하므로 한 곳만 고치면 된다)
 - FDT 메인 인라인 아이콘: `src/components/icons/icons.jsx`
-- FDT 메인 「직접 만들고, 직접 운영합니다」 목록: `src/components/TeamValues/` (문구는 치유미의 실제 명령어, 이 사이트에 실제로 있는 웹 서비스, 문의 페이지의 운영 시간처럼 확인 가능한 사실만 쓴다. 카드·그림·스크롤 고정 효과 없이 번호·제목·설명·다루는 것을 가는 구분선으로만 나눈 목록. 넓은 화면은 세 칸, 760px 이하는 위아래로 쌓이며 각 줄은 `RevealItem`으로 스크롤 시 나타난다)
+- FDT 메인 「직접 만들고, 직접 운영합니다」 목록: `src/components/TeamValues/` (문구는 치유미의 실제 명령어, 이 사이트에 실제로 있는 웹 서비스, 문의 페이지의 운영 시간처럼 확인 가능한 사실만 쓴다. 2×2 유리 카드. 카드마다 `ITEMS`의 `colors`로 색이 다른 아이콘 타일(`icon`은 24×24 선 아이콘 path 목록)과 같은 색 태그 알약을 두고, 760px 이하는 한 줄씩 쌓인다. 각 카드는 `RevealItem`으로 스크롤 시 나타난다)
 - FDT 팀 소개 멤버 데이터: `src/pages/About/About.jsx`의 `MEMBERS` (이름·직책·역할·이메일·프로필 사진·개인 페이지 링크)
 - 팀원 프로필 사진: `src/assets/images/team/` (`<이름>_original.png`은 원본, `<이름>.png`은 아바타용 400×400 정사각 크롭본. `/about` 카드에서 56px 원형 `object-fit: cover`로 표시되므로 얼굴이 중앙에 오게 크롭)
 - FDT SEO 기준 데이터: `src/seoData.js`
