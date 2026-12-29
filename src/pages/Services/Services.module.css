@@ -12,7 +12,7 @@
   margin-bottom: clamp(48px, 7vw, 80px);
 }
 
-/* 작은 알약 칩: 그라데이션 점 + 은은한 파란 바탕 */
+/* 작은 알약 칩: 주황 점 + 은은한 파란 바탕 */
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -30,9 +30,9 @@
   content: '';
   width: 7px;
   height: 7px;
-  background: var(--grad-brand);
+  background: var(--color-orange);
   border-radius: 50%;
-  box-shadow: 0 0 10px rgb(var(--color-primary-rgb) / 0.8);
+  box-shadow: 0 0 10px rgb(var(--color-orange-rgb) / 0.8);
 }
 
 .title {
@@ -108,7 +108,7 @@
   width: 60%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(167 139 250 / 0.22), transparent 70%);
+  background: radial-gradient(circle, rgb(117 213 238 / 0.16), transparent 70%);
 }
 
 .featuredKicker {

@@ -33,9 +33,9 @@
   content: '';
   width: 7px;
   height: 7px;
-  background: var(--grad-brand);
+  background: var(--color-orange);
   border-radius: 50%;
-  box-shadow: 0 0 10px rgb(var(--color-primary-rgb) / 0.8);
+  box-shadow: 0 0 10px rgb(var(--color-orange-rgb) / 0.8);
 }
 
 .headline {

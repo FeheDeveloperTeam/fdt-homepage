@@ -17,7 +17,7 @@
   width: min(46rem, 90vw);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, rgb(124 155 255 / 0.28), rgb(180 155 255 / 0.12) 40%, transparent 68%);
+  background: radial-gradient(circle at 40% 40%, rgb(93 176 242 / 0.26), rgb(117 213 238 / 0.1) 40%, transparent 68%);
   filter: blur(10px);
   animation: heroBreath 9s ease-in-out infinite alternate;
 }
@@ -60,13 +60,14 @@
   backdrop-filter: blur(6px);
 }
 
+/* 점은 로고 「Dev」의 주황 */
 .eyebrow::before {
   content: '';
   width: 8px;
   height: 8px;
-  background: var(--grad-brand);
+  background: var(--color-orange);
   border-radius: 50%;
-  box-shadow: 0 0 12px rgb(var(--color-primary-rgb) / 0.9);
+  box-shadow: 0 0 12px rgb(var(--color-orange-rgb) / 0.9);
   animation: heroPulse 2.4s ease-in-out infinite;
 }
 
@@ -85,7 +86,7 @@
   text-wrap: balance;
 }
 
-/* 제목 강조: 파랑→보라→분홍 그라데이션이 천천히 흐른다 */
+/* 제목 강조: 로고의 하늘색→파랑 그라데이션이 천천히 흐른다 */
 .highlight {
   background: var(--grad-brand);
   background-size: 200% 100%;
@@ -134,13 +135,13 @@
 .primaryButton {
   background: var(--grad-button);
   color: #fff;
-  box-shadow: 0 10px 28px -8px rgb(124 92 240 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.25);
+  box-shadow: 0 10px 28px -8px rgb(52 120 208 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.25);
 }
 
 .primaryButton:hover {
   transform: translateY(-3px);
   filter: brightness(1.1);
-  box-shadow: 0 16px 36px -8px rgb(124 92 240 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.3);
+  box-shadow: 0 16px 36px -8px rgb(52 120 208 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.3);
 }
 
 .arrow {
