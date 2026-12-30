@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
 import chiyumi from '../../assets/images/site/chiyumi-wink.webp'
+import moon from '../../assets/images/site/fdt-moon.webp'
 import spring from '../../assets/images/site/schedule-spring.webp'
 import { Clouds, Star } from '../Decor/Decor'
 import { WikiArt } from '../ProjectArt/ProjectArt'
 import styles from './Hero.module.css'
 
 /*
-  홈 첫 장면: 구름 위에 치유미가 서 있고, 뒤로 로고의 육각형과 별자리가 걸려 있다.
+  홈 첫 장면: 밤하늘에 FDT 로고가 보름달처럼 떠 있고, 그 앞 구름 위에 치유미가 서 있다.
+  로고의 글자가 치유미에게 가리지 않게 자리를 비껴 둔다.
   별자리에 매달린 물건은 실제 프로젝트이고 누르면 그 프로젝트로 간다.
 */
 function Hero() {
@@ -33,13 +35,12 @@ function Hero() {
 
         <div className={styles.scene}>
           <svg className={styles.map} viewBox="0 0 640 640" fill="none" aria-hidden="true">
-            <path className={styles.hex} d="M320 52 536 170V404L320 528 104 404V170Z" />
-            <path className={styles.hexInner} d="M320 92 502 192V384L320 488 138 384V192Z" />
-            <path className={styles.line} d="M8 330 104 170 150 66 320 52 420 8 536 170 628 236 604 420 536 404" />
-            {[[8, 330], [104, 170], [320, 52], [420, 8], [536, 170], [628, 236], [604, 420]].map(([x, y], i) => (
+            <path className={styles.line} d="M-14 452 -30 330 20 250M370 60 452 22 560 108 622 212 596 290" />
+            {[[-30, 330], [20, 250], [370, 60], [452, 22], [622, 212]].map(([x, y], i) => (
               <circle key={x} cx={x} cy={y} r={i % 2 ? 5 : 8} />
             ))}
           </svg>
+          <img className={styles.moon} src={moon} alt="FDT(FeheDevTeam) 로고" width="720" height="720" fetchPriority="high" />
           <Link to="/utility/stream-schedule" className={styles.sheet} aria-label="방송 일정표 메이커">
             <img src={spring} alt="" width="900" height="506" />
           </Link>

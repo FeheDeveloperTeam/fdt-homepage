@@ -189,7 +189,7 @@ FDT 메인은 CSS Modules를 주로 사용하고 공통 토큰은 `src/styles/va
 - 글꼴: 본문은 Pretendard Variable(`--font-sans`), 큰 제목은 Bagel Fat One(`--font-display`, `.fdt-display`)입니다. 둘 다 `index.html`에서 불러옵니다. 둥근 글꼴은 32px보다 작으면 읽기 어려워서 작은 글자에는 쓰지 않습니다.
 - 공용 모양은 `src/styles/site.css`에 있습니다: 아래로 두께가 보이는 스티커 버튼 `.fdt-btn`(`--white`·`--blue`·`--discord`), 구름 줄 `.fdt-clouds`, 별 `.fdt-star`. 구름 높이는 `--fdt-cloud`이고, 이보다 낮추면 구름 윗부분이 잘립니다. 색 무대로 끝나는 페이지는 `.fdt-under-footer`를 붙여 푸터 구름이 겹치게 합니다.
 - 장식 부품: `components/Decor`(밤하늘 `NightSky`, `Clouds`, `Star`), `components/ProjectArt`(프로젝트마다 하나씩 그린 그림. 수능 노트의 D-day는 실제 날짜로 계산), `components/ServerWindow`(디스코드 서버 예시 그림), `components/NightSign`(문의 시간인 평일 19~24시(한국 시간)에만 켜지는 네온 간판). `NightSky`는 `App.jsx`의 `MainLayout`에만 있어 서브앱에는 나오지 않습니다.
-- 그림: `src/assets/images/site/`. 치유미·페헤·유키하는 프로젝트에 있던 그림에서 잘라 냈고, 일정표 네 장은 실제 템플릿 화면입니다. 잘린 밑변이 있는 그림은 구름으로 충분히 덮습니다.
+- 그림: `src/assets/images/site/`. 치유미·페헤·유키하는 프로젝트에 있던 그림에서 잘라 냈고, 일정표 네 장은 실제 템플릿 화면입니다. `fdt-moon.webp`은 원본 배너(`FDT_Banner_icon_original.png`)에서 둥근 로고만 잘라 낸 것으로, 홈 첫 화면에 보름달처럼 걸립니다. 로고를 바꾸면 이 파일도 다시 만들고, 치유미가 로고 글자를 가리지 않게 둡니다. 잘린 밑변이 있는 그림은 구름으로 충분히 덮습니다.
 - 등장 애니메이션 `fdtRevealUp`은 `transform`이 아니라 `translate` 속성을 움직입니다. 그래서 `RevealItem`에도 hover `transform`이 그대로 먹습니다. 「동작 줄이기」 설정은 `index.css`에서 한꺼번에 처리합니다.
 
 `--color-status-ok` · `--color-status-warning` · `--color-status-critical`은 상태 표시 전용입니다. 계열(series) 색으로 재사용하지 않고, 색만으로 뜻을 전달하지 않도록 항상 글자 라벨과 함께 씁니다. 어두운 표면 기준 대비 3:1 이상, 정상 시야 인접 구분 ΔE 18.2를 확인한 값입니다.

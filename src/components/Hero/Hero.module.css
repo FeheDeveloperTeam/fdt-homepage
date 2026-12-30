@@ -32,16 +32,25 @@
 
 .map { position: absolute; inset: 0 0 auto; width: 100%; overflow: visible; }
 .map circle { fill: #f4f9ff; }
-.hex { fill: #17498a; stroke: #75d5ee; stroke-width: 16; stroke-linejoin: round; }
-.hexInner { stroke: #3d92d6; stroke-width: 3; }
 .line { stroke: #a9d9f2; stroke-width: 2; opacity: 0.75; }
+
+/* 보름달처럼 뜬 FDT 로고 */
+.moon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 63%;
+  height: auto;
+  border-radius: 50%;
+  box-shadow: 0 0 0 10px rgb(117 213 238 / 0.12), 0 0 90px 18px rgb(117 213 238 / 0.34);
+}
 
 .chiyumi {
   position: absolute;
   z-index: 2;
-  left: 9%;
+  right: -4%;
   bottom: 1%;
-  width: 82%;
+  width: 58%;
   transition: transform 0.5s var(--ease-spring);
   transform-origin: 50% 100%;
 }
@@ -49,10 +58,10 @@
 .chiyumi:hover { transform: rotate(-2deg) scale(1.02); }
 
 .sheet, .island, .clock { position: absolute; z-index: 1; transition: transform 0.4s var(--ease-spring); }
-.sheet { left: -9%; top: 5%; width: 38%; transform: rotate(-11deg); }
+.sheet { left: -6%; top: 63%; width: 40%; transform: rotate(-9deg); }
 .sheet img { border: 5px solid #fff; border-radius: 10px; box-shadow: 0 16px 30px rgb(2 10 26 / 0.45); }
-.island { right: -7%; top: 9%; width: 25%; animation: fdtBob 3.4s ease-in-out infinite alternate; }
-.clock { z-index: 3; left: -6%; top: 47%; width: 15%; transform: rotate(9deg); }
+.island { right: 0; top: 5%; width: 22%; animation: fdtBob 3.4s ease-in-out infinite alternate; }
+.clock { z-index: 3; left: 64%; top: -2%; width: 13%; transform: rotate(9deg); }
 .clock img { width: 100%; filter: drop-shadow(0 12px 14px rgb(2 10 26 / 0.45)); }
 .sheet:hover { transform: rotate(-4deg) scale(1.06); }
 .island:hover, .clock:hover { transform: rotate(-5deg) scale(1.1); }
@@ -60,8 +69,8 @@
 .bubble {
   position: absolute;
   z-index: 3;
-  right: -5%;
-  top: 43%;
+  right: -1%;
+  top: 31%;
   padding: 13px 20px;
   font-size: 17px;
   font-weight: 700;
@@ -92,5 +101,6 @@
   .title { font-size: clamp(1.9rem, 9.4vw, 2.5rem); }
   .subtitle { font-size: 16px; }
   .actions > * { flex: 1 1 140px; padding-inline: 12px; }
-  .bubble { padding: 9px 14px; font-size: 14px; right: -9%; }
+  .bubble { padding: 9px 14px; font-size: 14px; top: 28%; right: -8%; }
+  .island { top: 2%; }
 }

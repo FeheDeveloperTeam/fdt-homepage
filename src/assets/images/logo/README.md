@@ -4,8 +4,8 @@
 
 | 파일 | 크기 | 현재 용도 |
 | --- | --- | --- |
-| `fdt-logo-square.png` | 512 × 512 | 메인 [Header](../../../components/Header/Header.jsx), [Footer](../../../components/Footer/Footer.jsx)에서 import하는 정사각형 로고 |
-| `FDT_Banner_icon_original.png` | 1408 × 768 | 편집·재가공을 위한 원본 배너 이미지. 현재 소스에서 직접 import하지 않음 |
+| `fdt-logo-square.png` | 512 × 512 | 메인 [Header](../../../components/Header/Header.jsx)에서 import하는 정사각형 로고 |
+| `FDT_Banner_icon_original.png` | 1408 × 768 | 편집·재가공을 위한 원본 배너 이미지. 직접 import하지 않고, 홈 첫 화면의 큰 로고 `../site/fdt-moon.webp`를 여기서 잘라 만듦 |
 
 브라우저 파비콘은 이 디렉터리가 아니라 [`public/favicon.png`](../../../../public/favicon.png)에 있습니다. 공유 미리보기용 이미지는 `public/og-*.png`에 둡니다.
 
