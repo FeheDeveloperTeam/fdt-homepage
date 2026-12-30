@@ -78,7 +78,7 @@
 
 .chiyumi .stageInner { align-items: end; padding-bottom: 0; }
 .chiyumi .content { align-self: center; padding-bottom: clamp(56px, 7vw, 96px); }
-.chiyumi .art img { width: 100%; }
+.chiyumi .art img { width: 78%; margin: 0 auto; }
 
 .network { background: radial-gradient(60% 80% at 26% 60%, #1c5296, transparent 70%), #0e2a50; }
 .network .art { max-width: 460px; }
@@ -107,6 +107,6 @@
   .stageInner { grid-template-columns: minmax(0, 1fr); }
   .stage:nth-of-type(even) .art { order: 0; }
   .art { max-width: 430px; }
-  .chiyumi .art { order: 2 !important; margin-top: -50px; }
+  .chiyumi .art { order: 2 !important; }
   .chiyumi .content { padding-bottom: 0; }
 }

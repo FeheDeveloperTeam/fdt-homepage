@@ -2,7 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import Seo from '../../components/Seo/Seo'
 import { Star } from '../../components/Decor/Decor'
 import { NetworkArt, ScheduleArt, SuneungArt, WikiArt } from '../../components/ProjectArt/ProjectArt'
-import chiyumi from '../../assets/images/site/chiyumi-wink.webp'
+import chiyumi from '../../assets/images/site/chiyumi-hello.webp'
 import { SEO_DATA } from '../../seoData'
 import styles from './Projects.module.css'
 
@@ -44,7 +44,7 @@ const CATEGORIES = [
 ]
 
 function ChiyumiArt() {
-  return <img src={chiyumi} alt="케이크를 들고 윙크하는 치유미" width="556" height="604" />
+  return <img src={chiyumi} alt="찻잔을 들고 손을 흔드는 치유미" width="816" height="1240" />
 }
 
 // theme: 프로젝트마다 다른 무대 색(Projects.module.css의 같은 이름 클래스), Art: 무대에 올리는 그림

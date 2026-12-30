@@ -59,8 +59,8 @@
 .botText p { max-width: 27em; margin: 20px 0 30px; font-size: 17px; line-height: 1.75; color: #6b4536; }
 .cocoa { --face: #7a4631; --edge: #4b2618; --label: #fff6ec; }
 
-.botArt { position: relative; /* 그림의 잘린 밑변이 구름 틈으로 보이지 않게 구름 높이에 맞춰 겹친다 */ margin-bottom: calc(var(--fdt-cloud) * -0.68); }
-.botArt img { width: 84%; margin: 0 auto; }
+.botArt { position: relative; margin-bottom: calc(var(--fdt-cloud) * -0.42); }
+.botArt img { width: 62%; margin: 0 auto; }
 
 .commands li {
   position: absolute;

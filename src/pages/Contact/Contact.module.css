@@ -38,7 +38,8 @@
 }
 
 .sign { z-index: 1; margin-bottom: 14px; }
-.booth img { width: 86%; margin-bottom: -26px; }
+/* 창구 책상 뒤라 허리 위만 보인다 */
+.booth img { width: 84%; aspect-ratio: 865 / 780; object-fit: cover; object-position: 50% 0; margin-bottom: -26px; }
 
 .desk {
   position: relative;

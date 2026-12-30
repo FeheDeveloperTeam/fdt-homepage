@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import chiyumi from '../../assets/images/site/chiyumi-tea.webp'
+import chiyumi from '../../assets/images/site/chiyumi-teatime.webp'
 import fehe from '../../assets/images/site/fehe-paint.webp'
 import yukiha from '../../assets/images/site/yukiha-face.webp'
 import { DISCORD_INVITE } from '../../navLinks'
@@ -52,7 +52,7 @@ export default function HomeStory() {
             <Link to="/DiscordBot/Chiyumi" className={`fdt-btn ${styles.cocoa}`}>치유미 만나러 가기</Link>
           </RevealItem>
           <div className={styles.botArt}>
-            <img src={chiyumi} alt="찻잔을 든 치유미" width="900" height="900" loading="lazy" />
+            <img src={chiyumi} alt="찻잔을 두 손으로 든 치유미" width="865" height="1240" loading="lazy" />
             <ul className={styles.commands}>
               {COMMANDS.map((command) => <li key={command} className="fdt-display">{command}</li>)}
             </ul>

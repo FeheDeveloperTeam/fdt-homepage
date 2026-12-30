@@ -1,7 +1,7 @@
 import Seo from '../../components/Seo/Seo'
 import NightSign from '../../components/NightSign/NightSign'
 import { IconDiscord, IconMail } from '../../components/icons/icons'
-import chiyumi from '../../assets/images/site/chiyumi-tea.webp'
+import chiyumi from '../../assets/images/site/chiyumi-teatime.webp'
 import { SEO_DATA } from '../../seoData'
 import { CONTACT_EMAIL, DISCORD_INVITE } from '../../navLinks'
 import styles from './Contact.module.css'
@@ -32,7 +32,7 @@ function Contact() {
         </div>
         <div className={styles.booth}>
           <NightSign className={styles.sign} />
-          <img src={chiyumi} alt="문의 창구에 앉아 차를 마시는 치유미" width="900" height="900" />
+          <img src={chiyumi} alt="문의 창구에 앉아 차를 마시는 치유미" width="865" height="1240" />
           <div className={`${styles.desk} fdt-display`} aria-hidden="true"><span>FDT 문의 창구</span></div>
         </div>
       </div>

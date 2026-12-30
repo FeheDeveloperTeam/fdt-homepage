@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import chiyumi from '../../assets/images/site/chiyumi-wink.webp'
+import chiyumi from '../../assets/images/site/chiyumi-hello.webp'
 import moon from '../../assets/images/site/fdt-moon.webp'
 import spring from '../../assets/images/site/schedule-spring.webp'
 import { Clouds, Star } from '../Decor/Decor'
@@ -7,7 +7,7 @@ import { WikiArt } from '../ProjectArt/ProjectArt'
 import styles from './Hero.module.css'
 
 /*
-  홈 첫 장면: 밤하늘에 FDT 로고가 보름달처럼 떠 있고, 그 앞 구름 위에 치유미가 서 있다.
+  홈 첫 장면: 밤하늘에 FDT 로고가 보름달처럼 떠 있고, 치유미가 구름 앞으로 폴짝 뛰어나와 손을 흔든다.
   로고의 글자가 치유미에게 가리지 않게 자리를 비껴 둔다.
   별자리에 매달린 물건은 실제 프로젝트이고 누르면 그 프로젝트로 간다.
 */
@@ -35,8 +35,8 @@ function Hero() {
 
         <div className={styles.scene}>
           <svg className={styles.map} viewBox="0 0 640 640" fill="none" aria-hidden="true">
-            <path className={styles.line} d="M-14 452 -30 330 20 250M370 60 452 22 560 108 622 212 596 290" />
-            {[[-30, 330], [20, 250], [370, 60], [452, 22], [622, 212]].map(([x, y], i) => (
+            <path className={styles.line} d="M40 470 6 392 20 268M352 48 440 14 596 108" />
+            {[[40, 470], [20, 268], [352, 48], [596, 108]].map(([x, y], i) => (
               <circle key={x} cx={x} cy={y} r={i % 2 ? 5 : 8} />
             ))}
           </svg>
@@ -51,7 +51,7 @@ function Hero() {
             <img src="/suneung-icon.svg" alt="" width="64" height="64" />
           </Link>
           <Link to="/DiscordBot/Chiyumi" className={styles.chiyumi} aria-label="디스코드 봇 치유미">
-            <img src={chiyumi} alt="케이크를 들고 윙크하는 치유미" width="556" height="604" fetchPriority="high" />
+            <img src={chiyumi} alt="찻잔을 들고 손을 흔드는 치유미" width="816" height="1240" fetchPriority="high" />
           </Link>
           <p className={styles.bubble}>어서 와요!<br />난 치유미예요</p>
         </div>

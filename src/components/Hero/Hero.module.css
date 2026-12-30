@@ -28,7 +28,7 @@
 .subtitle { max-width: 33em; margin-top: 24px; font-size: 17px; line-height: 1.75; color: #c3d3e8; }
 .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
 
-.scene { position: relative; align-self: end; width: 100%; max-width: 640px; aspect-ratio: 1 / 1.08; margin-left: auto; }
+.scene { position: relative; align-self: end; width: 100%; max-width: 640px; aspect-ratio: 1 / 1.08; margin: 0 0 clamp(0px, (100vw - 1440px) * 0.13, 80px) auto; }
 
 .map { position: absolute; inset: 0 0 auto; width: 100%; overflow: visible; }
 .map circle { fill: #f4f9ff; }
@@ -47,10 +47,11 @@
 
 .chiyumi {
   position: absolute;
-  z-index: 2;
-  right: -4%;
-  bottom: 1%;
-  width: 58%;
+  z-index: 5;
+  right: -3%;
+  bottom: 5%;
+  width: 50%;
+  filter: drop-shadow(0 18px 22px rgb(4 16 40 / 0.38));
   transition: transform 0.5s var(--ease-spring);
   transform-origin: 50% 100%;
 }
@@ -58,10 +59,10 @@
 .chiyumi:hover { transform: rotate(-2deg) scale(1.02); }
 
 .sheet, .island, .clock { position: absolute; z-index: 1; transition: transform 0.4s var(--ease-spring); }
-.sheet { left: -6%; top: 63%; width: 40%; transform: rotate(-9deg); }
+.sheet { left: 6%; top: 61%; width: 40%; transform: rotate(-9deg); }
 .sheet img { border: 5px solid #fff; border-radius: 10px; box-shadow: 0 16px 30px rgb(2 10 26 / 0.45); }
-.island { right: 0; top: 5%; width: 22%; animation: fdtBob 3.4s ease-in-out infinite alternate; }
-.clock { z-index: 3; left: 64%; top: -2%; width: 13%; transform: rotate(9deg); }
+.island { left: 61%; top: -7%; width: 19%; animation: fdtBob 3.4s ease-in-out infinite alternate; }
+.clock { z-index: 3; left: -6%; top: 52%; width: 13%; transform: rotate(9deg); }
 .clock img { width: 100%; filter: drop-shadow(0 12px 14px rgb(2 10 26 / 0.45)); }
 .sheet:hover { transform: rotate(-4deg) scale(1.06); }
 .island:hover, .clock:hover { transform: rotate(-5deg) scale(1.1); }
@@ -69,8 +70,8 @@
 .bubble {
   position: absolute;
   z-index: 3;
-  right: -1%;
-  top: 31%;
+  right: -4%;
+  top: 7%;
   padding: 13px 20px;
   font-size: 17px;
   font-weight: 700;
@@ -101,6 +102,6 @@
   .title { font-size: clamp(1.9rem, 9.4vw, 2.5rem); }
   .subtitle { font-size: 16px; }
   .actions > * { flex: 1 1 140px; padding-inline: 12px; }
-  .bubble { padding: 9px 14px; font-size: 14px; top: 28%; right: -8%; }
-  .island { top: 2%; }
+  .bubble { padding: 7px 12px; font-size: 13px; top: 10%; right: -9%; }
+  .island { left: 57%; top: -8%; }
 }
