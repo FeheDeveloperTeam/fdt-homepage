@@ -1,0 +1,164 @@
+.seam { margin-bottom: -1px; }
+
+/* ── 1. 서버 구축: 낮하늘 같은 로고 파랑 ── */
+.server { position: relative; overflow: hidden; background: #2a66b5; }
+
+.serverInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(36px, 6vw, 90px);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(48px, 7vw, 100px) var(--content-gutter) clamp(30px, 4vw, 60px);
+}
+
+.serverArt { position: relative; rotate: -2.5deg; }
+.server h2 { font-size: clamp(2.1rem, 4.4vw, 3.7rem); color: #fff; }
+.serverText p { max-width: 30em; margin: 20px 0 30px; font-size: 17px; line-height: 1.75; color: #e6f1fd; }
+
+.sticker {
+  position: absolute;
+  padding: 9px 18px;
+  font-size: clamp(14px, 1.4vw, 18px);
+  font-weight: 800;
+  color: #1d0e02;
+  background: var(--color-orange);
+  border: 4px solid #fff;
+  border-radius: 14px;
+  box-shadow: 0 8px 14px rgb(4 18 44 / 0.28);
+}
+
+.stickerA { left: -3%; bottom: -5%; rotate: -5deg; }
+.stickerB { right: 7%; top: -6%; color: #0c2a50; background: #8fe3f5; rotate: 6deg; }
+.stickerC { right: -3%; bottom: 16%; color: #12345f; background: #f4f9ff; rotate: 9deg; }
+
+/* ── 2. 봇: 치유미의 수채화 분홍 구름 ── */
+.bot {
+  position: relative;
+  overflow: hidden;
+  color: #5b3526;
+  background:
+    radial-gradient(50% 60% at 78% 34%, #fbe9b9, transparent 70%),
+    radial-gradient(46% 60% at 12% 76%, #e9b1b6, transparent 72%),
+    linear-gradient(180deg, #f3d9d3, #efc3c0);
+}
+
+.botInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px var(--content-gutter) 0;
+}
+
+.botText { position: relative; z-index: 2; }
+.bot h2 { font-size: clamp(2.3rem, 5vw, 4.3rem); color: #6b3a28; }
+.botText p { max-width: 27em; margin: 20px 0 30px; font-size: 17px; line-height: 1.75; color: #6b4536; }
+.cocoa { --face: #7a4631; --edge: #4b2618; --label: #fff6ec; }
+
+.botArt { position: relative; /* 그림의 잘린 밑변이 구름 틈으로 보이지 않게 구름 높이에 맞춰 겹친다 */ margin-bottom: calc(var(--fdt-cloud) * -0.68); }
+.botArt img { width: 84%; margin: 0 auto; }
+
+.commands li {
+  position: absolute;
+  padding: 10px 24px 12px;
+  font-size: clamp(1.3rem, 2.7vw, 2.4rem);
+  color: #7a4631;
+  background: #fffaf2;
+  border-radius: 26px 26px 26px 6px;
+  box-shadow: 0 10px 0 rgb(122 70 49 / 0.14);
+  animation: fdtBob 3s ease-in-out infinite alternate;
+}
+
+.commands li:nth-child(1) { right: 0; top: 7%; rotate: 5deg; }
+.commands li:nth-child(2) { left: 0; top: 17%; color: #fff6ec; background: #7a4631; border-radius: 26px 26px 6px 26px; rotate: -7deg; animation-delay: -1.2s; }
+.commands li:nth-child(3) { right: -2%; top: 41%; color: #1d0e02; background: var(--color-orange); rotate: -4deg; animation-delay: -2s; }
+.commands li:nth-child(4) { left: -5%; top: 52%; border-radius: 26px 26px 6px 26px; rotate: 4deg; animation-delay: -0.6s; }
+
+.botStar1, .botStar2, .botStar3 { position: absolute; color: #b98a5e; }
+.botStar1 { left: 4%; top: 12%; }
+.botStar2 { left: 39%; top: 20%; color: #fffaf2; }
+.botStar3 { left: 33%; bottom: 24%; color: #fffaf2; }
+
+/* ── 3. 웹: 점선 길을 따라 놓인 실제 서비스 ── */
+.web { max-width: 1240px; margin: 0 auto; padding: clamp(40px, 6vw, 90px) var(--content-gutter) clamp(70px, 9vw, 130px); }
+.webHead { max-width: 720px; }
+.webHead h2 { font-size: clamp(2.1rem, 4.8vw, 4rem); }
+.webHead em { font-style: normal; color: var(--color-orange); }
+.webHead p { max-width: 35em; margin-top: 16px; font-size: 17px; line-height: 1.75; }
+
+.trail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  row-gap: clamp(50px, 6vw, 84px);
+  margin-top: clamp(44px, 6vw, 80px);
+}
+
+.route { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+.route path { stroke: #4a86c8; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 2 18; vector-effect: non-scaling-stroke; }
+
+.stop a { display: block; }
+.stopArt { display: block; transition: transform 0.45s var(--ease-spring); }
+.stop a:hover .stopArt { transform: translateY(-8px) rotate(-1.5deg); }
+.stopName { display: flex; align-items: center; gap: 10px; margin-top: 24px; font-size: clamp(1.5rem, 2.3vw, 1.9rem); font-weight: 800; letter-spacing: -0.03em; }
+.stopName svg { color: var(--color-orange); transition: rotate 0.5s var(--ease-spring); }
+.stop a:hover .stopName svg { rotate: 90deg; }
+.stopNote { display: block; margin-top: 6px; font-size: 16px; color: #b3c4db; }
+
+.schedule { grid-column: 1 / 8; }
+.suneung { grid-column: 9 / 13; align-self: end; rotate: 2deg; }
+.network { grid-column: 2 / 6; align-self: center; }
+.wiki { grid-column: 8 / 12; }
+.wiki .stopArt { width: 82%; margin: 0 auto; }
+
+/* ── 4. 팀과 운영 ── */
+.team {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(36px, 6vw, 90px);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px var(--content-gutter) clamp(60px, 8vw, 110px);
+}
+
+.duo { position: relative; display: block; aspect-ratio: 1.08; }
+
+/* 로고의 육각형 모양 액자. 바깥 하늘색 테두리는 뒤 배경으로 낸다. */
+.fehe, .yukiha {
+  position: absolute;
+  width: 58%;
+  padding: 9px;
+  background: #75d5ee;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  aspect-ratio: 0.9;
+  transition: transform 0.5s var(--ease-spring);
+}
+
+.fehe img, .yukiha img { width: 100%; height: 100%; object-fit: cover; clip-path: inherit; }
+.fehe { left: 0; top: 0; }
+.yukiha { right: 0; bottom: 0; background: var(--color-orange); }
+.duo:hover .fehe { transform: translate(-2%, -2%) rotate(-3deg); }
+.duo:hover .yukiha { transform: translate(2%, 2%) rotate(3deg); }
+
+.teamText h2 { font-size: clamp(1.9rem, 3.9vw, 3.2rem); }
+.teamText > p { max-width: 28em; margin-top: 18px; font-size: 17px; line-height: 1.75; }
+.teamText > a { margin-top: 30px; }
+.teamText { display: flex; flex-direction: column; align-items: flex-start; }
+
+@media (max-width: 860px) {
+  .serverInner, .botInner, .team { grid-template-columns: minmax(0, 1fr); }
+  .serverText { order: -1; }
+  .botArt { margin-top: 10px; }
+  .botStar1, .botStar2, .botStar3, .route { display: none; }
+  .stickerC { bottom: -4%; }
+  .trail { row-gap: 56px; }
+  .schedule { grid-column: 1 / 13; }
+  .suneung { grid-column: 4 / 13; }
+  .network { grid-column: 1 / 10; }
+  .wiki { grid-column: 3 / 13; }
+}

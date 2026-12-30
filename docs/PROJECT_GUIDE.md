@@ -184,12 +184,13 @@ Java 문서 데이터와 상세 SEO 항목은 `src/wiki/Minecraft/javaWikiData.j
 
 FDT 메인은 CSS Modules를 주로 사용하고 공통 토큰은 `src/styles/variables.css`, 전역 리셋과 공통 동작은 `src/index.css`에 둡니다.
 
-메인 디자인(2026-12-29 개편): 딱딱한 검정·회색 대신 부드러운 남색 밤하늘 바탕에 유리 카드를 씁니다. 브랜드 색은 FDT 로고(`src/assets/images/logo/fdt-logo-square.png`)에서 뽑았습니다: 원 안의 남색·로열 블루, 테두리의 하늘색, 「Dev」 글자의 주황.
-- 글꼴: `index.html`이 Pretendard Variable(jsDelivr 동적 서브셋, 글꼴 정의만 담긴 스타일시트)을 불러오고 `--font-sans` 맨 앞에 둡니다.
-- 토큰: 바탕 `--color-bg`(#08111f), 주 색 `--color-primary`(#3478d0), 하늘색 `--color-sky`(#75d5ee), 주황 `--color-orange`(#f08838, 칩의 점 같은 작은 포인트에만), 강조 글자용 `--grad-brand`(하늘색→파랑), 흰 글자 버튼용 `--grad-button`(진한 파랑), 유리 카드 `--glass-bg`·`--glass-bg-hover`·`--glass-border`, 모서리 `--radius-md` 12px·`--radius-lg` 22px·`--radius-xl` 28px, 튀는 움직임 `--ease-spring`. `--color-surface` 계열은 툴팁 등 불투명 바탕용으로 남겨 둡니다.
-- 배경: `App.jsx`의 `MainLayout`이 장식용 `<div className="fdt-aurora">`를 깔고(`index.css`), 로고의 파랑·하늘색 빛, 옅은 주황 빛, 옅은 점 무늬가 화면 뒤에 고정됩니다. 서브앱에는 붙지 않습니다. 섹션 바탕은 투명하게 두어 경계에 선이 생기지 않게 합니다.
-- 공통 모양: 페이지 머리의 `.eyebrow`는 주황 점이 있는 알약 칩, 버튼은 알약 모양, 헤더 메뉴의 지금 페이지는 밑줄 대신 알약으로 표시합니다. 카드는 마우스를 올리면 살짝 떠오릅니다.
-- 등장 애니메이션 `fdtRevealUp`은 `transform`이 아니라 `translate` 속성을 움직입니다. 그래서 `RevealItem` 카드에도 hover `transform`(떠오르기)이 그대로 먹습니다.
+메인 디자인(2026-12-30 새단장): 똑같은 카드를 격자로 늘어놓지 않고, 페이지마다 장면을 하나씩 만들어 이어 붙입니다. 로고의 별자리와 육각형이 공통 소재이고, 섹션과 섹션은 구름으로 이어집니다.
+- 색: FDT 로고(`src/assets/images/logo/fdt-logo-square.png`)에서 뽑은 값을 씁니다. 밤하늘 `--color-bg`(#08111f), 진한 남색 #0e2a50·#14407a, 로열 블루 #2a66b5, 주 색 `--color-primary`(#3478d0), 하늘색 #75d5ee, 주황 `--color-orange`(#f08838). 어두운 바탕 위의 링크 글자는 `--color-accent`를 씁니다.
+- 글꼴: 본문은 Pretendard Variable(`--font-sans`), 큰 제목은 Bagel Fat One(`--font-display`, `.fdt-display`)입니다. 둘 다 `index.html`에서 불러옵니다. 둥근 글꼴은 32px보다 작으면 읽기 어려워서 작은 글자에는 쓰지 않습니다.
+- 공용 모양은 `src/styles/site.css`에 있습니다: 아래로 두께가 보이는 스티커 버튼 `.fdt-btn`(`--white`·`--blue`·`--discord`), 구름 줄 `.fdt-clouds`, 별 `.fdt-star`. 구름 높이는 `--fdt-cloud`이고, 이보다 낮추면 구름 윗부분이 잘립니다. 색 무대로 끝나는 페이지는 `.fdt-under-footer`를 붙여 푸터 구름이 겹치게 합니다.
+- 장식 부품: `components/Decor`(밤하늘 `NightSky`, `Clouds`, `Star`), `components/ProjectArt`(프로젝트마다 하나씩 그린 그림. 수능 노트의 D-day는 실제 날짜로 계산), `components/ServerWindow`(디스코드 서버 예시 그림), `components/NightSign`(문의 시간인 평일 19~24시(한국 시간)에만 켜지는 네온 간판). `NightSky`는 `App.jsx`의 `MainLayout`에만 있어 서브앱에는 나오지 않습니다.
+- 그림: `src/assets/images/site/`. 치유미·페헤·유키하는 프로젝트에 있던 그림에서 잘라 냈고, 일정표 네 장은 실제 템플릿 화면입니다. 잘린 밑변이 있는 그림은 구름으로 충분히 덮습니다.
+- 등장 애니메이션 `fdtRevealUp`은 `transform`이 아니라 `translate` 속성을 움직입니다. 그래서 `RevealItem`에도 hover `transform`이 그대로 먹습니다. 「동작 줄이기」 설정은 `index.css`에서 한꺼번에 처리합니다.
 
 `--color-status-ok` · `--color-status-warning` · `--color-status-critical`은 상태 표시 전용입니다. 계열(series) 색으로 재사용하지 않고, 색만으로 뜻을 전달하지 않도록 항상 글자 라벨과 함께 씁니다. 어두운 표면 기준 대비 3:1 이상, 정상 시야 인접 구분 ΔE 18.2를 확인한 값입니다.
 
@@ -349,7 +350,7 @@ Fehe 오늘 방문자 수(`src/member/fehe/components/VisitorCount/`)는 Supabas
 4. `public/sitemap.xml`
 5. 필요 시 `public/robots.txt`와 OG 이미지
 
-검색 노출은 메타 태그보다 실제 화면에 적힌 문장과 제목이 좌우합니다. 그래서 「유튜브 디스코드 서버 구축」·「디스코드 봇 코드 개발」 같은 주력 키워드는 메타에만 두지 않고 홈 제목(`SEO_DATA['/'].title`), 홈 히어로 문구(`src/components/Hero/Hero.jsx`), 홈 하는 일 목록(`src/components/TeamValues/TeamValues.jsx`의 `ITEMS`), 하는 일 페이지(`src/pages/Services/Services.jsx`의 `SERVICES`)에 함께 실어 둡니다. 검색어로는 「유튜브」와 「유튜버」가 따로 쓰이므로, 서비스 이름은 「유튜브 디스코드 서버 구축」으로 두고 대상은 「유튜버·크리에이터」로 적어 두 표현이 모두 문장 안에 자연스럽게 들어가게 합니다. 이 문장을 바꾸면 `src/seoData.js`의 제목·설명, `index.html`의 정적 title·description·og·twitter·keywords·구조화 데이터(`knowsAbout`·`makesOffer`)도 서로 어긋나지 않게 같이 고칩니다 — `index.html`의 정적 기본값은 홈 기준이라 `SEO_DATA['/']`와 같은 문장을 씁니다.
+검색 노출은 메타 태그보다 실제 화면에 적힌 문장과 제목이 좌우합니다. 그래서 「유튜브 디스코드 서버 구축」·「디스코드 봇 코드 개발」 같은 주력 키워드는 메타에만 두지 않고 홈 제목(`SEO_DATA['/'].title`), 홈 히어로 문구(`src/components/Hero/Hero.jsx`), 홈 이야기 섹션(`src/components/HomeStory/HomeStory.jsx`), 하는 일 페이지(`src/pages/Services/Services.jsx`의 `SERVICES`)에 함께 실어 둡니다. 검색어로는 「유튜브」와 「유튜버」가 따로 쓰이므로, 서비스 이름은 「유튜브 디스코드 서버 구축」으로 두고 대상은 「유튜버·크리에이터」로 적어 두 표현이 모두 문장 안에 자연스럽게 들어가게 합니다. 이 문장을 바꾸면 `src/seoData.js`의 제목·설명, `index.html`의 정적 title·description·og·twitter·keywords·구조화 데이터(`knowsAbout`·`makesOffer`)도 서로 어긋나지 않게 같이 고칩니다 — `index.html`의 정적 기본값은 홈 기준이라 `SEO_DATA['/']`와 같은 문장을 씁니다.
 
 검색 결과에 표시되는 **사이트 이름**은 `index.html`의 `WebSite` 구조화 데이터(`name: FeheDeveloperTeam`, `alternateName: 페헤개발팀·페헤 개발팀·FDT`)로 지정합니다. 이게 없으면 구글이 제목에서 이름을 추측하는데, 홈 제목이 서비스 문구로 시작해서 「유튜브」 같은 엉뚱한 이름이 잡힐 수 있습니다. 한글 팀 이름 검색과 연결되도록 「페헤개발팀」은 별칭뿐 아니라 팀 소개 문장, 푸터 소개 문장, 팀 소개 페이지 설명에도 적어 둡니다. 사이트 이름을 바꿀 때는 `WebSite`·`Organization` 구조화 데이터와 `og:site_name`을 함께 맞춥니다.
 
@@ -362,12 +363,13 @@ Fehe 오늘 방문자 수(`src/member/fehe/components/VisitorCount/`)는 Supabas
 - 서브앱 진입 시 탭 아이콘 교체: `src/hooks/useFavicon.js` (치유미·Minecraft 위키에 이어 `/member/fehe`도 페헤 프로필 사진을 씁니다)
 - FDT 헤더·푸터 공통 메뉴와 연락처: `src/navLinks.js` (`NAV_LINKS`·`CONTACT_EMAIL`·`DISCORD_INVITE`를 헤더, 푸터, 문의 페이지가 함께 참조하므로 한 곳만 고치면 된다)
 - FDT 메인 인라인 아이콘: `src/components/icons/icons.jsx`
-- FDT 메인 「직접 만들고, 직접 운영합니다」 목록: `src/components/TeamValues/` (문구는 치유미의 실제 명령어, 이 사이트에 실제로 있는 웹 서비스, 문의 페이지의 운영 시간처럼 확인 가능한 사실만 쓴다. 2×2 유리 카드. 카드마다 `ITEMS`의 `colors`(로고의 파랑·하늘색·연한 파랑·주황)로 색이 다른 아이콘 타일(`icon`은 24×24 선 아이콘 path 목록)과 같은 색 태그 알약을 두고, 760px 이하는 한 줄씩 쌓인다. 각 카드는 `RevealItem`으로 스크롤 시 나타난다)
+- FDT 홈 이야기 섹션: `src/components/HomeStory/` (서버 구축 → 봇 개발 → 점선 길을 따라 놓인 웹 서비스 → 팀과 운영 시간 순서. 문구는 치유미의 실제 명령어, 이 사이트에 실제로 있는 웹 서비스, 실제 운영 시간처럼 확인 가능한 사실만 쓴다)
 - FDT 팀 소개 멤버 데이터: `src/pages/About/About.jsx`의 `MEMBERS` (이름·직책·역할·이메일·프로필 사진·개인 페이지 링크)
-- 팀원 프로필 사진: `src/assets/images/team/` (`<이름>_original.png`은 원본, `<이름>.png`은 아바타용 400×400 정사각 크롭본. `/about` 카드에서 56px 원형 `object-fit: cover`로 표시되므로 얼굴이 중앙에 오게 크롭)
+- 팀원 프로필 사진: `src/assets/images/team/` (`<이름>_original.png`은 원본, `<이름>.png`은 아바타용 400×400 정사각 크롭본. 멤버 개인 페이지에서 쓰고, `/about`은 `src/assets/images/site/`의 큰 그림을 쓴다)
 - FDT SEO 기준 데이터: `src/seoData.js`
-- 홈 히어로 문구: `src/components/Hero/Hero.jsx` · 홈 하는 일 목록: `src/components/TeamValues/TeamValues.jsx`의 `ITEMS`
-- 하는 일 페이지(`/services`): `src/pages/Services/Services.jsx` (섹션마다 왼쪽 칸에 이름, 오른쪽 칸에 내용을 두는 문서형 구성. `SERVICES`의 첫 항목이 주력으로 크게 놓이고 나머지는 두 칸씩, `PROCESS`는 한 줄로 이어진 선 위의 단계, `STACK_GROUPS`는 Frontend·Backend·Database 세 칸이며 기술 옆 짧은 설명은 기술 자체의 성격만 적는다)
+- 홈 히어로 문구: `src/components/Hero/Hero.jsx` · 그 아래 이야기 섹션 문구: `src/components/HomeStory/HomeStory.jsx`
+- 하는 일 페이지(`/services`): `src/pages/Services/Services.jsx` (`SERVICES`는 별자리 선으로 이어진 목록이며 선 위치가 맞도록 넓은 화면의 줄 높이가 고정돼 있다. `PROCESS`는 위로 올라가는 길, `STACK`은 육각형 묶음. 기술 옆 짧은 설명은 기술 자체의 성격만 적는다)
+- 프로젝트 페이지(`/projects`): `src/pages/Projects/Projects.jsx` (탭 아래에 프로젝트마다 화면 전체 폭의 무대를 하나씩 둔다. 그림은 `components/ProjectArt/`)
 - 검색 키워드·구조화 데이터: `index.html`의 `keywords` 메타와 `application/ld+json`
 - Chiyumi 프런트 API 래퍼: `src/DiscordBot/Chiyumi/pages/adminApi.js`, `guildApi.js`
 - Discord 인증·세션: `api/_lib/discordAuth.js`

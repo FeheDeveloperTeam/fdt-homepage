@@ -1,134 +1,49 @@
-.footer {
-  border-top: 1px solid var(--color-border);
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.015), rgb(255 255 255 / 0.035));
-  backdrop-filter: blur(8px);
-  margin-top: auto;
-}
+.footer { position: relative; margin-top: auto; }
+.clouds { margin-bottom: -1px; }
+.ground { overflow: hidden; color: #fff; background: #2a66b5; }
 
 .inner {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: clamp(36px, 5vw, 52px) var(--content-gutter) clamp(28px, 4vw, 36px);
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: clamp(28px, 5vw, 56px);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  gap: 32px clamp(28px, 6vw, 80px);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 26px var(--content-gutter) 20px;
 }
 
-.brand {
-  min-width: 0;
-}
+.brandDesc { max-width: 25em; font-size: 17px; font-weight: 600; line-height: 1.7; color: #fff; }
+.navList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 20px; }
 
-.brandTop {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.logoImage {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.brandName {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--color-text);
-}
-
-.brandDesc {
-  margin-top: 12px;
-  max-width: 34ch;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--color-text-muted);
-}
-
-.column {
-  min-width: 0;
-}
-
-.columnTitle {
-  margin-bottom: 14px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-text);
-}
-
-.navList,
-.contactList {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.navList a,
-.contactList a {
+.navList a, .contactList a {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  font-size: 14px;
-  color: var(--color-text-muted);
-  transition: color 0.2s ease;
+  gap: 9px;
+  min-height: 38px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #e6f1fd;
 }
 
-.navList a:hover,
-.contactList a:hover {
-  color: var(--color-primary);
-}
+.navList a:hover, .contactList a:hover, .bottom a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 
-.contactList svg {
-  flex-shrink: 0;
-}
+/* 로고 글자를 화면 폭 가득. Dev만 주황인 것도 로고 그대로다. */
+.wordmark { margin-top: 12px; font-size: 15.7vw; line-height: 1; text-align: center; white-space: nowrap; color: #f4f9ff; }
+.wordmark em { font-style: normal; color: #ffa257; }
 
 .bottom {
-  border-top: 1px solid var(--color-border);
-}
-
-.bottomInner {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
-  gap: 6px 20px;
-  max-width: var(--max-width);
+  gap: 4px 20px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 18px var(--content-gutter);
+  padding: 14px var(--content-gutter) 24px;
+  font-size: 14px;
 }
 
-.copyright {
-  font-size: 13px;
-  color: var(--color-text-muted);
-}
-
-.legalLink {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-muted);
-  transition: color 0.15s ease;
-}
-
-.legalLink:hover {
-  color: var(--color-text);
-}
+.bottom p, .bottom a { color: #e6f1fd; }
+.bottom a { font-weight: 700; }
 
 @media (max-width: 860px) {
-  .inner {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .brand {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 520px) {
-  .inner {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
+  .inner { grid-template-columns: minmax(0, 1fr); }
 }

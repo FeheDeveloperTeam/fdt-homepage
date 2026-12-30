@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import logo from '../../assets/images/logo/fdt-logo-square.png'
 import { NAV_LINKS } from '../../navLinks'
+import { Star } from '../Decor/Decor'
 import styles from './Header.module.css'
 
 function Header() {
@@ -19,7 +20,7 @@ function Header() {
       <div className={styles.inner}>
         <Link to="/" className={styles.logo} onClick={() => setIsMenuOpen(false)}>
           <img src={logo} alt="FDT 로고" className={styles.logoImage} />
-          FDT
+          <span>Fehe<em>Dev</em>Team</span>
         </Link>
 
         <nav className={`${styles.nav} ${isMenuOpen ? styles.navOpen : ''}`}>
@@ -34,6 +35,7 @@ function Header() {
                   }
                   onClick={() => setIsMenuOpen(false)}
                 >
+                  <Star size={19} />
                   {link.label}
                 </NavLink>
               </li>

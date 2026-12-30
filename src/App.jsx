@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, Outlet, Navigate, useLocation, useNavigationType, useParams } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
+import { NightSky } from './components/Decor/Decor'
 import Header from './components/Header/Header'
 import Footer from './components/Footer/Footer'
 import Home from './pages/Home/Home'
@@ -52,7 +53,7 @@ function ScrollToTop() {
 function MainLayout() {
   return (
     <>
-      <div className="fdt-aurora" aria-hidden="true" />
+      <NightSky />
       <Header />
       <main>
         <Outlet />

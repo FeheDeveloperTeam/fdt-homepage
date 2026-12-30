@@ -8,29 +8,6 @@
   margin: 0 auto;
 }
 
-/* 작은 알약 칩: 주황 점 + 은은한 파란 바탕 */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px 6px 11px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-accent);
-  background: rgb(var(--color-primary-rgb) / 0.1);
-  border: 1px solid rgb(var(--color-primary-rgb) / 0.22);
-  border-radius: 999px;
-}
-
-.eyebrow::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  background: var(--color-orange);
-  border-radius: 50%;
-  box-shadow: 0 0 10px rgb(var(--color-orange-rgb) / 0.8);
-}
-
 .title {
   margin-top: 16px;
   font-size: var(--page-title-size);
@@ -223,7 +200,7 @@
 }
 
 .note a {
-  color: var(--color-primary);
+  color: var(--color-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

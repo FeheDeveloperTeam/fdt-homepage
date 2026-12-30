@@ -2,76 +2,71 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgb(11 12 22 / 0.62);
-  backdrop-filter: blur(18px) saturate(150%);
-  border-bottom: 1px solid var(--glass-border);
-  box-shadow: 0 8px 30px rgb(4 6 20 / 0.25);
+  background: rgb(8 17 31 / 0.86);
+  backdrop-filter: blur(14px);
 }
 
 .inner {
-  max-width: var(--max-width);
+  max-width: 1280px;
+  min-height: 76px;
   margin: 0 auto;
-  min-height: 68px;
-  padding: 10px var(--content-gutter);
+  padding: 0 var(--content-gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
 }
 
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  color: var(--color-text);
-}
+.logo { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-size: 25px; }
+.logo em { font-style: normal; color: var(--color-orange); }
 
+/* 배지처럼 헤더 아래로 살짝 걸쳐 내려온다 */
 .logoImage {
-  width: 32px;
-  height: 32px;
+  width: 66px;
+  height: 66px;
+  margin-bottom: -20px;
   border-radius: 50%;
   object-fit: cover;
-  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.08), 0 0 18px rgb(var(--color-primary-rgb) / 0.45);
-  transition: transform 0.4s var(--ease-spring);
+  box-shadow: 0 6px 16px rgb(2 8 20 / 0.5);
+  transition: rotate 0.5s var(--ease-spring);
 }
 
-.logo:hover .logoImage {
-  transform: rotate(-10deg) scale(1.08);
-}
+.logo:hover .logoImage { rotate: -14deg; }
 
-.nav ul {
-  display: flex;
-  gap: clamp(2px, 0.8vw, 8px);
+/* 메뉴는 별자리: 항목마다 별이 하나씩 있고 가는 선이 별을 잇는다 */
+.nav ul { display: flex; }
+
+.nav li { position: relative; }
+
+.nav li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: calc(50% + 13px);
+  width: calc(100% - 26px);
+  height: 1px;
+  background: #4a86c8;
 }
 
 .nav a {
-  position: relative;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  min-height: 40px;
-  padding: 0 16px;
+  gap: 5px;
+  width: 104px;
+  min-height: 60px;
+  padding-top: 5px;
   font-size: 15px;
-  font-weight: 500;
-  color: var(--color-text-muted);
-  border-radius: 999px;
-  transition: color 0.2s ease, background 0.2s ease;
+  font-weight: 600;
+  color: #b3c4db;
+  transition: color 0.2s ease;
 }
 
-.nav a:hover {
-  color: var(--color-text);
-  background: rgb(255 255 255 / 0.06);
-}
-
-/* 지금 페이지는 밑줄 대신 은은한 알약으로 표시한다 */
-.activeLink {
-  color: var(--color-text) !important;
-  font-weight: 600 !important;
-  background: rgb(var(--color-primary-rgb) / 0.16) !important;
-  box-shadow: inset 0 0 0 1px rgb(var(--color-primary-rgb) / 0.3);
-}
+.nav a svg { color: #75d5ee; scale: 0.6; transition: scale 0.35s var(--ease-spring), rotate 0.35s var(--ease-spring), color 0.2s ease; }
+.nav a:hover { color: #fff; }
+.nav a:hover svg { scale: 0.85; rotate: 45deg; }
+.nav .activeLink { color: #fff; }
+.nav .activeLink svg { color: var(--color-orange); scale: 1.15; }
 
 .menuButton {
   display: none;
@@ -80,112 +75,41 @@
   gap: 5px;
   width: 44px;
   height: 44px;
+  padding: 10px;
   background: transparent;
   border: none;
-  border-radius: var(--radius-md);
   cursor: pointer;
-  padding: 10px;
-  transition: background 0.2s ease;
 }
 
-.menuButton:hover {
-  background: var(--color-surface);
-}
-
-.menuButton span {
-  display: block;
-  width: 24px;
-  height: 2px;
-  background: var(--color-text);
-  border-radius: 2px;
-  transition: transform 0.25s ease, opacity 0.25s ease;
-}
+.menuButton span { display: block; width: 24px; height: 3px; background: #fff; border-radius: 2px; transition: transform 0.25s ease, opacity 0.25s ease; }
 
 @media (max-width: 768px) {
-  .logo {
-    position: relative;
-    z-index: 101;
-  }
-
-  .menuButton {
-    display: flex;
-    position: relative;
-    z-index: 101;
-  }
-
-  .menuButtonOpen span:nth-child(1) {
-    transform: translateY(7px) rotate(45deg);
-  }
-
-  .menuButtonOpen span:nth-child(2) {
-    opacity: 0;
-  }
-
-  .menuButtonOpen span:nth-child(3) {
-    transform: translateY(-7px) rotate(-45deg);
-  }
+  /* 헤더의 backdrop-filter가 fixed 메뉴를 헤더 안에 가두므로 여기서는 쓰지 않는다 */
+  .header { backdrop-filter: none; background: rgb(8 17 31 / 0.96); }
+  .inner { min-height: 64px; }
+  .logo, .menuButton { position: relative; z-index: 101; }
+  .logoImage { width: 54px; height: 54px; margin-bottom: -14px; }
+  .menuButton { display: flex; }
+  .menuButtonOpen span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .menuButtonOpen span:nth-child(2) { opacity: 0; }
+  .menuButtonOpen span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
 
   .nav {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 100vh;
-    height: 100dvh;
+    inset: 0;
     z-index: 90;
     display: flex;
     align-items: center;
-    justify-content: center;
-    background: rgb(11 12 22 / 0.94);
-    backdrop-filter: blur(18px);
-    padding: calc(68px + env(safe-area-inset-top)) var(--content-gutter)
-      env(safe-area-inset-bottom);
+    padding: 90px 12vw 40px;
     overflow-y: auto;
+    background: linear-gradient(180deg, #08111f, #14407a);
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-8px);
-    transition: opacity 0.25s ease, transform 0.25s ease,
-      visibility 0s linear 0.25s;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
   }
 
-  .navOpen {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-    transition-delay: 0s;
-  }
-
-  .nav ul {
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    width: 100%;
-    padding: 0;
-  }
-
-  .nav li {
-    width: 100%;
-    max-width: 320px;
-    border-bottom: 1px solid var(--color-border);
-    text-align: center;
-  }
-
-  .nav li:last-child {
-    border-bottom: none;
-  }
-
-  .nav a {
-    justify-content: center;
-    width: 100%;
-    min-height: 64px;
-    font-size: 20px;
-  }
-
-  .nav li {
-    border-bottom: none;
-  }
-
-  .nav a {
-    border-radius: var(--radius-lg);
-  }
+  .navOpen { opacity: 1; visibility: visible; transition-delay: 0s; }
+  .nav ul { flex-direction: column; gap: 6px; }
+  .nav a { flex-direction: row; gap: 20px; width: auto; min-height: 64px; padding: 0; font-family: var(--font-display); font-size: 32px; font-weight: 400; }
+  .nav li:not(:last-child)::after { top: 48px; left: 9px; width: 1px; height: calc(100% - 26px); }
 }

@@ -1,6 +1,6 @@
 import Seo from '../../components/Seo/Seo'
 import Hero from '../../components/Hero/Hero'
-import TeamValues from '../../components/TeamValues/TeamValues'
+import HomeStory from '../../components/HomeStory/HomeStory'
 import { SEO_DATA } from '../../seoData'
 
 function Home() {
@@ -8,7 +8,7 @@ function Home() {
     <>
       <Seo {...SEO_DATA['/']} path="/" />
       <Hero />
-      <TeamValues />
+      <HomeStory />
     </>
   )
 }

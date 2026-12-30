@@ -1,0 +1,80 @@
+/* 펼쳐 놓은 일정표 네 장. 마우스를 올리면 더 벌어진다. */
+.sheets {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 10 / 7.4;
+}
+
+.sheets img {
+  position: absolute;
+  width: 66%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 18px 34px rgb(3 10 24 / 0.45);
+  transition: transform 0.5s var(--ease-spring);
+}
+
+.sheets img:nth-child(1) { left: 0; top: 2%; transform: rotate(-9deg); }
+.sheets img:nth-child(2) { right: 0; top: 0; transform: rotate(7deg); }
+.sheets img:nth-child(3) { right: 2%; bottom: 0; transform: rotate(-4deg); }
+.sheets img:nth-child(4) { left: 5%; bottom: 9%; transform: rotate(3deg); }
+
+a:hover .sheets img:nth-child(1), .sheets:hover img:nth-child(1) { transform: translate(-5%, -5%) rotate(-13deg); }
+a:hover .sheets img:nth-child(2), .sheets:hover img:nth-child(2) { transform: translate(5%, -5%) rotate(11deg); }
+a:hover .sheets img:nth-child(3), .sheets:hover img:nth-child(3) { transform: translate(5%, 5%) rotate(-7deg); }
+a:hover .sheets img:nth-child(4), .sheets:hover img:nth-child(4) { transform: translate(-4%, 3%) rotate(5deg); }
+
+.note {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1.12;
+  color: #22252c;
+  background:
+    linear-gradient(90deg, transparent 11.5%, #e9a3a8 11.5% 12%, transparent 12%),
+    repeating-linear-gradient(transparent 0 33px, #c9d8ea 33px 34px),
+    #fdfaf0;
+  border-radius: 4px 14px 14px 4px;
+  box-shadow: 0 22px 40px rgb(3 10 24 / 0.35);
+  /* 왼쪽 스프링 구멍 */
+  mask: radial-gradient(circle 7px at 5.5% 50%, transparent 96%, #000) 0 0 / 100% 38px;
+}
+
+.noteLabel { font-size: 7cqw; font-weight: 700; }
+.noteDay { font-family: var(--font-display); font-size: 25cqw; line-height: 1.15; color: #c2334b; }
+.noteMemo { margin-top: 2cqw; font-size: 5.4cqw; font-weight: 600; color: #3a5f91; rotate: -4deg; }
+
+.noteRing {
+  position: absolute;
+  left: 13%;
+  top: 33%;
+  width: 78%;
+  height: 38%;
+  stroke: #f08838;
+  stroke-width: 4;
+  stroke-linecap: round;
+  overflow: visible;
+}
+
+.gauge { display: block; width: 100%; height: auto; overflow: visible; }
+
+.needle {
+  transform-origin: 0 0;
+  animation: needleSweep 5s ease-in-out infinite alternate;
+}
+
+@keyframes needleSweep {
+  0% { transform: rotate(-95deg); }
+  35% { transform: rotate(24deg); }
+  50% { transform: rotate(10deg); }
+  75% { transform: rotate(52deg); }
+  100% { transform: rotate(36deg); }
+}
+
+.gaugeText { font: 700 22px var(--font-sans); fill: #cfe2f7; }
+
+.island { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 24px 22px rgb(3 10 24 / 0.45)); }

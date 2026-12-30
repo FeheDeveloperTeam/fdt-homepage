@@ -1,7 +1,8 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import Seo from '../../components/Seo/Seo'
-import RevealItem from '../../components/RevealItem/RevealItem'
-import chiyumiPhoto from '../../assets/images/projects/chiyumi.png'
+import { Star } from '../../components/Decor/Decor'
+import { NetworkArt, ScheduleArt, SuneungArt, WikiArt } from '../../components/ProjectArt/ProjectArt'
+import chiyumi from '../../assets/images/site/chiyumi-wink.webp'
 import { SEO_DATA } from '../../seoData'
 import styles from './Projects.module.css'
 
@@ -42,14 +43,20 @@ const CATEGORIES = [
   { key: 'wiki', label: '위키', Icon: IconBook },
 ]
 
+function ChiyumiArt() {
+  return <img src={chiyumi} alt="케이크를 들고 윙크하는 치유미" width="556" height="604" />
+}
+
+// theme: 프로젝트마다 다른 무대 색(Projects.module.css의 같은 이름 클래스), Art: 무대에 올리는 그림
 const PROJECTS = [
   {
     category: 'discord-bot',
     name: '치유미 (Chiyumi)',
-    photo: chiyumiPhoto,
+    theme: 'chiyumi',
+    Art: ChiyumiArt,
     description: '서버 운영과 놀이 기능을 함께 제공하는 디스코드 봇입니다.',
     features: [
-      { label: 'AI 채팅 · 기억', featured: true },
+      'AI 채팅 · 기억',
       '인증 · 티켓 · 로그 · 검열',
       '출석 · 코인 · 도박 미니게임',
       '고양이 키우기',
@@ -65,6 +72,8 @@ const PROJECTS = [
   {
     category: 'general',
     name: '네트워크 테스트',
+    theme: 'network',
+    Art: NetworkArt,
     description: SEO_DATA['/utility/network-test'].description,
     features: ['IP 주소 확인', '지연 시간 측정', '다운로드 속도 측정'],
     link: '/utility/network-test',
@@ -72,8 +81,8 @@ const PROJECTS = [
   {
     category: 'general',
     name: '수능 카운트다운',
-    photo: '/suneung-icon.svg',
-    icon: true,
+    theme: 'suneung',
+    Art: SuneungArt,
     description: '수능까지 남은 시간을 한국 시간 기준으로 초 단위까지 세는 수능 D-Day 타이머입니다. 실제 시험 시간과 종소리로 연습하는 실전 타이머, 교실 화면 모드, D-Day 배경화면 만들기도 있습니다.',
     features: ['한국 시간 기준 수능 디데이', '수능 실전 타이머', '교실 화면 모드', 'D-Day 배경화면', '앞으로 10년 수능 날짜', '응원 문구 30개', '공부 백색소음 10가지', '테마 색 바꾸기'],
     link: '/utility/suneung',
@@ -81,8 +90,8 @@ const PROJECTS = [
   {
     category: 'general',
     name: '방송 일정표 메이커',
-    photo: '/stream-schedule-icon.svg',
-    icon: true,
+    theme: 'schedule',
+    Art: ScheduleArt,
     description: SEO_DATA['/utility/stream-schedule'].description,
     features: ['계절·자연·스포츠·게임 테마 21가지 카테고리', '무료 템플릿 64종', '가로·정사각·세로·스토리 크기', '모든 템플릿에 자캐 넣기', '글자색 바꾸기', '로그인 없이 체험 저장·로그인하면 7일에 5번', '이용권 선물·선물 코드', '처음 쓰는 사람용 사용법 안내', '포토샵식 프리미엄 편집기'],
     link: '/utility/stream-schedule',
@@ -90,6 +99,8 @@ const PROJECTS = [
   {
     category: 'wiki',
     name: '마인크래프트 위키',
+    theme: 'wiki',
+    Art: WikiArt,
     description: SEO_DATA['/wiki/minecraft'].description,
     features: ['모드팩', '서버 소프트웨어', '명령어', '게임모드'],
     link: '/wiki/minecraft',
@@ -109,107 +120,57 @@ function Projects() {
   const seoPath = `/projects/${activeCategory}`
 
   return (
-    <section className={styles.projects}>
+    <section className="fdt-under-footer">
       <Seo {...SEO_DATA[seoPath]} path={seoPath} />
-      <div className={styles.inner}>
-        <p className={`${styles.eyebrow} fdt-reveal fdt-reveal-visible`} style={{ '--reveal-i': 0 }}>
-          Projects
-        </p>
-        <h1 className={`${styles.title} fdt-reveal fdt-reveal-visible`} style={{ '--reveal-i': 1 }}>
-          프로젝트
-        </h1>
-        <p className={`${styles.description} fdt-reveal fdt-reveal-visible`} style={{ '--reveal-i': 2 }}>
-          FDT가 직접 운영하고 있는 프로젝트를 소개합니다.
-        </p>
-
-        <div
-          className={`${styles.categoryTabs} fdt-reveal fdt-reveal-visible`}
-          style={{ '--reveal-i': 3 }}
-        >
-          {CATEGORIES.map((cat) => {
-            const count = PROJECTS.filter((p) => p.category === cat.key).length
-            const isActive = cat.key === activeCategory
-            return (
+      <header className={styles.head}>
+        <h1 className="fdt-display">프로젝트</h1>
+        <div>
+          <p>FDT가 직접 운영하고 있는 프로젝트를 소개합니다.</p>
+          <nav className={styles.tabs} aria-label="프로젝트 종류">
+            {CATEGORIES.map((cat) => (
               <Link
                 key={cat.key}
                 to={`/projects/${cat.key}`}
-                className={styles.categoryTab + (isActive ? ` ${styles.categoryTabActive}` : '')}
+                aria-current={cat.key === activeCategory ? 'page' : undefined}
               >
                 <cat.Icon />
                 {cat.label}
-                <span className={styles.categoryCount}>{count}</span>
               </Link>
-            )
-          })}
+            ))}
+          </nav>
         </div>
+      </header>
 
-        <div className={styles.list}>
-          {visibleProjects.map((project, index) => (
-            <RevealItem key={project.name} index={index} className={styles.card}>
-              {project.photo && (
-                <img
-                  src={project.photo}
-                  alt={project.icon ? `${project.name} 아이콘` : `${project.name} 프로필`}
-                  className={styles.photo + (project.icon ? ` ${styles.photoIcon}` : '')}
-                />
-              )}
-
-              <div className={styles.content}>
-                <h3>{project.name}</h3>
-                <p className={styles.cardDescription}>{project.description}</p>
-
-                <div className={styles.features}>
-                  {project.features.map((feature) => {
-                    const label = typeof feature === 'string' ? feature : feature.label
-                    const featured = typeof feature === 'object' && feature.featured
-                    return (
-                      <span
-                        key={label}
-                        className={styles.featureTag + (featured ? ` ${styles.featureTagFeatured}` : '')}
-                      >
-                        {label}
-                      </span>
-                    )
-                  })}
-                </div>
-
-                <div className={styles.actions}>
-                  {project.invite && (
-                    <a
-                      href={project.invite}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={styles.inviteButton}
-                    >
-                      봇 초대하기
-                    </a>
-                  )}
-                  {project.dashboard && (
-                    <Link to={project.dashboard} className={styles.githubButton}>
-                      대시보드 보기
-                    </Link>
-                  )}
-                  {project.link && (
-                    <Link to={project.link} className={styles.githubButton}>
-                      바로가기
-                    </Link>
-                  )}
-                  {project.github && (
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={styles.githubButton}
-                    >
-                      GitHub 저장소 보기
-                    </a>
-                  )}
-                </div>
+      {visibleProjects.map(({ Art, ...project }) => (
+        <article key={project.name} className={`${styles.stage} ${styles[project.theme]}`}>
+          <div className={styles.stageInner}>
+            <div className={styles.art}><Art /></div>
+            <div className={styles.content}>
+              <h2 className="fdt-display">{project.name}</h2>
+              <p className={styles.description}>{project.description}</p>
+              <ul className={styles.features}>
+                {project.features.map((feature) => (
+                  <li key={feature}><Star size={15} />{feature}</li>
+                ))}
+              </ul>
+              <div className={styles.actions}>
+                {project.invite && (
+                  <a href={project.invite} target="_blank" rel="noreferrer" className="fdt-btn fdt-btn--discord">
+                    봇 초대하기
+                  </a>
+                )}
+                {project.dashboard && <Link to={project.dashboard} className="fdt-btn">대시보드 보기</Link>}
+                {project.link && <Link to={project.link} className="fdt-btn">바로가기</Link>}
+                {project.github && (
+                  <a href={project.github} target="_blank" rel="noreferrer" className="fdt-btn fdt-btn--white">
+                    GitHub 저장소 보기
+                  </a>
+                )}
               </div>
-            </RevealItem>
-          ))}
-        </div>
-      </div>
+            </div>
+          </div>
+        </article>
+      ))}
     </section>
   )
 }

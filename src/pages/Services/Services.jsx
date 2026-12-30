@@ -1,15 +1,17 @@
 import Seo from '../../components/Seo/Seo'
+import { Clouds, Star } from '../../components/Decor/Decor'
 import RevealItem from '../../components/RevealItem/RevealItem'
+import ServerWindow from '../../components/ServerWindow/ServerWindow'
 import { SEO_DATA } from '../../seoData'
 import styles from './Services.module.css'
 
-// 맨 앞 항목이 주력 서비스로 크게 놓이고, 나머지는 아래에 두 칸씩 놓인다.
+const FEATURED = {
+  title: '유튜브 디스코드 서버 구축',
+  description:
+    '유튜버·크리에이터의 팬 커뮤니티를 위해 채널과 권한 구조를 설계하고, 서버 개설부터 봇 연동까지 도와드립니다.',
+}
+
 const SERVICES = [
-  {
-    title: '유튜브 디스코드 서버 구축',
-    description:
-      '유튜버·크리에이터의 팬 커뮤니티를 위해 채널과 권한 구조를 설계하고, 서버 개설부터 봇 연동까지 도와드립니다.',
-  },
   {
     title: '디스코드 봇 개발',
     description:
@@ -38,110 +40,87 @@ const PROCESS = [
 ]
 
 // 기술 옆의 짧은 설명은 기술 자체의 성격만 적는다(어디에 쓰는지 지어내지 않는다).
-const STACK_GROUPS = [
-  {
-    label: 'Frontend',
-    items: [{ name: 'React', note: '웹 화면' }],
-  },
-  {
-    label: 'Backend',
-    items: [
-      { name: 'discord.js', note: 'JavaScript' },
-      { name: 'discord.py', note: 'Python' },
-    ],
-  },
-  {
-    label: 'Database',
-    items: [
-      { name: 'MariaDB', note: '관계형 데이터베이스' },
-      { name: 'Supabase', note: 'PostgreSQL 기반 백엔드 서비스' },
-    ],
-  },
+const STACK = [
+  { name: 'React', note: '웹 화면', group: 'Frontend' },
+  { name: 'discord.js', note: 'JavaScript', group: 'Backend' },
+  { name: 'discord.py', note: 'Python', group: 'Backend' },
+  { name: 'MariaDB', note: '관계형 데이터베이스', group: 'Database' },
+  { name: 'Supabase', note: 'PostgreSQL 기반 백엔드 서비스', group: 'Database' },
 ]
 
-/*
-  섹션마다 왼쪽 칸에 이름을, 오른쪽 칸에 내용을 두는 문서형 구성.
-  상자 없이 가는 선과 여백만으로 나눈다. 좁은 화면에서는 이름이 내용 위로 올라간다.
-*/
-function Section({ index, title, children }) {
-  return (
-    <section className={styles.block}>
-      <div className={styles.blockHead}>
-        <span className={styles.blockIndex}>{index}</span>
-        <h2 className={styles.blockTitle}>{title}</h2>
-      </div>
-      <div className={styles.blockBody}>{children}</div>
-    </section>
-  )
-}
-
 function Services() {
-  const [featured, ...others] = SERVICES
-
   return (
     <div className={styles.services}>
       <Seo {...SEO_DATA['/services']} path="/services" />
-      <div className={styles.inner}>
-        <header className={styles.intro}>
-          <p className={`${styles.eyebrow} fdt-reveal fdt-reveal-visible`} style={{ '--reveal-i': 0 }}>
-            What We Build
-          </p>
-          <h1 className={`${styles.title} fdt-reveal fdt-reveal-visible`} style={{ '--reveal-i': 1 }}>
-            하는 일 & 기술 스택
-          </h1>
-          <p className={`${styles.description} fdt-reveal fdt-reveal-visible`} style={{ '--reveal-i': 2 }}>
-            FDT는 유튜버·크리에이터를 위한 유튜브 디스코드 서버 구축과 디스코드 봇 코드 개발을
-            도와드리고, 팀에 필요하다고 판단한 프로젝트도 직접 기획해 만듭니다.
-          </p>
-        </header>
+      <header className={styles.head}>
+        <h1 className="fdt-display">하는 일 <em>&</em> 기술 스택</h1>
+        <p>
+          FDT는 유튜버·크리에이터를 위한 유튜브 디스코드 서버 구축과 디스코드 봇 코드 개발을
+          도와드리고, 팀에 필요하다고 판단한 프로젝트도 직접 기획해 만듭니다.
+        </p>
+      </header>
 
-        <Section index="01" title="하는 일">
-          <RevealItem className={styles.featured}>
-            <p className={styles.featuredKicker}>주력</p>
-            <h3 className={styles.featuredTitle}>{featured.title}</h3>
-            <p className={styles.featuredText}>{featured.description}</p>
+      <Clouds color="#2a66b5" className={styles.seam} />
+      <section className={styles.featured}>
+        <div className={styles.featuredInner}>
+          <RevealItem>
+            <span className={styles.main}>주력</span>
+            <h2 className="fdt-display">{FEATURED.title}</h2>
+            <p>{FEATURED.description}</p>
           </RevealItem>
+          <RevealItem className={styles.window}><ServerWindow /></RevealItem>
+        </div>
+      </section>
+      <Clouds color="#2a66b5" className={styles.under} />
 
-          <ul className={styles.serviceGrid}>
-            {others.map((service, index) => (
-              <RevealItem as="li" key={service.title} index={index} className={styles.service}>
-                <h3 className={styles.serviceTitle}>{service.title}</h3>
-                <p className={styles.serviceText}>{service.description}</p>
-              </RevealItem>
-            ))}
-          </ul>
-        </Section>
+      {/* 별자리 선 하나에 네 가지 일이 매달려 있다 */}
+      <div className={styles.listWrap}>
+        <svg className={styles.string} viewBox="0 0 100 300" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <path d="M0 0Q0 100 100 100Q0 100 0 200Q0 300 100 300" />
+        </svg>
+        <ul className={styles.list}>
+        {SERVICES.map((service) => (
+          <RevealItem as="li" key={service.title}>
+            <Star className={styles.node} size={46} />
+            <h2 className="fdt-display">{service.title}</h2>
+            <p>{service.description}</p>
+          </RevealItem>
+        ))}
+        </ul>
+      </div>
 
-        <Section index="02" title="진행 방식">
-          <ol className={styles.steps}>
+      <section className={styles.process}>
+        <h2 className="fdt-display">이렇게 만들어요</h2>
+        <div className={styles.climb}>
+          <svg viewBox="0 0 1200 420" preserveAspectRatio="none" fill="none" aria-hidden="true">
+            <path d="M0 400C160 396 210 330 330 322S500 250 640 236 800 160 940 138 1100 40 1190 10" />
+          </svg>
+          <ol>
             {PROCESS.map((step, index) => (
-              <RevealItem as="li" key={step.title} index={index} className={styles.step}>
-                <span className={styles.stepNumber}>{String(index + 1).padStart(2, '0')}</span>
-                <h3 className={styles.stepTitle}>{step.title}</h3>
-                <p className={styles.stepText}>{step.description}</p>
-              </RevealItem>
+              <li key={step.title}>
+                <span className={`${styles.step} fdt-display`}>{index + 1}</span>
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
+              </li>
             ))}
           </ol>
-        </Section>
+        </div>
+      </section>
 
-        <Section index="03" title="기술 스택">
-          <div className={styles.stack}>
-            {STACK_GROUPS.map((group, index) => (
-              <RevealItem key={group.label} index={index} className={styles.stackGroup}>
-                <h3 className={styles.stackLabel}>{group.label}</h3>
-                <ul className={styles.stackList}>
-                  {group.items.map((tech) => (
-                    <li key={tech.name} className={styles.tech}>
-                      <span className={styles.techName}>{tech.name}</span>
-                      <span className={styles.techNote}>{tech.note}</span>
-                    </li>
-                  ))}
-                </ul>
-              </RevealItem>
-            ))}
-          </div>
-        </Section>
-      </div>
+      <section className={styles.stack}>
+        <h2 className="fdt-display">이걸로 만들어요</h2>
+        <ul>
+          {STACK.map((tech) => (
+            <li key={tech.name} className={styles[tech.group]}>
+              <div>
+                <span className={styles.group}>{tech.group}</span>
+                <strong className="fdt-display">{tech.name}</strong>
+                <span className={styles.note}>{tech.note}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   )
 }

@@ -1,109 +1,59 @@
-.contact {
-  padding: var(--section-padding);
-  background: linear-gradient(180deg, rgb(var(--color-primary-rgb) / 0.035), transparent 360px);
-}
+.contact { overflow: hidden; }
 
 .inner {
-  max-width: var(--max-width);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  gap: clamp(30px, 5vw, 80px);
+  max-width: 1240px;
   margin: 0 auto;
+  padding: clamp(48px, 6vw, 84px) var(--content-gutter) clamp(50px, 6vw, 90px);
 }
 
-/* 작은 알약 칩: 주황 점 + 은은한 파란 바탕 */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px 6px 11px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-accent);
-  background: rgb(var(--color-primary-rgb) / 0.1);
-  border: 1px solid rgb(var(--color-primary-rgb) / 0.22);
-  border-radius: 999px;
-}
+.talk { display: flex; flex-direction: column; align-items: flex-start; }
+.talk h1 { font-size: clamp(3rem, 8vw, 6.6rem); line-height: 1; }
 
-.eyebrow::before {
+/* 꼬리는 창구에 앉은 치유미 쪽(오른쪽 아래)을 향한다 */
+.bubble { padding: 24px 30px; border-radius: 30px 30px 6px 30px; }
+.hello { max-width: 28em; margin-top: 28px; font-size: 18px; font-weight: 600; line-height: 1.7; color: #12345f; background: #f4f9ff; }
+
+.discord { align-self: flex-end; width: min(100%, 460px); margin-top: 22px; padding-bottom: 32px; color: #fff; background: #5865f2; rotate: 1.2deg; }
+.discord h2, .mail h2 { font-size: 25px; font-weight: 800; }
+.discord p { margin: 8px 0 20px; font-size: 16px; color: #fff; }
+
+.mail { margin-top: 24px; color: #1d0e02; background: var(--color-orange); rotate: -1.5deg; }
+.mail a { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: clamp(20px, 2.4vw, 27px); font-weight: 800; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+
+.booth { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+
+/* 줄무늬 천막과 가게 벽 */
+.booth::before {
   content: '';
-  width: 7px;
-  height: 7px;
-  background: var(--color-orange);
-  border-radius: 50%;
-  box-shadow: 0 0 10px rgb(var(--color-orange-rgb) / 0.8);
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 60px;
+  background:
+    radial-gradient(circle at 50% 62%, rgb(255 196 130 / 0.75), transparent 60%),
+    #1c4b88;
+  border-radius: 26px 26px 0 0;
 }
 
-.title {
-  margin-top: 16px;
-  font-size: var(--page-title-size);
-  letter-spacing: -0.025em;
-  color: var(--color-text);
+.sign { z-index: 1; margin-bottom: 14px; }
+.booth img { width: 86%; margin-bottom: -26px; }
+
+.desk {
+  position: relative;
+  width: 108%;
+  padding: 26px 20px 30px;
+  text-align: center;
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+  color: #fff6ec;
+  background: repeating-linear-gradient(90deg, #8a5236 0 78px, #7d4930 78px 156px);
+  border-top: 14px solid #b9774f;
+  border-radius: 12px;
+  box-shadow: 0 22px 34px rgb(2 8 20 / 0.45);
 }
 
-.description {
-  margin-top: 18px;
-  max-width: 560px;
-  font-size: 16px;
-  line-height: 1.7;
-}
-
-.infoColumn {
-  margin-top: 40px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: 480px;
-}
-
-.info {
-  padding: 28px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  box-shadow: var(--shadow-sm);
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.4s var(--ease-spring);
-}
-
-.info:hover,
-.info:focus-within {
-  background: var(--glass-bg-hover);
-  border-color: rgb(var(--color-primary-rgb) / 0.35);
-  transform: translateY(-3px);
-}
-
-.info h3 {
-  color: var(--color-text);
-  font-size: 16px;
-  margin-bottom: 12px;
-}
-
-.info p {
-  font-size: 14px;
-  margin-top: 6px;
-}
-
-.discordButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  margin-top: 18px;
-  background: var(--color-discord);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  padding: 10px 24px;
-  border-radius: 999px;
-  transition: opacity 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.discordButton:hover {
-  opacity: 0.9;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 22px rgb(var(--color-discord-rgb) / 0.32);
-}
-
-@media (max-width: 640px) {
-  .info {
-    padding: 24px;
-  }
+@media (max-width: 860px) {
+  .inner { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .desk { width: 100%; }
 }

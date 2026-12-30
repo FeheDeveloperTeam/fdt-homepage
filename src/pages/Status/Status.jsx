@@ -94,10 +94,7 @@ function Status() {
     <section className={styles.status}>
       <Seo {...SEO_DATA['/status']} path="/status" />
       <div className={styles.inner}>
-        <p className={`${styles.eyebrow} fdt-reveal fdt-reveal-visible`} style={{ '--reveal-i': 0 }}>
-          Status
-        </p>
-        <h1 className={`${styles.title} fdt-reveal fdt-reveal-visible`} style={{ '--reveal-i': 1 }}>
+        <h1 className={`${styles.title} fdt-display fdt-reveal fdt-reveal-visible`} style={{ '--reveal-i': 1 }}>
           서비스 상태
         </h1>
         <p className={`${styles.description} fdt-reveal fdt-reveal-visible`} style={{ '--reveal-i': 2 }}>

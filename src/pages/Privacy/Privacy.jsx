@@ -13,10 +13,7 @@ function Privacy() {
     <section className={styles.privacy}>
       <Seo {...SEO_DATA['/privacy']} path="/privacy" />
       <div className={styles.inner}>
-        <p className={`${styles.eyebrow} fdt-reveal fdt-reveal-visible`} style={{ '--reveal-i': 0 }}>
-          Privacy
-        </p>
-        <h1 className={`${styles.title} fdt-reveal fdt-reveal-visible`} style={{ '--reveal-i': 1 }}>
+        <h1 className={`${styles.title} fdt-display fdt-reveal fdt-reveal-visible`} style={{ '--reveal-i': 1 }}>
           개인정보 처리방침
         </h1>
         <p className={`${styles.lead} fdt-reveal fdt-reveal-visible`} style={{ '--reveal-i': 2 }}>
