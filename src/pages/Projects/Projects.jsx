@@ -44,7 +44,7 @@ const CATEGORIES = [
 ]
 
 function ChiyumiArt() {
-  return <img src={chiyumi} alt="찻잔을 들고 손을 흔드는 치유미" width="816" height="1240" />
+  return <img src={chiyumi} alt="찻잔을 들고 손을 흔드는 치유미" width="816" height="1229" />
 }
 
 // theme: 프로젝트마다 다른 무대 색(Projects.module.css의 같은 이름 클래스), Art: 무대에 올리는 그림

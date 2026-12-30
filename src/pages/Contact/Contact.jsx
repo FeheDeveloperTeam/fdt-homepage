@@ -32,7 +32,7 @@ function Contact() {
         </div>
         <div className={styles.booth}>
           <NightSign className={styles.sign} />
-          <img src={chiyumi} alt="문의 창구에 앉아 차를 마시는 치유미" width="865" height="1240" />
+          <img src={chiyumi} alt="문의 창구에 앉아 차를 마시는 치유미" width="865" height="1229" />
           <div className={`${styles.desk} fdt-display`} aria-hidden="true"><span>FDT 문의 창구</span></div>
         </div>
       </div>

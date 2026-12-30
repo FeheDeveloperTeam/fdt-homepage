@@ -51,7 +51,7 @@ function Hero() {
             <img src="/suneung-icon.svg" alt="" width="64" height="64" />
           </Link>
           <Link to="/DiscordBot/Chiyumi" className={styles.chiyumi} aria-label="디스코드 봇 치유미">
-            <img src={chiyumi} alt="찻잔을 들고 손을 흔드는 치유미" width="816" height="1240" fetchPriority="high" />
+            <img src={chiyumi} alt="찻잔을 들고 손을 흔드는 치유미" width="816" height="1229" fetchPriority="high" />
           </Link>
           <p className={styles.bubble}>어서 와요!<br />난 치유미예요</p>
         </div>
