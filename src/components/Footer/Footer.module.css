@@ -18,16 +18,20 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  min-height: 38px;
+  min-height: 44px;
   font-size: 16px;
   font-weight: 600;
   color: #e6f1fd;
 }
 
+/* 글자 옆 빈칸을 눌러도 이동하도록 칸 전체를 링크로 쓴다. */
+.navList a { display: flex; }
+
 .navList a:hover, .contactList a:hover, .bottom a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 
-/* 로고 글자를 화면 폭 가득. Dev만 주황인 것도 로고 그대로다. */
-.wordmark { margin-top: 12px; font-size: 15.7vw; line-height: 1; text-align: center; white-space: nowrap; color: #f4f9ff; }
+/* 로고 글자를 화면 폭 가득. Dev만 주황인 것도 로고 그대로다.
+   글자의 투명한 위아래 영역이 줄 높이보다 커서 바로 위 메뉴를 덮으므로 클릭을 받지 않게 한다. */
+.wordmark { margin-top: 12px; font-size: 15.7vw; line-height: 1; text-align: center; white-space: nowrap; color: #f4f9ff; pointer-events: none; user-select: none; }
 .wordmark em { font-style: normal; color: #ffa257; }
 
 .bottom {
@@ -42,7 +46,7 @@
 }
 
 .bottom p, .bottom a { color: #e6f1fd; }
-.bottom a { font-weight: 700; }
+.bottom a { display: inline-flex; align-items: center; min-height: 44px; margin: -11px 0; font-weight: 700; }
 
 @media (max-width: 860px) {
   .inner { grid-template-columns: minmax(0, 1fr); }
